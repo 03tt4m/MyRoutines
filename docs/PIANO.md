@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-12 09:14 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-12 09:18 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -8,7 +8,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 **Richiesta di Matteo del 2026-12-12** (destinazione chiara per le attività programmate in Calendar; dispositivi di copia con priorità automatica; testi adattivi nelle celle piccole; [ADR 0058](adr/0058-destinazione-attivita-e-dispositivi-calendar.md)): **Stato:** [x] (2026-12-12, Codex, #357 unita). QA §130/§131 con due dispositivi aggiornati e verifica visiva dei testi ancora da fare.
 
-**Richiesta di Matteo del 2026-12-12:** preparare la pre-release `0.13.3-alpha.2` dopo il merge #357. **Stato:** candidata preparata, PR di versione e CHANGELOG da unire; `spotlessCheck`, `detekt` e distributable desktop superati. Il packaging MSI locale è fallito in `light.exe` (codice 217); workflow `Release` da avviare da Matteo dopo il merge e la verifica del pacchetto.
+**Richiesta di Matteo del 2026-12-12:** preparare la pre-release `0.13.3-alpha.2` dopo il merge #357. **Stato:** [x] (2026-12-12, Codex, #358 unita). `spotlessCheck`, `detekt` e distributable desktop superati; il packaging MSI locale è fallito in `light.exe` (codice 217). Il workflow `Release` resta da avviare da Matteo e dovrà confermare la generazione di MSI e APK.
 
 **Richiesta di Matteo del 2026-12-11** (regole complete per attività, progetti e Google Calendar/Tasks; [ADR 0057](adr/0057-programmazione-attivita-calendar-tasks.md)): instradamento per giorno/ora, scadenze esplicite, rientro a Tasks, importazione da programmare, serie ricorrenti, cancellazioni singole e «questa e le successive», occorrenze saltate non recuperabili automaticamente. **Stato:** [x] (2026-12-12, Codex, #354 unita); prove con account Google reale ancora da fare (QA §130).
 
