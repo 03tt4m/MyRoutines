@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-12 11:30 (Europe/Rome), Codex: #360 è su main (`38c6b703`); candidato `0.13.3-alpha.2` non ancora pubblicato. In corso: PR draft #361 dal branch `codex/google-sync-queue-failover`, compilazione completata; attendere revisione e QA manuale §132.
+Aggiornato: 2026-12-12 16:43 (Europe/Rome), Codex: #361 è su main (`b3b2dca8`); `0.13.3-alpha.2` pubblicata. In corso: preparazione `0.13.3-alpha.3` sul branch `codex/release-0.13.3-alpha.3`; poi PR e workflow Release per APK, MSI e portable ZIP.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,23 +13,22 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #360 (`38c6b703`), con destinazioni Calendar e versione candidata `0.13.3-alpha.2`.
-- **Database:** versione 63 su main; la PR in corso porta lo schema a 65.
-- **Ultima pre-release:** `0.13.3-alpha.1` (`v0.13.3-alpha.1`, 2026-12-12). Vedi [release.md](release.md).
-- **Fase:** candidata `0.13.3-alpha.2` su main; l'ultima pre-release pubblicata resta `0.13.3-alpha.1`.
+- **`main`:** PR fino alla #361 (`b3b2dca8`), con sync Google failover.
+- **Database:** versione 65 (`64.sqm`).
+- **Ultima pre-release:** `0.13.3-alpha.2` (`v0.13.3-alpha.2`, 2026-12-12), con APK, MSI e portable ZIP. Vedi [release](https://github.com/03tt4m/MyRoutines/releases/tag/v0.13.3-alpha.2).
+- **Fase:** preparazione `0.13.3-alpha.3`; beta da valutare dopo QA §132 con backup e due dispositivi.
 
 ## In corso
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
-- **Codex:** PR draft #361, implementazione ADR 0059. Dopo il commit Matteo e Codex avviano insieme la revisione grafica richiesta.
+- **Codex:** branch `codex/release-0.13.3-alpha.3`, aggiornamento versione e changelog; PR da aprire. Dopo la release Matteo e Codex riprendono la revisione grafica richiesta.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Avviare il workflow Release per `0.13.3-alpha.2` e verificare che produca MSI e APK; la creazione locale dell'MSI è fallita in `light.exe` (codice 217).
-- Dopo la pubblicazione di `0.13.3-alpha.2`, fare QA §130 e §131 con account Google reale e due dispositivi aggiornati e verificare a schermo i testi nelle celle piccole del Calendario.
-- Dopo il merge della PR ADR 0059, fare QA §132 con backup, account Google reale e due dispositivi aggiornati.
+- Dopo la pubblicazione di `0.13.3-alpha.3`, fare QA §132 con backup, account Google reale e tutti i dispositivi aggiornati a database 65; verificare ordine cloud-Google, failover, esclusione e doppioni Tasks.
+- Fare QA §130 e §131 con account Google reale e due dispositivi aggiornati; verificare a schermo i testi nelle celle piccole del Calendario.
 - PR senza «Crea in anticipo» e con ripetizioni di solo giorno come evento ricorrente: ok al merge, poi QA §129.
 - PR serie con ora e domanda alla creazione: ok al merge, poi QA §128.
 - PR liste dei progetti, scadute e Togli dal calendario: ok al merge, poi QA §127.
