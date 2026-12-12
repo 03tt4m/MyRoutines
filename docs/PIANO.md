@@ -1,10 +1,12 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-12 11:30 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-12 16:43 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
+
+**Richiesta di Matteo del 2026-12-12:** pubblicare la nuova alpha con il failover Google della PR #361. `0.13.3-alpha.2` risulta già pubblicata, quindi questa versione sarà `0.13.3-alpha.3`; versione e changelog sono preparati sul branch `codex/release-0.13.3-alpha.3`. Aprire e unire la PR release, avviare il workflow Release da `main`, quindi controllare APK, MSI e portable ZIP. QA §132 con backup e due dispositivi aggiornati prima di valutare la beta.
 
 **Richiesta di Matteo del 2026-12-12:** revisione funzionale delle schermate principali. **Stato:** revisione del codice registrata; nessun controllo a schermo perché MyRoutines non era aperta e non è stata avviata per evitare sync inattesa. Proposta: rendere coerenti elenco/dettaglio/modifica in Attività e Progetti; mostrare la settimana del Calendario solo quando le colonne sono leggibili; dare priorità ad Adesso/Oggi/Da recuperare in Oggi; ridurre il peso di avvisi e strumenti secondari nel Planner; rendere più evidente l'azione suggerita in Inbox. Discutere e approvare il perimetro prima di implementare.
 
@@ -12,7 +14,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 **Richiesta di Matteo del 2026-12-12** (destinazione chiara per le attività programmate in Calendar; dispositivi di copia con priorità automatica; testi adattivi nelle celle piccole; [ADR 0058](adr/0058-destinazione-attivita-e-dispositivi-calendar.md)): **Stato:** [x] (2026-12-12, Codex, #357 unita). QA §130/§131 con due dispositivi aggiornati e verifica visiva dei testi ancora da fare.
 
-**Richiesta di Matteo del 2026-12-12:** preparare la pre-release `0.13.3-alpha.2` dopo il merge #357. **Stato:** [x] (2026-12-12, Codex, #358 unita). `spotlessCheck`, `detekt` e distributable desktop superati; il packaging MSI locale è fallito in `light.exe` (codice 217). Il workflow `Release` resta da avviare da Matteo e dovrà confermare la generazione di MSI e APK.
+**Richiesta di Matteo del 2026-12-12:** preparare la pre-release `0.13.3-alpha.2` dopo il merge #357. **Stato:** [x] (2026-12-12, Codex, #358); workflow Release completato, APK, MSI e portable ZIP pubblicati il 2026-12-12.
 
 **Richiesta di Matteo del 2026-12-11** (regole complete per attività, progetti e Google Calendar/Tasks; [ADR 0057](adr/0057-programmazione-attivita-calendar-tasks.md)): instradamento per giorno/ora, scadenze esplicite, rientro a Tasks, importazione da programmare, serie ricorrenti, cancellazioni singole e «questa e le successive», occorrenze saltate non recuperabili automaticamente. **Stato:** [x] (2026-12-12, Codex, #354 unita); prove con account Google reale ancora da fare (QA §130).
 

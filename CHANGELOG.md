@@ -6,6 +6,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.3-alpha.3] - 2026-12-12
+
+### Modificato
+- Le modifiche alle attività e agli eventi passano prima dalla sincronizzazione tra dispositivi e poi a Google; se il writer è offline subentra un altro dispositivo collegato. Puoi escludere un dispositivo dalle scritture Google senza revocarne la sincronizzazione cloud, dalle impostazioni Calendar o Tasks. Google Tasks evita nuovi doppioni con stesso titolo e scadenza esplicita e ti permette di risolvere quelli già collegati senza cancellarli automaticamente.
+
 ## [0.13.3-alpha.2] - 2026-12-12
 
 ### Corretto
