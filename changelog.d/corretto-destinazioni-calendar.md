@@ -1,2 +1,0 @@
-- Le attività programmate usano il calendario dedicato scelto nelle impostazioni, con il calendario generale come alternativa; categorie e singole attività possono scegliere una destinazione più specifica. La schermata distingue meglio i due calendari e mostra quale dispositivo copia, scelto automaticamente tra quelli pronti.
-- Nei blocchi e nelle attività del Calendario il titolo si riduce quando lo spazio è stretto; nei blocchi molto bassi viene nascosto l'orario per dare più spazio al nome.

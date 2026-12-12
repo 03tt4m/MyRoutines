@@ -6,6 +6,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.3-alpha.2] - 2026-12-12
+
+### Corretto
+- Le attività programmate usano il calendario dedicato scelto nelle impostazioni, con il calendario generale come alternativa; categorie e singole attività possono scegliere una destinazione più specifica. La schermata distingue meglio i due calendari e mostra quale dispositivo copia, scelto automaticamente tra quelli pronti.
+- Nei blocchi e nelle attività del Calendario il titolo si riduce quando lo spazio è stretto; nei blocchi molto bassi viene nascosto l'orario per dare più spazio al nome.
+
 ## [0.13.3-alpha.1] - 2026-12-12
 
 ### Modificato
