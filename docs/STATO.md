@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-12 09:45 (Europe/Rome), Codex: #359 è su main (`5e12cad4`); candidato `0.13.3-alpha.2` non ancora pubblicato. In corso: proposta di redesign delle schermate e ADR 0059 per il subentro nella copia Calendar; nessun codice modificato.
+Aggiornato: 2026-12-12 09:58 (Europe/Rome), Codex: #359 è su main (`5e12cad4`); candidato `0.13.3-alpha.2` non ancora pubblicato. In corso: proposta di redesign e ADR 0059 aggiornato con coda condivisa, ordine cloud-prima-di-Google, failover Calendar/Tasks e rimozione dei dispositivi obsoleti; nessun codice modificato.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -22,13 +22,13 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
-- **Codex:** branch `codex/design-review-and-calendar-failover`, proposte documentali per la revisione funzionale e ADR 0059.
+- **Codex:** branch `codex/design-review-and-calendar-failover`, proposta documentale di redesign e ADR 0059 proposto per la coda condivisa e il failover Google.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
 - Avviare il workflow Release per `0.13.3-alpha.2` e verificare che produca MSI e APK; la creazione locale dell'MSI è fallita in `light.exe` (codice 217).
-- Valutare il perimetro della proposta di redesign delle schermate e dare indicazioni sull'ADR 0059 prima dell'implementazione.
+- Valutare la proposta di redesign e confermare/correggere l'architettura ADR 0059 prima dell'implementazione.
 - Dopo la pubblicazione di `0.13.3-alpha.2`, fare QA §130 e §131 con account Google reale e due dispositivi aggiornati e verificare a schermo i testi nelle celle piccole del Calendario.
 - PR senza «Crea in anticipo» e con ripetizioni di solo giorno come evento ricorrente: ok al merge, poi QA §129.
 - PR serie con ora e domanda alla creazione: ok al merge, poi QA §128.

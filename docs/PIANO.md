@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-12 09:45 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-12 09:58 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -8,7 +8,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 **Richiesta di Matteo del 2026-12-12:** revisione funzionale delle schermate principali. **Stato:** revisione del codice registrata; nessun controllo a schermo perché MyRoutines non era aperta e non è stata avviata per evitare sync inattesa. Proposta: rendere coerenti elenco/dettaglio/modifica in Attività e Progetti; mostrare la settimana del Calendario solo quando le colonne sono leggibili; dare priorità ad Adesso/Oggi/Da recuperare in Oggi; ridurre il peso di avvisi e strumenti secondari nel Planner; rendere più evidente l'azione suggerita in Inbox. Discutere e approvare il perimetro prima di implementare.
 
-**Richiesta di Matteo del 2026-12-12:** preferire nella copia Google Calendar il dispositivo che crea/modifica l'elemento e passare a un backup se non è disponibile. [ADR 0059](adr/0059-preferenza-dispositivo-copia-calendar.md) proposto: un solo writer per elemento, origine preferita e subentro deterministico; Google Tasks resta escluso finché non viene progettato a parte. **Stato:** fattibilità analizzata; decidere creazione vs ultima modifica come origine e approvare ADR prima del codice.
+**Richiesta di Matteo del 2026-12-12:** eliminare dispositivi obsoleti dall'elenco; il dispositivo che crea/modifica/cancella aggiorna subito localmente e ha la prima opportunità di scrittura Google; condividere prima lo stato tra dispositivi per evitare doppioni e fare subentrare un dispositivo pronto quando serve. [ADR 0059](adr/0059-preferenza-dispositivo-copia-calendar.md) proposto: coda condivisa versionata, cloud prima di Google, writer con presa in carico atomica e failover per Calendar e Tasks. L'UI resta immediata in locale; non si attende che tutti i dispositivi rispondano. **Stato:** analisi statica completata; approvare/correggere il protocollo e definire timeout, retention offline e recupero degli inserimenti Tasks con esito ambiguo prima del codice.
 
 **Richiesta di Matteo del 2026-12-12** (destinazione chiara per le attività programmate in Calendar; dispositivi di copia con priorità automatica; testi adattivi nelle celle piccole; [ADR 0058](adr/0058-destinazione-attivita-e-dispositivi-calendar.md)): **Stato:** [x] (2026-12-12, Codex, #357 unita). QA §130/§131 con due dispositivi aggiornati e verifica visiva dei testi ancora da fare.
 
