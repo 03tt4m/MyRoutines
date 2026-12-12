@@ -72,7 +72,7 @@ La reattività percepita è immediata sul dispositivo che salva; la latenza Goog
 - Definire nel dettaglio la durata della presa in carico, i tempi di retry/backoff, il periodo di conservazione dei dispositivi offline e cosa mostrare per un risultato Google ambiguo.
 - Definire nel codice e nell'interfaccia come presentare e risolvere i doppioni Tasks già collegati a ID Google distinti, senza cancellazione automatica.
 
-Le scelte di prodotto sopra sono approvate. Implementazione: branch `codex/google-sync-queue-failover`, in PR; le verifiche manuali sono ancora da fare.
+Le scelte di prodotto sopra sono approvate. Implementazione nella PR draft #361 sul branch `codex/google-sync-queue-failover`; le verifiche manuali sono ancora da fare (§132).
 
 ## Implementazione
 
