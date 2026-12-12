@@ -1,6 +1,6 @@
 # ADR 0059: coda condivisa e subentro nelle sincronizzazioni Google
 
-Stato: proposto (2026-12-12, Codex; da confermare con Matteo).
+Stato: accettato (2026-12-12, Matteo; approvato nel thread, implementazione dopo il merge della PR #360).
 
 ## Contesto
 
@@ -70,6 +70,6 @@ La reattività percepita è immediata sul dispositivo che salva; la latenza Goog
 - Provare due dispositivi che modificano lo stesso elemento, passaggio d'origine, due writer che tentano insieme, crash prima/dopo la chiamata Google, rete assente, token scaduto, cancellazione e serie, import/export Tasks e versioni vecchie.
 - Provare esclusione/riabilitazione manuale del writer, revoca completa distinta, task con stesso titolo e stessa scadenza ma note diverse, task senza scadenza, e due eventi Calendar omonimi a orari diversi.
 - Definire nel dettaglio la durata della presa in carico, i tempi di retry/backoff, il periodo di conservazione dei dispositivi offline e cosa mostrare per un risultato Google ambiguo.
-- Decidere se e come risolvere i doppioni Tasks già collegati a ID Google distinti.
+- Definire nel codice e nell'interfaccia come presentare e risolvere i doppioni Tasks già collegati a ID Google distinti, senza cancellazione automatica.
 
-Nessuna modifica al codice o allo schema è autorizzata da questo ADR proposto.
+Le scelte di prodotto sopra sono approvate. L'implementazione resta in attesa del merge della PR #360, come richiesto da Matteo.
