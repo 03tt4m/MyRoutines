@@ -74,24 +74,20 @@ internal fun CopySwitchRow(
     }
 }
 
-/** Which devices write the copies, in order of priority, and how long to wait for one before the next. */
+/** Which devices can write the copies and how long to wait before automatic failover. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CopyDevicesCard(
     state: CopyState,
-    onMove: (deviceId: String, up: Boolean) -> Unit,
     onTimeout: (Int) -> Unit,
 ) {
     SettingsHeading(stringResource(Res.string.copy_devices))
     SectionCard {
         Hint(stringResource(Res.string.copy_devices_hint))
-        state.devices.forEachIndexed { index, device ->
+        state.devices.forEach { device ->
             DeviceRow(
                 device = device,
-                first = index == 0,
-                last = index == state.devices.lastIndex,
                 timeoutHours = state.timeoutHours,
-                onMove = { up -> onMove(device.id, up) },
             )
         }
         Text(stringResource(Res.string.copy_timeout), style = MaterialTheme.typography.bodyLarge)

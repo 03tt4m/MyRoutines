@@ -614,13 +614,13 @@ Mai provato su Windows reale.
 - [ ] Aggiornando dalla alpha.2 i dati restano; le attività con stima di 15 minuti o più risultano Con durata.
 - [ ] Editor: Rapida, Normale, Con durata; durata in ore e minuti; ora di scadenza e ora fissata compaiono solo con il giorno.
 - [ ] Attività con ora fissata: nel Calendario occupa il suo orario, il Planner non la sposta e non le mette sopra altro.
-- [ ] Google Tasks: attività con durata senza ora presente; fissando giorno e ora sparisce e compare nel calendario delle copie; togliendo l'ora torna.
+- [ ] Google Tasks: un'attività senza programmazione resta su Tasks; fissando giorno e ora diventa un evento nel calendario dedicato o generale, e togliendo l'ora resta come evento di giornata intera.
 - [ ] Cambiare il giorno su Google Tasks sposta il giorno pianificato (o la scadenza, se non pianificata).
 
 ## 47. Pianificazione su Google e Planner (ADR 0046)
 
-- [ ] Con la copia accesa, un'attività Rapida con giorno e ora compare nel calendario e, al passaggio successivo, lascia Google Tasks.
-- [ ] Con la copia spenta resta su Google Tasks con il giorno.
+- [ ] Con un calendario di destinazione selezionato, un'attività Rapida con giorno e ora compare in Calendar e lascia Google Tasks.
+- [ ] Senza calendario di destinazione resta in Google Tasks anche se ha un giorno programmato.
 - [ ] Cancellare la copia da Google Calendar: l'attività resta, senza giorno né ora, e torna su Tasks.
 - [ ] Il Planner non propone attività con un giorno scelto; propone quelle senza.
 - [ ] Oggi: un'attività con ora fissata passata compare in Da riprogrammare entro un minuto, non anche in Da fare oggi.
@@ -999,13 +999,13 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Senza rete la modifica resta a schermo con «Riprova a salvare».
 - [ ] «Colori classici di Google e categorie» si apre e funziona come prima.
 
-## 97. Attività con orario su Calendar (2026-12-10)
+## 97. Calendario delle attività programmate (aggiornato 2026-12-12)
 
-- [ ] Impostazioni > Calendario, «Attività con orario»: «Crea il calendario» lo crea su Google e lo seleziona.
-- [ ] Un'attività di 10 minuti con giorno e ora compare su Google Calendar come «Attività: …» e resta in Google Tasks.
-- [ ] Sposta l'attività: l'evento si sposta. Toglile l'orario: l'evento sparisce.
-- [ ] Cambia testo e colore (o etichetta): gli eventi si aggiornano.
-- [ ] Spegni l'opzione: gli eventi vengono rimossi, le attività restano.
+- [ ] Impostazioni > Google Calendar, «Calendario attività programmate»: «Crea il calendario» lo crea su Google e lo seleziona.
+- [ ] Un'attività con solo giorno diventa un evento di giornata intera nel calendario scelto e lascia Google Tasks.
+- [ ] Un'attività con giorno e ora, breve o lunga, diventa un evento con orario nel calendario scelto e lascia Google Tasks.
+- [ ] «Usa il calendario generale» manda l'attività nella destinazione generale.
+- [ ] Una destinazione impostata sul singolo elemento prevale su quella della categoria; la categoria prevale sul calendario dedicato.
 - [ ] L'evento non compare due volte nel Calendario dell'app.
 
 ## 98. Partecipo / non partecipo (2026-12-10)
@@ -1197,7 +1197,7 @@ Aggiornare tutti i dispositivi prima di provare; copia su Google accesa.
 - [ ] Cambiare il titolo con Questa e le successive da una volta futura: prima il vecchio, da lì il nuovo.
 - [ ] Cambiare con Tutte: i giorni da oggi hanno il nuovo, il passato resta.
 - [ ] Eliminare una volta (Solo questa), poi le successive: spariscono anche in Google.
-- [ ] Attività breve (fino a 15 minuti) con «Attività con orario» acceso: stessa cosa nel suo calendario, senza doppioni in Google Tasks.
+- [ ] Attività breve e lunga: entrambe usano il calendario scelto per le attività programmate, senza doppioni in Google Tasks.
 - [ ] Dopo l'aggiornamento nessun doppione per le attività ripetute già copiate, e nessuna perde giorno e ora.
 
 ## 121. Impostazioni uguali sui dispositivi, rapide sopra gli eventi, telefono (2026-12-11)
@@ -1239,7 +1239,7 @@ Aggiornare PC e telefono, prima un backup.
 
 ## 126. Attività programmate: evento e ritorno su Tasks (2026-12-11)
 
-- [ ] Un'attività rapida con giorno e ora (anche senza il calendario delle attività brevi scelto): compare come evento "Attività: …" nel calendario delle copie e sparisce da Google Tasks.
+- [ ] Un'attività rapida con giorno e ora: compare nel calendario dedicato alle attività programmate, oppure nel calendario generale se si sceglie il fallback, e sparisce da Google Tasks.
 - [ ] Un'attività ripetuta con ora: un solo evento ricorrente, niente task per le singole volte.
 - [ ] Togliere l'ora o il giorno: l'evento sparisce e l'attività torna su Tasks con il solo giorno.
 - [ ] Un'attività programmata e non completata: il giorno dopo è su Tasks come scaduta e l'evento resta nel passato; riprogrammarla la riporta evento.
@@ -1275,3 +1275,10 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Eliminare «questa e le successive» da Google Calendar interrompe la serie locale e porta tra le attività future già create, senza programmazione e senza cancellarle.
 - [ ] Importare un task Google con data: l'attività entra in Da sistemare, conserva la data come scadenza e non come programmazione; senza data resta priva di scadenza.
 - [ ] Eliminare l'attività da Tasks o dall'app la sposta nel Cestino; eliminare solo la sua copia Calendar la lascia attiva e non programmata.
+
+## 131. Calendario dedicato e dispositivi equivalenti (2026-12-12)
+
+- [ ] Scegli un calendario generale e uno dedicato alle attività programmate: gli eventi interni usano il generale, le attività con data usano quello dedicato.
+- [ ] Per l'attività, imposta una destinazione per categoria e poi per elemento: prevale l'elemento, poi la categoria; togliendo ciascuna scelta torna al livello successivo.
+- [ ] Con due dispositivi entrambi pronti, solo uno copia e l'altro compare come riserva; spegni il dispositivo attivo e verifica il subentro dopo il timeout.
+- [ ] Aggiorna il primo dispositivo e poi l'altro prima di verificare: non devono esserci due dispositivi che applicano elezioni di versioni diverse.

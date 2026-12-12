@@ -112,20 +112,6 @@ class GoogleCopyViewModel(
 
     fun setTimeout(hours: Int) = change { settings.put(CopySettings.TIMEOUT_HOURS, hours.toString()) }
 
-    /** Moves a device one place up or down in the order; the first one is the primary. */
-    fun move(id: String, up: Boolean) =
-        change {
-            val order =
-                state.value.devices
-                    .map { it.id }
-                    .toMutableList()
-            val from = order.indexOf(id)
-            val to = if (up) from - 1 else from + 1
-            if (from < 0 || to !in order.indices) return@change
-            order.add(to, order.removeAt(from))
-            settings.put(CopySettings.ORDER, order.joinToString(","))
-        }
-
     /** Turns the copy off and removes from Google what was copied. */
     fun removeCopies() =
         change {

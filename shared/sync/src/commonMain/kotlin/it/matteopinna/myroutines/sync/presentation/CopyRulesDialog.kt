@@ -8,12 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +25,6 @@ import it.matteopinna.myroutines.sync.resources.copy_device_late
 import it.matteopinna.myroutines.sync.resources.copy_device_not_ready
 import it.matteopinna.myroutines.sync.resources.copy_device_spare
 import it.matteopinna.myroutines.sync.resources.copy_device_this
-import it.matteopinna.myroutines.sync.resources.copy_down
 import it.matteopinna.myroutines.sync.resources.copy_rule_categories
 import it.matteopinna.myroutines.sync.resources.copy_rule_close
 import it.matteopinna.myroutines.sync.resources.copy_rule_dialog_hint
@@ -42,7 +36,6 @@ import it.matteopinna.myroutines.sync.resources.copy_rule_none_projects
 import it.matteopinna.myroutines.sync.resources.copy_rule_projects
 import it.matteopinna.myroutines.sync.resources.copy_rule_skip
 import it.matteopinna.myroutines.sync.resources.copy_rule_yes
-import it.matteopinna.myroutines.sync.resources.copy_up
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -135,10 +128,7 @@ private fun CopyRuleRow(
 @Composable
 internal fun DeviceRow(
     device: CopyDeviceRow,
-    first: Boolean,
-    last: Boolean,
     timeoutHours: Int,
-    onMove: (Boolean) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -152,15 +142,6 @@ internal fun DeviceRow(
                     else -> stringResource(Res.string.copy_device_spare)
                 }
             Hint("${device.platform} · $role")
-        }
-        IconButton(onClick = { onMove(true) }, enabled = !first) {
-            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(Res.string.copy_up, device.name))
-        }
-        IconButton(onClick = { onMove(false) }, enabled = !last) {
-            Icon(
-                Icons.Rounded.KeyboardArrowDown,
-                contentDescription = stringResource(Res.string.copy_down, device.name),
-            )
         }
     }
 }

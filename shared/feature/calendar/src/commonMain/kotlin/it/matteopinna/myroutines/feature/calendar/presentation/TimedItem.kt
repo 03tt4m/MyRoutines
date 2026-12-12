@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
@@ -90,22 +92,23 @@ internal fun TimedItem(
 private fun ItemText(item: CalendarItem, colors: ItemColors) {
     BoxWithConstraints {
         val room = maxWidth >= CHECK_FROM
+        val compact = maxHeight < 34.dp
         Row(Modifier.padding(start = 4.dp + item.barPadding, end = 4.dp, top = 2.dp, bottom = 2.dp)) {
             if (room) TaskCheckBox(item.checkTaskId, item.done, color = colors.content, touch = 18.dp)
-            ItemLines(item, colors)
+            ItemLines(item, colors, compact)
         }
     }
 }
 
 @Composable
-private fun ItemLines(item: CalendarItem, colors: ItemColors) {
+private fun ItemLines(item: CalendarItem, colors: ItemColors, compact: Boolean) {
     Column {
-        Text(
+        CalendarTitleText(
             item.displayTitle(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
             color = colors.content,
-            maxLines = 2,
+            maxLines = if (compact) 1 else 2,
             overflow = TextOverflow.Ellipsis,
             textDecoration = if (item.isStruck()) TextDecoration.LineThrough else null,
         )
@@ -116,13 +119,15 @@ private fun ItemLines(item: CalendarItem, colors: ItemColors) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            timeRange(item.start, item.end),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.content,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (!compact) {
+            Text(
+                timeRange(item.start, item.end),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

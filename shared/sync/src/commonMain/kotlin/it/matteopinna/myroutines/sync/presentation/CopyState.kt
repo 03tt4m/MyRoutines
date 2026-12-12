@@ -2,7 +2,7 @@ package it.matteopinna.myroutines.sync.presentation
 
 import it.matteopinna.myroutines.sync.calendar.CopySettings
 
-/** A device in the copy order, as the settings list shows it. */
+/** A device and its current status in automatic Calendar copy election. */
 data class CopyDeviceRow(
     val id: String,
     val name: String,
@@ -28,6 +28,7 @@ data class CopyRuleProject(
 /** The shared copy choices plus the devices in their order. */
 data class CopyState(
     val calendarId: String = "",
+    val taskCalendarId: String = "",
     val blocks: Boolean = false,
     val routines: Boolean = false,
     val travelCalendarId: String = "",

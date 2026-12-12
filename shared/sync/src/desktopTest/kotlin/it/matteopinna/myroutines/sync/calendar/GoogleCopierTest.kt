@@ -164,9 +164,9 @@ class GoogleCopierTest : GoogleCopierFixture() {
             calendar("calendar-owner@example.com")
             event()
             enable("calendar-owner@example.com")
-            // Another device, first in the order and alive: it copies, this one waits.
+            // Another equally eligible device, registered first: deterministic election picks it.
             database.googleCopyQueries.upsertDevice("primary", "PC", "Windows 11", 1, clock.millis)
-            settings.put(CopySettings.ORDER, "primary")
+            clock.millis += 1
 
             assertEquals(0, copier.run().copied)
             assertTrue(google.events.isEmpty())
