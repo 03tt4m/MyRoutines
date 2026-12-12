@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-12 02:18 (Europe/Rome), Codex: corretta la destinazione delle attività programmate e resa automatica l'elezione dei dispositivi; controlli statici e compilazione sync verdi; PR da aprire, prove manuali §130 e §131 da fare dopo il merge.
+Aggiornato: 2026-12-12 02:19 (Europe/Rome), Codex: PR draft #357 per destinazioni Calendar più chiare ed elezione automatica dei dispositivi; controlli statici e compilazione sync verdi; Matteo deve revisionare e unire, poi fare QA §130 e §131.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -16,22 +16,22 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 - **`main`:** PR fino alla #355 (pre-release 0.13.3-alpha.1).
 - **Database:** versione 63 (`62.sqm`).
 - **Ultima pre-release:** `0.13.3-alpha.1` (`v0.13.3-alpha.1`, 2026-12-12). Vedi [release.md](release.md).
-- **Fase:** lavoro su branch per la prossima PR; QA Google reale §130 e nuova verifica dispositivi §131 pendenti.
+- **Fase:** pre-release pubblicata; PR #357 in bozza, QA Google reale §130 e nuova verifica dispositivi §131 pendenti.
 
 ## In corso
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
-- **Codex:** branch `codex/calendar-destinations`; destinazione generale e attività programmate distinte, regole per categoria/elemento mantenute, elezione del dispositivo automatica. `spotlessCheck`, `detekt` e compilazione `:shared:sync:compileKotlinDesktop` superati; suite test non eseguita.
+- **Codex:** PR draft #357 dal branch `codex/calendar-destinations`; destinazione generale e attività programmate distinte, regole per categoria/elemento mantenute, elezione automatica. `spotlessCheck`, `detekt` e compilazione `:shared:sync:compileKotlinDesktop` superati; suite test non eseguite.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
+- PR #357: revisionare e unire; poi QA §130 e §131 con account Google reale e due dispositivi aggiornati.
 - PR senza «Crea in anticipo» e con ripetizioni di solo giorno come evento ricorrente: ok al merge, poi QA §129.
 - PR serie con ora e domanda alla creazione: ok al merge, poi QA §128.
 - PR liste dei progetti, scadute e Togli dal calendario: ok al merge, poi QA §127.
 - PR delle attività programmate come evento (ADR 0056): ok al merge, poi QA §125 e §126.
-- Candidata 0.13.3-alpha.1: verificare gli artefatti pubblicati e fare QA §130 con account Google reale.
 - PR della correzione del doppione sulla prima volta di una serie: ok al merge, poi QA §125.
 - Provare la 0.13.0-alpha.1 (include #345, ADR 0055): QA §122, §123 e §124.
 - Dopo la #342: un backup, aggiornare PC e telefono insieme e QA §121.
