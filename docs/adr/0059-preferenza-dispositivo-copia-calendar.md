@@ -16,7 +16,9 @@ Le copie Calendar hanno un ID Google derivato dall'elemento e un collegamento co
 - Pubblicare prima nel cloud lo stato canonico dell'elemento; dopo la conferma, eseguire la modifica Calendar/Tasks.
 - Dare la prima opportunità al dispositivo che ha generato l'ultima modifica e fare subentrare un dispositivo pronto quando l'origine non è disponibile o non riesce a completare l'operazione.
 - Garantire un solo writer attivo per operazione, con riconciliazione idempotente e recupero dopo riavvii.
-- Togliere i dispositivi non più attivi dall'elenco operativo e permettere di rimuovere o revocare quelli obsoleti.
+- Permettere a Matteo di escludere manualmente un dispositivo dai writer Google, senza revocargli l'accesso alla sync cloud dell'app.
+- Togliere i dispositivi non più attivi dall'elenco operativo e mantenere una revoca completa per i dispositivi ritirati o non più fidati.
+- Evitare che la sync Google Tasks crei o importi una seconda attività con lo stesso titolo e la stessa scadenza esplicita.
 
 ## Alternative
 
@@ -45,7 +47,17 @@ La presa in carico deve essere acquisita con un'operazione atomica condizionale 
 
 ### Dispositivi obsoleti
 
-Separare lo stato **attivo**, **offline** e **rimosso/revocato**. Un dispositivo senza heartbeat non è eleggibile; superato il periodo di conservazione operativo non appare più tra i dispositivi candidati. La rimozione definitiva o la revoca invalida l'accesso, mentre un dispositivo semplicemente offline può riapparire quando torna e annuncia la propria presenza. La soglia va scelta e resa comprensibile nell'interfaccia; la lista non deve dipendere solo dal vecchio record di presenza locale.
+Separare lo stato **attivo**, **offline**, **escluso dalla copia Google** e **rimosso/revocato**. La schermata dei dispositivi di copia permette di escludere o riabilitare manualmente un dispositivo: l'esclusione, sincronizzata tra i client, lo rende ineleggibile per Calendar e Tasks anche se torna online, ma non ne revoca la sync cloud. Il pulsante già presente «Revoca» in Account e sincronizzazione resta l'azione più forte: rimuove il dispositivo dall'account e blocca la sua sessione. Un dispositivo offline non è eleggibile; superato il periodo di conservazione operativo non appare più tra i candidati, ma può riapparire quando torna, a meno che sia escluso o revocato. La soglia va scelta e resa comprensibile nell'interfaccia.
+
+L'esclusione deve essere un dato condiviso e indipendente dall'heartbeat locale: un'applicazione che si riavvia non deve riabilitarsi da sola annunciandosi nuovamente. L'elenco deve mostrare chiaramente esclusi e offline e offrire la riabilitazione esplicita.
+
+### Doppioni in Google Tasks
+
+La deduplicazione riguarda i task Google e le attività senza orario sincronizzate con Google Tasks; non si applica agli eventi Calendar, dove due eventi con lo stesso titolo e giorno ma orari diversi possono essere intenzionali.
+
+Per il confronto automatico, usare una chiave composta da titolo normalizzato (spazi esterni rimossi, spazi consecutivi collassati e confronto senza distinzione tra maiuscole/minuscole) e data di scadenza esplicita. Se la scadenza manca, il titolo da solo non basta per deduplicare. Le note non distinguono due task con la stessa chiave. Applicare la regola sia quando si abbina un task Google a un'attività già esistente, sia prima di inserire su Google una nuova attività priva di collegamento.
+
+Una corrispondenza deve riutilizzare l'attività app esistente e il suo collegamento, senza creare un'altra attività locale o un altro task Google. Un singolo ID Google non può essere collegato a più attività indipendenti: se il task omonimo è già collegato a un'altra attività, la nuova occorrenza non va importata né inviata come nuovo task e va mostrata come doppione da risolvere. La regola vale per la sync; non impedisce all'utente di creare manualmente attività omonime nell'app. I task già collegati a ID Google diversi non vanno uniti o cancellati automaticamente: rimuovere uno dei task Google può perdere modifiche o riferimenti. La politica proposta è segnalare questi doppioni e lasciare la risoluzione esplicita all'utente; cancellare automaticamente le copie esistenti richiede conferma di prodotto.
 
 ### Reattività e garanzie
 
@@ -56,6 +68,8 @@ La reattività percepita è immediata sul dispositivo che salva; la latenza Goog
 - Versioni vecchie non conoscono presa in carico e origine dell'ultima modifica e potrebbero continuare a copiare con la logica precedente. L'implementazione deve stabilire una soglia minima/versione di protocollo o una migrazione progressiva che eviti writer misti. Aggiornare insieme tutti i dispositivi prima dell'attivazione, se non è possibile una transizione sicura.
 - Verificare regole Firestore, limiti e costo sul piano Spark, semantica delle transazioni REST, uso di `sync_outbox`, backup e ripristino, payload e ripresa dopo interruzioni.
 - Provare due dispositivi che modificano lo stesso elemento, passaggio d'origine, due writer che tentano insieme, crash prima/dopo la chiamata Google, rete assente, token scaduto, cancellazione e serie, import/export Tasks e versioni vecchie.
+- Provare esclusione/riabilitazione manuale del writer, revoca completa distinta, task con stesso titolo e stessa scadenza ma note diverse, task senza scadenza, e due eventi Calendar omonimi a orari diversi.
 - Definire nel dettaglio la durata della presa in carico, i tempi di retry/backoff, il periodo di conservazione dei dispositivi offline e cosa mostrare per un risultato Google ambiguo.
+- Decidere se e come risolvere i doppioni Tasks già collegati a ID Google distinti.
 
 Nessuna modifica al codice o allo schema è autorizzata da questo ADR proposto.
