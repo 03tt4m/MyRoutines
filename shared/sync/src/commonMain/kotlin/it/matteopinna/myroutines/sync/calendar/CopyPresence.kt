@@ -33,13 +33,30 @@ internal class CopyPresence(
         }
     }
 
+    /** Keeps this device eligible as a Google Tasks writer without changing its Calendar capability. */
+    fun announceTasks(ready: Boolean, now: Long) {
+        val id = outbox.deviceId()
+        val row = queries.selectDevice(id).executeAsOneOrNull()
+        val fresh =
+            row != null && row.deleted_at == null && (row.tasks_ready == 1L) == ready && row.name == device.name &&
+                now - row.seen_at < HEARTBEAT_MS
+        if (fresh) return
+        database.transaction {
+            queries.upsertTaskDevice(id, device.name, device.platform, if (ready) 1L else 0L, now)
+            recordDevice(id)
+        }
+    }
+
+    fun isExcluded(deviceId: String = outbox.deviceId()): Boolean =
+        queries.selectDevice(deviceId).executeAsOneOrNull()?.excluded == 1L
+
     suspend fun isCopier(now: Long): Boolean {
         val hours =
             settings.observe(CopySettings.TIMEOUT_HOURS).first()?.toIntOrNull()
                 ?: CopySettings.DEFAULT_TIMEOUT_HOURS
         val devices =
             queries.selectDevices().executeAsList().map {
-                CopyDevice(it.id, it.ready == 1L, it.seen_at, it.created_at)
+                CopyDevice(it.id, it.ready == 1L, it.seen_at, it.created_at, it.excluded == 1L)
             }
         return CopyElection.copier(devices, now, hours * HOUR_MS) == outbox.deviceId()
     }

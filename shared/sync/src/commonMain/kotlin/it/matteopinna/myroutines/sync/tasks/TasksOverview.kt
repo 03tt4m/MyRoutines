@@ -28,6 +28,8 @@ data class WaitingTask(
     val listTitle: String,
     val due: String?,
     val isSubtask: Boolean,
+    val duplicateOf: String? = null,
+    val duplicateTitle: String? = null,
 )
 
 /** Values set aside by a merge, in words the settings can show. */
@@ -97,6 +99,17 @@ class TasksOverview internal constructor(
                     names[it.list_id].orEmpty(),
                     it.due_date,
                     it.parent_google_id != null,
+                    it.duplicate_of,
+                    it.duplicate_of?.let { googleId ->
+                        store
+                            .linkByGoogleId(googleId)
+                            ?.let { link ->
+                                database.taskQueries
+                                    .selectById(link.id)
+                                    .executeAsOneOrNull()
+                                    ?.title
+                            }
+                    },
                 )
             }
         }
@@ -146,6 +159,8 @@ class TasksOverview internal constructor(
     suspend fun accept(googleId: String, priority: Int) = change { imports.create(googleId, priority) }
 
     suspend fun dismiss(googleId: String) = change { imports.dismiss(googleId) }
+
+    suspend fun deleteDuplicate(googleId: String) = change { imports.deleteDuplicate(googleId) }
 
     /** Puts the values set aside back on the task: the next pass sends them to Google. */
     suspend fun applyLost(taskId: String) =

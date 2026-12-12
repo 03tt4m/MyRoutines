@@ -22,10 +22,10 @@ internal class GoogleTasksSync(
 ) {
     private val queries get() = database.googleTasksQueries
 
-    suspend fun run(): TasksReport {
+    suspend fun run(distributedWriter: Boolean = false): TasksReport {
         val started = clock.now().toEpochMilliseconds()
         store.replaceLists(api.lists())
-        if (!settings.isActive()) return TasksReport(0, 0, 0, active = false)
+        if (!distributedWriter && !settings.isActive()) return TasksReport(0, 0, 0, active = false)
         store.enableNewLists()
         projectLists.run()
         val enabled =
@@ -52,8 +52,9 @@ internal class GoogleTasksSync(
                 .sortedBy { it.parentId != null }
                 .forEach { imports.receive(listId, it, tally) }
         }
+        imports.flagLinkedDuplicates()
         imports.acceptAll(tally)
-        upload.run(changes.keys, tally)
+        upload.run(changes.keys, changes.values.flatMap { it.values }, tally)
         // Only now: a pass that stopped halfway downloads the same changes again.
         val since = Instant.fromEpochMilliseconds(started - MARGIN_MS).toString()
         changes.keys.forEach { queries.setListUpdatedMin(since, it) }

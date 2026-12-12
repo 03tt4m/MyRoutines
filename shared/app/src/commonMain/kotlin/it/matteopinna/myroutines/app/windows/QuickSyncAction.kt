@@ -25,14 +25,17 @@ class QuickSyncAction(
 
     /** Keeps the button in step with the engine (running, last result, problems). */
     fun start(): Job =
-        launch {
-            coordinator.status.collect(::update)
-        }.also { watching = it }
+        scope
+            .launch {
+                coordinator.status.collect(::update)
+            }.also { watching = it }
 
     override fun request() {
         val current = coordinator.status.value
         // Google Calendar and Tasks have their own access: they are read even without the cloud.
-        if (!current.configured || current.account == null) coordinator.refreshGoogle()
+        if (!current.configured || current.account == null) {
+            scope.launch { coordinator.refreshGoogle() }
+        }
         when {
             !current.configured -> {
                 mutableStatus.value = SyncQuickStatus.LOCAL
@@ -42,11 +45,7 @@ class QuickSyncAction(
                 mutableStatus.value = SyncQuickStatus.SIGNED_OUT
             }
 
-            current.running -> {
-                Unit
-            }
-
-            else -> {
+            !current.running -> {
                 mutableStatus.value = SyncQuickStatus.RUNNING
                 coordinator.request(manual = true)
             }
@@ -66,6 +65,4 @@ class QuickSyncAction(
                 else -> SyncQuickStatus.IDLE
             }
     }
-
-    private fun launch(block: suspend () -> Unit): Job = scope.launch { block() }
 }

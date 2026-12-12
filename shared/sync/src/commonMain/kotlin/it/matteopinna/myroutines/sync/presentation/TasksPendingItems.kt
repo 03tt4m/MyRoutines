@@ -19,6 +19,9 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.tasks_accept
 import it.matteopinna.myroutines.sync.resources.tasks_dismiss
+import it.matteopinna.myroutines.sync.resources.tasks_duplicate_hint
+import it.matteopinna.myroutines.sync.resources.tasks_duplicate_keep
+import it.matteopinna.myroutines.sync.resources.tasks_duplicate_remove
 import it.matteopinna.myroutines.sync.resources.tasks_priority_high
 import it.matteopinna.myroutines.sync.resources.tasks_priority_low
 import it.matteopinna.myroutines.sync.resources.tasks_priority_medium
@@ -45,6 +48,18 @@ internal fun TasksWaitingItem(task: WaitingTask, viewModel: TasksAccountViewMode
         Text(task.title, style = MaterialTheme.typography.bodyLarge)
         val where = if (task.isSubtask) Res.string.tasks_waiting_subtask else Res.string.tasks_waiting_in
         Hint(stringResource(where, task.listTitle) + task.due?.let { " · $it" }.orEmpty())
+        if (task.duplicateOf != null) {
+            Hint(stringResource(Res.string.tasks_duplicate_hint, task.duplicateTitle ?: task.duplicateOf))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+                Button(onClick = { viewModel.deleteDuplicate(task.id) }) {
+                    Text(stringResource(Res.string.tasks_duplicate_remove))
+                }
+                OutlinedButton(onClick = { viewModel.dismiss(task.id) }) {
+                    Text(stringResource(Res.string.tasks_duplicate_keep))
+                }
+            }
+            return@Column
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             priorities.forEachIndexed { level, name ->
                 FilterChip(

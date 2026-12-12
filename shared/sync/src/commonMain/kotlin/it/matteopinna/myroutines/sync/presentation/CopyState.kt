@@ -12,6 +12,8 @@ data class CopyDeviceRow(
     val seenAt: Long,
     val copying: Boolean,
     val late: Boolean,
+    val excluded: Boolean = false,
+    val tasksReady: Boolean = false,
 )
 
 data class CopyRuleCategory(

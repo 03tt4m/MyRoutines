@@ -27,6 +27,8 @@ internal data class GoogleCopyDevicePayload(
     val name: String,
     val platform: String,
     val ready: Long,
+    val tasksReady: Long = 0,
+    val excluded: Long = 0,
     val seenAt: Long,
     val createdAt: Long,
     val updatedAt: Long,
@@ -35,4 +37,16 @@ internal data class GoogleCopyDevicePayload(
 )
 
 internal fun Google_copy_device.toPayload() =
-    GoogleCopyDevicePayload(id, name, platform, ready, seen_at, created_at, updated_at, deleted_at, version)
+    GoogleCopyDevicePayload(
+        id,
+        name,
+        platform,
+        ready,
+        tasks_ready,
+        excluded,
+        seen_at,
+        created_at,
+        updated_at,
+        deleted_at,
+        version,
+    )

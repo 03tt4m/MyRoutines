@@ -18,7 +18,8 @@ CREATE TABLE google_task_pending (
     notes TEXT NOT NULL,
     due_date TEXT,
     remote_updated INTEGER NOT NULL,
-    dismissed INTEGER NOT NULL DEFAULT 0
+    dismissed INTEGER NOT NULL DEFAULT 0,
+    duplicate_of TEXT
 );
 
 CREATE TABLE google_task_binding (
@@ -70,7 +71,7 @@ DELETE FROM google_task_list;
 selectWaiting:
 SELECT p.* FROM google_task_pending p
 JOIN google_task_binding b ON b.id = p.list_id AND b.enabled = 1 AND b.deleted_at IS NULL
-WHERE p.dismissed = 0 ORDER BY p.parent_google_id IS NOT NULL, p.title, p.id;
+WHERE p.dismissed = 0 ORDER BY p.duplicate_of IS NOT NULL, p.parent_google_id IS NOT NULL, p.title, p.id;
 
 selectPending:
 SELECT * FROM google_task_pending WHERE id = ?;
@@ -81,6 +82,15 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 dismissPending:
 UPDATE google_task_pending SET dismissed = 1 WHERE id = ?;
+
+markPendingDuplicate:
+UPDATE google_task_pending SET duplicate_of = :duplicateOf WHERE id = :id;
+
+selectAcceptableWaiting:
+SELECT p.* FROM google_task_pending p
+JOIN google_task_binding b ON b.id = p.list_id AND b.enabled = 1 AND b.deleted_at IS NULL
+WHERE p.dismissed = 0 AND p.duplicate_of IS NULL
+ORDER BY p.parent_google_id IS NOT NULL, p.title, p.id;
 
 deletePending:
 DELETE FROM google_task_pending WHERE id = ?;

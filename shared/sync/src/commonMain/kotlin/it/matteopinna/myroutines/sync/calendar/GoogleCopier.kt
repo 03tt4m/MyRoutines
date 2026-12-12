@@ -27,9 +27,9 @@ internal class GoogleCopier(
     private val clock: Clock,
     private val zones: ZoneProvider,
     series: TaskSeriesCalendar = TaskSeriesCalendar.NONE,
+    private val presence: CopyPresence = CopyPresence(database, outbox, settings, device),
 ) {
     private val queries get() = database.googleCopyQueries
-    private val presence = CopyPresence(database, outbox, settings, device)
     private val links = CopyLinks(database, api, outbox, clock)
     private val reconciler = CopyReconciler(api, links)
     private val seriesPass = SeriesCopyPass(database, series, api, links, reconciler)
@@ -37,7 +37,7 @@ internal class GoogleCopier(
 
     val deletions = TaskCopyDeletions(database, outbox, presence, clock, zones, api)
 
-    suspend fun run(): CopyReport {
+    suspend fun run(distributedWriter: Boolean = false): CopyReport {
         val target = settings.observe(CopySettings.CALENDAR).first().orEmpty()
         val events = TaskEvents.load(settings, fallback = target).calendar
         val cleanup = settings.observe(CopySettings.CLEANUP).first() == "1"
@@ -55,7 +55,7 @@ internal class GoogleCopier(
         val requiredCalendars = setOf(target, events).filter(String::isNotBlank)
         val ready = if (requiredCalendars.isEmpty()) writable.isNotEmpty() else requiredCalendars.all { it in writable }
         presence.announce(ready, now)
-        if (!ready || !presence.isCopier(now)) return CopyReport()
+        if (!canWrite(ready, distributedWriter, now)) return CopyReport()
         return when {
             off && cleanup -> removeAll(writable)
             target.isBlank() -> taskPass.run(target, writable)
@@ -71,6 +71,11 @@ internal class GoogleCopier(
                 val ofTask = it.id.startsWith(TASK_COPY_PREFIX) || it.id.startsWith(SERIES_COPY_PREFIX)
                 ofTask && !database.isConvertedCommitment(it.id)
             }
+
+    private suspend fun canWrite(ready: Boolean, distributedWriter: Boolean, now: Long): Boolean {
+        if (!ready || presence.isExcluded()) return false
+        return distributedWriter || presence.isCopier(now)
+    }
 
     private suspend fun copyTo(target: String, writable: Set<String>): CopyReport {
         val blocks = settings.observe(CopySettings.BLOCKS).first() == "1"

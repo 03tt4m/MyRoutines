@@ -21,6 +21,8 @@ CREATE TABLE google_copy_device (
     name TEXT NOT NULL,
     platform TEXT NOT NULL,
     ready INTEGER NOT NULL DEFAULT 0,
+    tasks_ready INTEGER NOT NULL DEFAULT 0,
+    excluded INTEGER NOT NULL DEFAULT 0,
     seen_at INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
@@ -118,6 +120,16 @@ VALUES (:id, :name, :platform, :ready, :now, :now, :now, NULL, 1)
 ON CONFLICT(id) DO UPDATE SET name = excluded.name, platform = excluded.platform, ready = excluded.ready,
     seen_at = excluded.seen_at, updated_at = excluded.updated_at, deleted_at = NULL,
     version = google_copy_device.version + 1;
+
+upsertTaskDevice:
+INSERT INTO google_copy_device(id, name, platform, tasks_ready, seen_at, created_at, updated_at, deleted_at, version)
+VALUES (:id, :name, :platform, :ready, :now, :now, :now, NULL, 1)
+ON CONFLICT(id) DO UPDATE SET name = excluded.name, platform = excluded.platform, tasks_ready = excluded.tasks_ready,
+    seen_at = excluded.seen_at, updated_at = excluded.updated_at, deleted_at = NULL,
+    version = google_copy_device.version + 1;
+
+setDeviceExcluded:
+UPDATE google_copy_device SET excluded = :excluded, updated_at = :now, version = version + 1 WHERE id = :id;
 
 markDeviceDeleted:
 UPDATE google_copy_device SET deleted_at = :now, updated_at = :now, version = version + 1 WHERE id = :id;

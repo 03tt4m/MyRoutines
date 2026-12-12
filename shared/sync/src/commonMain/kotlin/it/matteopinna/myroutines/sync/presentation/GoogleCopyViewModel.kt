@@ -22,7 +22,7 @@ import kotlin.time.Clock
 
 /** Settings, Google Calendar, "Copia su Google" (ADR 0008, step 22e). The choices are the same on every device. */
 class GoogleCopyViewModel(
-    overview: GoogleCopyOverview,
+    private val overview: GoogleCopyOverview,
     private val settings: KeyValueStore,
     private val outbox: SyncOutbox,
     private val coordinator: CalendarCoordinator,
@@ -111,6 +111,9 @@ class GoogleCopyViewModel(
         }
 
     fun setTimeout(hours: Int) = change { settings.put(CopySettings.TIMEOUT_HOURS, hours.toString()) }
+
+    fun setDeviceExcluded(id: String, excluded: Boolean) =
+        change { overview.excludeDevice(id, excluded) }
 
     /** Turns the copy off and removes from Google what was copied. */
     fun removeCopies() =

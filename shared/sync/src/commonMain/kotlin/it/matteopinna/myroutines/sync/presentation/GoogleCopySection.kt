@@ -104,12 +104,6 @@ private fun CopyStatus(state: CopyState, onRemoveCopies: () -> Unit) {
 }
 
 @Composable
-private fun CopyDevicesSection(state: CopyState, viewModel: GoogleCopyViewModel) {
-    if ((state.calendarId.isBlank() && state.taskCalendarId.isBlank()) || state.devices.isEmpty()) return
-    CopyDevicesCard(state, onTimeout = viewModel::setTimeout)
-}
-
-@Composable
 private fun CopyDialogs(
     state: CopyState,
     destinations: List<Google_calendar>,

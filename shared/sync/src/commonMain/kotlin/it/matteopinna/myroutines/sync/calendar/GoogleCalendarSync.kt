@@ -30,7 +30,7 @@ internal class GoogleCalendarSync(
     private val push = GooglePush(database, api, zones, cache, series, GoogleSeriesSplit(database, api, zones, series))
     private val download = GoogleDownload(database, api, clock, importSync, cache, copier?.deletions)
 
-    suspend fun run(): CalendarReport {
+    suspend fun run(distributedWriter: Boolean = false): CalendarReport {
         calendarList.refresh()
         labels.refresh()
         commitments?.apply()
@@ -38,7 +38,7 @@ internal class GoogleCalendarSync(
         val (uploaded, conflicts) = push.run()
         // After the push: a deletion still waiting goes first, then the restore.
         restored?.run()
-        val copies = copier?.run() ?: CopyReport()
+        val copies = copier?.run(distributedWriter) ?: CopyReport()
         val downloaded =
             queries
                 .selectCalendars()

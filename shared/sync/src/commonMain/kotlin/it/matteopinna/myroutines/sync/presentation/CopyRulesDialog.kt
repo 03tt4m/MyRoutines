@@ -21,9 +21,14 @@ import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_device_copying
+import it.matteopinna.myroutines.sync.resources.copy_device_exclude
+import it.matteopinna.myroutines.sync.resources.copy_device_excluded
+import it.matteopinna.myroutines.sync.resources.copy_device_include
 import it.matteopinna.myroutines.sync.resources.copy_device_late
 import it.matteopinna.myroutines.sync.resources.copy_device_not_ready
 import it.matteopinna.myroutines.sync.resources.copy_device_spare
+import it.matteopinna.myroutines.sync.resources.copy_device_tasks_not_ready
+import it.matteopinna.myroutines.sync.resources.copy_device_tasks_ready
 import it.matteopinna.myroutines.sync.resources.copy_device_this
 import it.matteopinna.myroutines.sync.resources.copy_rule_categories
 import it.matteopinna.myroutines.sync.resources.copy_rule_close
@@ -129,19 +134,33 @@ private fun CopyRuleRow(
 internal fun DeviceRow(
     device: CopyDeviceRow,
     timeoutHours: Int,
+    onExcluded: (Boolean) -> Unit,
+    tasksOnly: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val name = if (device.isThis) stringResource(Res.string.copy_device_this, device.name) else device.name
             Text(name, style = MaterialTheme.typography.bodyLarge)
-            val role =
-                when {
-                    device.copying -> stringResource(Res.string.copy_device_copying)
-                    !device.ready -> stringResource(Res.string.copy_device_not_ready)
-                    device.late -> stringResource(Res.string.copy_device_late, timeoutHours, dateTime(device.seenAt))
-                    else -> stringResource(Res.string.copy_device_spare)
-                }
+            val role = deviceRole(device, timeoutHours, tasksOnly)
             Hint("${device.platform} · $role")
+            if (!tasksOnly && device.tasksReady) Hint(stringResource(Res.string.copy_device_tasks_ready))
+        }
+        TextButton(onClick = { onExcluded(!device.excluded) }) {
+            Text(
+                stringResource(if (device.excluded) Res.string.copy_device_include else Res.string.copy_device_exclude),
+            )
         }
     }
 }
+
+@Composable
+private fun deviceRole(device: CopyDeviceRow, timeoutHours: Int, tasksOnly: Boolean): String =
+    when {
+        device.excluded -> stringResource(Res.string.copy_device_excluded)
+        tasksOnly && device.tasksReady -> stringResource(Res.string.copy_device_tasks_ready)
+        tasksOnly -> stringResource(Res.string.copy_device_tasks_not_ready)
+        device.copying -> stringResource(Res.string.copy_device_copying)
+        !device.ready -> stringResource(Res.string.copy_device_not_ready)
+        device.late -> stringResource(Res.string.copy_device_late, timeoutHours, dateTime(device.seenAt))
+        else -> stringResource(Res.string.copy_device_spare)
+    }

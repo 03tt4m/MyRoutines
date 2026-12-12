@@ -27,6 +27,7 @@ class FirestoreCloudStore(
 ) : CloudStore {
     private val root get() = "projects/${config.projectId}/databases/(default)/documents"
     private val directory = FirestoreDeviceDirectory(http, config)
+    private val googleWriters = FirestoreGoogleWriterLease(http, config.projectId)
 
     override suspend fun push(uid: String, token: String, deviceId: String, schema: Long, rows: List<SyncRow>) {
         if (rows.isEmpty()) return
@@ -146,4 +147,16 @@ class FirestoreCloudStore(
 
     override suspend fun revokeDevice(uid: String, token: String, device: CloudDevice, session: Long, at: Long) =
         directory.revoke(uid, token, device, session, at)
+
+    override suspend fun acquireGoogleWriter(
+        uid: String,
+        token: String,
+        service: String,
+        deviceId: String,
+        now: Long,
+        expiresAt: Long,
+    ): Boolean = googleWriters.acquire(uid, token, service, deviceId, now, expiresAt)
+
+    override suspend fun releaseGoogleWriter(uid: String, token: String, service: String, deviceId: String) =
+        googleWriters.release(uid, token, service, deviceId)
 }

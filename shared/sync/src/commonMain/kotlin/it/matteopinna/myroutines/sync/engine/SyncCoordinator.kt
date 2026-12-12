@@ -70,12 +70,11 @@ class SyncCoordinator(
 
     /** Asks for a sync; [manual] ignores the quota pause and the backoff. */
     fun request(manual: Boolean = false) {
-        if (manual) refreshGoogle()
         requests.trySend(manual)
     }
 
     /** What else "Sincronizza" asks for at once: Google Calendar and Google Tasks, set where they are built. */
-    var refreshGoogle: () -> Unit = {}
+    var refreshGoogle: suspend () -> Unit = {}
 
     suspend fun signIn(google: GoogleSignIn): Account {
         val account = auth.signIn(google.idToken())
@@ -120,13 +119,18 @@ class SyncCoordinator(
     suspend fun syncOnce(): SyncProblem? = runOnce(manual = false)
 
     private suspend fun runOnce(manual: Boolean): SyncProblem? {
-        if (!config.isComplete || auth.account.value == null) return null
+        if (!config.isComplete || auth.account.value == null) {
+            if (manual) refreshGoogle()
+            return null
+        }
         val paused = _status.value.pausedUntil
         if (!manual && paused != null && paused > now()) return SyncProblem.QUOTA
         return mutex.withLock {
             _status.update { it.copy(running = true) }
             try {
                 val report = engine.run()
+                // Publish and merge app state before allowing the Google writers to reconcile it.
+                if (manual || report.uploaded > 0 || report.downloaded > 0) refreshGoogle()
                 if (report.uploaded > 0 && realtime.enabled) signalOtherDevices()
                 failures = 0
                 retryJob?.cancel()
