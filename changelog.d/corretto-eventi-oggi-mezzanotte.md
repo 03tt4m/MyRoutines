@@ -1,0 +1,1 @@
+- In Oggi gli eventi che terminano esattamente a mezzanotte non compaiono anche nel giorno successivo.

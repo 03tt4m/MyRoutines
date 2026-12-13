@@ -28,6 +28,7 @@ class TodayEventsViewModel(
     val items: StateFlow<List<CalendarItem>> =
         combine(events.observeBetween(today, today), google.observeItems(today, today, zone)) { list, external ->
             (list.flatMap { it.toItems(today, today, zone) } + external)
+                .filter { it.touches(today) }
                 .filter { it.type.layer == CalendarLayer.EVENTS || it.type.layer == CalendarLayer.BLOCKS }
                 .sortedWith(compareBy({ !it.allDay }, { it.start }))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())

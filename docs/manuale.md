@@ -116,7 +116,7 @@ Mostra la giornata in blocchi, che puoi accendere, spegnere e riordinare:
 | Blocco | Cosa contiene |
 |---|---|
 | Inbox da smistare | Quante voci aspettano nell'Inbox, con accesso diretto |
-| Eventi | Gli eventi del calendario di oggi, con il pulsante Apri il calendario |
+| Eventi | Gli eventi del calendario che si svolgono oggi, con il pulsante Apri il calendario. Un evento che termina esattamente a mezzanotte non compare anche nel giorno successivo. |
 | Routine | Le routine in programma oggi, con Avvia, Riprendi e Salta oggi |
 | Obiettivi | Gli obiettivi da seguire, con lo stato di avanzamento |
 | Attività | Da fare oggi: le attività in ritardo, quelle che scadono oggi e quelle segnate Appena possibile |

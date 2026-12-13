@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-12 16:43 (Europe/Rome), Codex: #361 è su main (`b3b2dca8`); `0.13.3-alpha.2` pubblicata. In corso: preparazione `0.13.3-alpha.3` sul branch `codex/release-0.13.3-alpha.3`; poi PR e workflow Release per APK, MSI e portable ZIP.
+Aggiornato: 2026-12-13 01:10 (Europe/Rome), Codex: #362 è su main (`d8456a84`); `0.13.3-alpha.2` pubblicata. In corso: correzione degli eventi a cavallo di mezzanotte sul branch `codex/fix-today-midnight-event`. La pubblicazione `0.13.3-alpha.3` attende l'accesso a GitHub per avviare il workflow Release.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,16 +13,17 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #361 (`b3b2dca8`), con sync Google failover.
+- **`main`:** PR fino alla #362 (`d8456a84`), con sync Google failover e versione `0.13.3-alpha.3` preparata.
 - **Database:** versione 65 (`64.sqm`).
 - **Ultima pre-release:** `0.13.3-alpha.2` (`v0.13.3-alpha.2`, 2026-12-12), con APK, MSI e portable ZIP. Vedi [release](https://github.com/03tt4m/MyRoutines/releases/tag/v0.13.3-alpha.2).
-- **Fase:** preparazione `0.13.3-alpha.3`; beta da valutare dopo QA §132 con backup e due dispositivi.
+- **Fase:** pubblicazione `0.13.3-alpha.3` in attesa di avviare il workflow; beta da valutare dopo QA §132 con backup e due dispositivi.
 
 ## In corso
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
-- **Codex:** branch `codex/release-0.13.3-alpha.3`, aggiornamento versione e changelog; PR da aprire. Dopo la release Matteo e Codex riprendono la revisione grafica richiesta.
+- **Codex:** branch `codex/fix-today-midnight-event`, correzione della sezione Oggi per gli eventi che terminano a mezzanotte; controllo automatico e QA manuale ancora da fare.
+- **Matteo:** completare l'accesso a GitHub nella scheda passata in consegna per avviare la release alpha. Dopo la pubblicazione Matteo e Codex riprendono la revisione grafica richiesta.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
