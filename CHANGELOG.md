@@ -6,6 +6,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.3-alpha.4] - 2026-12-13
+
+### Corretto
+- In Oggi gli eventi che terminano esattamente a mezzanotte non compaiono anche nel giorno successivo.
+
 ## [0.13.3-alpha.3] - 2026-12-12
 
 ### Modificato
