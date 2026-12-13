@@ -1,12 +1,14 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-12 16:43 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-13 01:10 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
 
-**Richiesta di Matteo del 2026-12-12:** pubblicare la nuova alpha con il failover Google della PR #361. `0.13.3-alpha.2` risulta già pubblicata, quindi questa versione sarà `0.13.3-alpha.3`; versione e changelog sono preparati sul branch `codex/release-0.13.3-alpha.3`. Aprire e unire la PR release, avviare il workflow Release da `main`, quindi controllare APK, MSI e portable ZIP. QA §132 con backup e due dispositivi aggiornati prima di valutare la beta.
+**Bug segnalato da Matteo il 2026-12-13:** un evento che finisce alle 00:00 del giorno dopo viene mostrato anche in quel giorno nella sezione Oggi. Correggere il filtro usando intervalli con fine esclusiva e verificare la giornata di inizio, quella di fine e gli eventi tutto il giorno. Branch `codex/fix-today-midnight-event`.
+
+**Richiesta di Matteo del 2026-12-12:** pubblicare la nuova alpha con il failover Google della PR #361. Versione `0.13.3-alpha.3`, changelog e bump uniti con PR #362. Resta avviare il workflow Release da `main` e controllare APK, MSI e portable ZIP; la scheda GitHub è in attesa dell'accesso di Matteo. QA §132 con backup e due dispositivi aggiornati prima di valutare la beta.
 
 **Richiesta di Matteo del 2026-12-12:** revisione funzionale delle schermate principali. **Stato:** revisione del codice registrata; nessun controllo a schermo perché MyRoutines non era aperta e non è stata avviata per evitare sync inattesa. Proposta: rendere coerenti elenco/dettaglio/modifica in Attività e Progetti; mostrare la settimana del Calendario solo quando le colonne sono leggibili; dare priorità ad Adesso/Oggi/Da recuperare in Oggi; ridurre il peso di avvisi e strumenti secondari nel Planner; rendere più evidente l'azione suggerita in Inbox. Discutere e approvare il perimetro prima di implementare.
 
