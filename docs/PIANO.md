@@ -1,12 +1,12 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-13 01:19 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-13 01:22 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
 
-**Richiesta di Matteo del 2026-12-13:** preparare la PR di rilascio `0.13.3-alpha.4`, dopo la pubblicazione di `0.13.3-alpha.3`. Il fix per gli eventi che finiscono a mezzanotte è già unito con la #363; il changelog è consolidato e il bump versione è sul branch `codex/release-0.13.3-alpha.4`. La PR attende revisione e merge di Matteo; il workflow Release resta a Matteo.
+**Richiesta di Matteo del 2026-12-13:** preparare la PR di rilascio `0.13.3-alpha.4`, dopo la pubblicazione di `0.13.3-alpha.3`. Il fix per gli eventi che finiscono a mezzanotte è già unito con la #363; il changelog è consolidato e il bump versione è nella PR. **Stato:** [x] (2026-12-13, Codex, #364), in bozza. Revisione e merge di Matteo; il workflow Release resta a Matteo.
 
 **Bug segnalato da Matteo il 2026-12-13:** un evento che finisce alle 00:00 del giorno dopo viene mostrato anche in quel giorno nella sezione Oggi. **Stato:** [x] (2026-12-13, Codex, #363); QA manuale su Oggi ancora da fare.
 
