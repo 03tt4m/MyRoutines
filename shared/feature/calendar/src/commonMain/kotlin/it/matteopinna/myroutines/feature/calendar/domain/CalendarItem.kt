@@ -110,6 +110,8 @@ data class CalendarItem(
     /** The colour of the Google calendar the event is in, shown as a thin bar beside the event's own colour. */
     val calendarColor: Int? = null,
     val done: Boolean = false,
+    /** A past occurrence of a series that was skipped or missed: kept as history, not done, not movable. */
+    val missed: Boolean = false,
     val recurring: Boolean = false,
     val hardDeadline: Boolean = false,
     val location: String = "",
@@ -127,7 +129,7 @@ data class CalendarItem(
     val overlapsFreely: Boolean = false,
 ) {
     /** Whether a plan has to go around it: not all day, a commitment, and the user takes part. */
-    val takesPlanTime: Boolean get() = !allDay && type in PLAN_BUSY_TYPES && presence != Presence.ABSENT
+    val takesPlanTime: Boolean get() = !allDay && !missed && type in PLAN_BUSY_TYPES && presence != Presence.ABSENT
 
     fun touches(day: LocalDate): Boolean {
         if (allDay) return day in start.date..end.date

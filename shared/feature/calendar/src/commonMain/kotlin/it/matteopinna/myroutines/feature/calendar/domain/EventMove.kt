@@ -23,7 +23,7 @@ val CalendarItem.isMovable: Boolean
             is ItemRef.Google -> editable
 
             // A task at a time, confirmed or only proposed.
-            is ItemRef.Task -> !allDay && !done && (type == ItemType.PLANNED_TASK || type == ItemType.BLOCK)
+            is ItemRef.Task -> !allDay && !done && !missed && (type == ItemType.PLANNED_TASK || type == ItemType.BLOCK)
 
             is ItemRef.TaskForecast -> !allDay && type == ItemType.PLANNED_TASK
 
@@ -36,7 +36,7 @@ val CalendarItem.isResizable: Boolean
         when (ref) {
             is ItemRef.Event -> !allDay && type in MOVABLE_TYPES
             is ItemRef.Google -> editable && !allDay
-            is ItemRef.Task -> !allDay && !done && type == ItemType.PLANNED_TASK
+            is ItemRef.Task -> !allDay && !done && !missed && type == ItemType.PLANNED_TASK
             is ItemRef.TaskForecast -> !allDay && type == ItemType.PLANNED_TASK
             else -> false
         }

@@ -47,17 +47,27 @@ internal class SeriesMoves(
         series.generated <= 1 && tasks.selectOccurrences(series.id).executeAsList().size == 1
 
     /** This one and those after it go, and the series ends the day before. */
-    fun removeFollowing(taskId: String) {
+    fun removeFollowing(taskId: String, today: LocalDate) {
         val row = tasks.selectById(taskId).executeAsOneOrNull() ?: return
         val series = store.activeSeries(row) ?: return
         val day = row.occurrence_date?.let(LocalDate::parse) ?: return
         val until = day.minus(1, DateTimeUnit.DAY).toString()
-        store.delete(store.openOccurrences(series.id).filter { it.occurrence_date.orEmpty() > until }, store.now())
+        drop(store.openOccurrences(series.id).filter { it.occurrence_date.orEmpty() > until }, today)
         save(series, series.start_date, series.days, series.next_date?.takeIf { it <= until }, until)
     }
 
     /** Every open one goes; the ones already closed stay as history. */
-    fun removeOpen(recurrenceId: String) = store.delete(store.openOccurrences(recurrenceId), store.now())
+    fun removeOpen(recurrenceId: String, today: LocalDate) = drop(store.openOccurrences(recurrenceId), today)
+
+    /**
+     * Open occurrences of days still to come are deleted. Those of days gone by were not done: they stay in
+     * the calendar as history, closed as skipped, so they do not come back among the tasks to do.
+     */
+    private fun drop(open: List<TaskRow>, today: LocalDate) {
+        val (past, coming) = open.partition { it.occurrence_date?.let { day -> day < today.toString() } == true }
+        store.skip(past, TaskRecurrences.REASON_SKIPPED)
+        store.delete(coming, store.now())
+    }
 
     fun setDays(row: TaskRow, due: String?, planned: String?, occurrence: String?) {
         tasks.setDays(

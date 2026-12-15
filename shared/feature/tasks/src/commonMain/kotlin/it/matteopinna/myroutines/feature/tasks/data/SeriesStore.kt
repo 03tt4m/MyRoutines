@@ -18,6 +18,7 @@ internal class SeriesStore(
 ) {
     val series = database.taskRecurrenceQueries
     val tasks = database.taskQueries
+    private val changes = database.taskStateChangeQueries
 
     fun now(): Long = clock.now().toEpochMilliseconds()
 
@@ -45,6 +46,19 @@ internal class SeriesStore(
     fun template(recurrenceId: String, day: String?): TaskRow? {
         val all = tasks.selectOccurrences(recurrenceId).executeAsList()
         return all.lastOrNull { day != null && it.occurrence_date.orEmpty() < day } ?: all.lastOrNull()
+    }
+
+    /**
+     * Closes occurrences that were not done, with the [reason] in their history. They are not deleted: the
+     * calendar keeps showing them on their day, not done.
+     */
+    fun skip(occurrences: List<TaskRow>, reason: String) {
+        val at = now()
+        occurrences.forEach {
+            tasks.updateState(state = TaskState.CANCELLED.name, completedAt = null, updatedAt = at, id = it.id)
+            changes.insert(it.id, it.state, TaskState.CANCELLED.name, at, outbox.deviceId(), reason)
+            record(it.id)
+        }
     }
 
     /** Soft deletes occurrences and queues them for sync. */

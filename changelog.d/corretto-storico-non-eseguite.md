@@ -1,0 +1,5 @@
+- Le attività che si ripetono e non sono state fatte non spariscono più dal Calendario: quelle saltate (con "Si salta" o eliminando la serie) restano nel loro giorno senza spunta e si possono ancora completare, e il numero di volte da tenere cancella solo quelle completate.
+- Con "Si salta", la volta di ieri di un'attività che si ripete resta da fare per tutto il giorno dopo: un'attività delle 23:45 si spunta anche a mezzanotte passata, invece di sparire.
+- Eliminando Tutte o Questa e le successive di un'attività che si ripete, le volte passate non fatte restano nel Calendario come saltate; spariscono solo quelle ancora da venire.
+- Una routine messa su Solo a mano tiene nel Calendario i giorni in cui era in programma, e la sua copia su Google Calendar finisce il giorno prima invece di essere cancellata.
+- Togliendo la ripetizione a un evento già iniziato, con Tutti, le volte passate restano e la volta modificata diventa un evento singolo.

@@ -46,7 +46,7 @@ internal fun SelectRoutineCopyCandidates.routineCopy(
     zones: ZoneProvider,
 ): EventCopy? {
     val preferred = preferred_minute ?: return null
-    val schedule =
+    val stored =
         RoutineSchedule.fromStorage(
             days,
             repeat_unit,
@@ -55,6 +55,11 @@ internal fun SelectRoutineCopyCandidates.routineCopy(
             excluded_dates,
             schedule_history,
         )
+    // A routine that stopped repeating keeps its past days on Google too: the old rule, ended before the change.
+    val ended = stored.past.lastOrNull()?.takeIf { !stored.isScheduled }
+    val schedule =
+        ended?.let { RoutineSchedule(it.days, it.unit, it.interval, it.anchor, stored.excluded) } ?: stored
+    val until = ended?.until?.minus(1, DateTimeUnit.DAY)
     val timed = chosen_step_count > 0L && missing_estimates <= 0L && duration_minutes > 0L
     if (!schedule.isScheduled || !timed) {
         return null
@@ -98,7 +103,7 @@ internal fun SelectRoutineCopyCandidates.routineCopy(
             recurrence = if (schedule.unit == RepeatUnit.DAY) "DAILY" else "WEEKLY",
             interval = schedule.interval.toLong(),
             days = if (schedule.unit == RepeatUnit.DAY) 0L else schedule.storedDays().toLong(),
-            until = null,
+            until = until?.toString(),
             excludedDates = schedule.storedExcluded(),
         )
     return EventCopies.copyOf(source, target, includeBlocks = false)
