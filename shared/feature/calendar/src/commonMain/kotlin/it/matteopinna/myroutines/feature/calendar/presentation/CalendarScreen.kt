@@ -56,6 +56,9 @@ fun CalendarScreen(
     /** An item asked for from another page, shown as if it had been tapped here. */
     openRef: ItemRef? = null,
     onOpened: () -> Unit = {},
+    /** A day asked for from another page (Today's past days), shown in the day view. */
+    openDay: LocalDate? = null,
+    onDayOpened: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<CalendarViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,6 +71,10 @@ fun CalendarScreen(
     var quickClose by remember { mutableStateOf({}) }
     val carried = remember { CarriedDraft() }
     var preview by remember { mutableStateOf<GridPreview?>(null) }
+    LaunchedEffect(openDay) {
+        viewModel.openDay(openDay ?: return@LaunchedEffect)
+        onDayOpened()
+    }
     LaunchedEffect(openRef) {
         val target = openRef?.editorTarget() ?: return@LaunchedEffect
         viewModel.goToday()

@@ -122,6 +122,7 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="where_events_body">Gli eventi dell'app vanno su Google Calendar; quelli di Google si vedono nell'app. Per le serie la copia va in un solo verso: cambiare in Google una serie non cambia l'attività.</string>
     <string name="where_offline_head">Se sei offline</string>
     <string name="where_offline_body">Le modifiche restano su questo dispositivo e partono appena torna la rete: in alto vedi quante sono in attesa.</string>
+    <string name="today_past_days">Giorni scorsi</string>
     <string name="settings_windows">Windows</string>
     <string name="settings_windows_keywords">scorciatoie tasti globali avvio sistema chiusura tray mini finestra annota timer</string>
     <string name="windows_shortcuts">Scorciatoie globali</string>
