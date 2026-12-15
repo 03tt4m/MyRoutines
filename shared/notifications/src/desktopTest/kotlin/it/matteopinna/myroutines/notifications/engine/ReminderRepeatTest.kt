@@ -67,7 +67,7 @@ class ReminderRepeatTest : ReminderEngineFixture() {
     fun ringsMissedWhileOffArriveOnce() =
         runTest {
             arrange()
-            clock.current = at(11, 0)
+            clock.current = at(10, 30)
 
             assertEquals(1, engine.tick().delivered.size)
             assertEquals(1, center.observeRecent().first().size)

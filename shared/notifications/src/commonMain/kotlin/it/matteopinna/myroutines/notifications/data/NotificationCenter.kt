@@ -89,6 +89,14 @@ class NotificationCenter(
             queries.selectById(id).executeAsOne().toDomain()
         }
 
+    /** The reminders still unanswered on screen, delivered since [since]. */
+    internal fun activeRemindersWithin(since: Instant): List<Notification_entry> =
+        queries.selectActiveReminders(since.toEpochMilliseconds(), ::Notification_entry).executeAsList()
+
+    /** Takes a notification out of the center, as if the user had removed it. */
+    internal fun withdrawWithin(id: String, now: Instant) =
+        queries.setDeleted(deletedAt = now.toEpochMilliseconds(), id = id)
+
     /** True when someone already answered a ring of this chain: its repetitions stop. */
     internal fun isAnswered(chain: String): Boolean =
         queries.countAnswered(chain = chain, chainPattern = "$chain#%").executeAsOne() > 0

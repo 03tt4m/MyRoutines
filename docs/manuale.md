@@ -627,6 +627,8 @@ Percorso: Strumenti > Notifiche.
 - Per ogni notifica: Completa (se riguarda un'attività), Rinvia (tra un tempo scelto o a domani), Apri, Segna come letta. In alto Segna tutte come lette ed Elimina le lette.
 - Toccare una notifica, dal sistema o dal centro, apre l'attività, l'evento, la routine o il timer a cui si riferisce.
 - Android: dalla notifica del sistema si può anche Completare o Rinviare senza aprire l'app.
+- Le notifiche seguono l'elemento: se completi l'attività, la elimini, ne cambi la data o togli il promemoria, o se l'evento finisce o viene eliminato, la notifica sparisce da sola dal telefono e dal centro. Un promemoria che arriverebbe dopo la fine dell'evento non suona.
+- Android: il permesso per le notifiche viene chiesto al primo avvio. Se lo rifiuti, in Impostazioni > Promemoria e notifiche > Sistema compare un avviso con **Consenti le notifiche**, che apre le impostazioni del telefono.
 - Windows: le notifiche arrivano come avvisi di Windows dal tray.
 
 Impostare un promemoria. Si fa dai dettagli di un'attività, di un evento o di una routine con Aggiungi promemoria: quanto prima (minuti, ore, giorni), a che ora, e se è Importante (suona anche nelle ore di silenzio). Per un'attività serve una scadenza o un giorno pianificato, per una routine almeno un giorno, altrimenti il promemoria non suona.

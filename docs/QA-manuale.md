@@ -1319,3 +1319,12 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] **A**: metti il telefono in modalità aereo con l'account collegato e fai una modifica: in alto compare «Sei offline… Modifiche in attesa: 1» e tocca per aprire Impostazioni; togli la modalità aereo: il banner sparisce dopo l'invio.
 - [ ] Impostazioni > Account e sincronizzazione: la pagina **Cosa finisce dove** c'è, si trova con la ricerca e il testo è corretto in italiano, inglese e spagnolo.
 - [ ] **A**: Planner su telefono: le schede dicono «In programma (N)» e «Da inserire (M)» con numeri giusti; gli avvisi stanno dietro la riga «Avvisi e suggerimenti (n)» che si apre e si chiude; su Windows il Planner è come prima.
+
+## 135. Notifiche che seguono gli elementi (2026-12-15)
+
+- [ ] **A**: disinstalla e reinstalla (o cancella i dati): al primo avvio Android chiede il permesso per le notifiche. Rifiutalo: in Impostazioni > Promemoria e notifiche > Sistema compare «Le notifiche di MyRoutines sono bloccate…» con **Consenti le notifiche**, che apre le impostazioni del telefono; consentile e torna all'app: l'avviso sparisce.
+- [ ] Crea un evento tra 20 minuti con promemoria 10 minuti prima: la notifica arriva. Eliminalo, o spostalo di un'ora: la notifica sparisce dal telefono e dal centro entro pochi secondi.
+- [ ] Un evento di mezz'ora con promemoria 5 minuti prima: lascia la notifica senza toccarla; a evento finito sparisce da sola.
+- [ ] Un'attività con scadenza e promemoria: quando suona, spunta l'attività dall'app o dal Calendario: la notifica sparisce. Rifallo togliendo il promemoria o cambiando la scadenza.
+- [ ] Con il telefono spento durante il promemoria di un evento: all'accensione, a evento in corso il promemoria arriva (silenzioso); a evento finito non arriva.
+

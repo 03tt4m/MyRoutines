@@ -104,6 +104,7 @@ class ReminderEngine internal constructor(
                     center.purgeWithin(now - RETENTION)
                     (inserted + snoozed) to center.nextSnoozeWithin(now)
                 }
+            val stale = withdrawStale(now)
             val (delivered, nextSnooze) =
                 (written as? Outcome.Success)?.value
                     ?: (emptyList<NotificationEntry>() to null)
@@ -115,13 +116,44 @@ class ReminderEngine internal constructor(
                 (
                     listOfNotNull(
                         nextReminder,
+                        stale.nextEnd,
                         nextSnooze,
                         nextDigest,
                         now + HORIZON,
                     ) + passes.mapNotNull { it.nextAt }
                 ).min(),
+                stale.ids,
             )
         }
+
+    /** What was taken back in a pass, and when the next shown reminder's event ends. */
+    private class Withdrawal(
+        val ids: List<String>,
+        val nextEnd: Instant?,
+    )
+
+    /**
+     * A reminder on screen follows its item: if the item was completed, deleted, moved, loses the reminder, or an
+     * event is over, the notification goes away by itself. The same plan that rings the reminders says what is
+     * still valid: an entry whose occurrence is no longer in it is stale.
+     */
+    private suspend fun withdrawStale(now: Instant): Withdrawal {
+        val shown = withContext(dispatchers.io) { center.activeRemindersWithin(now - SHOWN_FOR) }
+        if (shown.isEmpty()) return Withdrawal(emptyList(), null)
+        val preferences = settings.current()
+        val first = Instant.fromEpochMilliseconds(shown.minOf { it.due_at })
+        val valid = plan(first, now + HORIZON, preferences.defaultMinute).associateBy { it.key }
+        val (keep, gone) =
+            shown.partition { row ->
+                val end = valid[row.occurrence_key]?.occurrence?.endsAt
+                row.occurrence_key in valid && (end == null || end > now)
+            }
+        if (gone.isNotEmpty()) {
+            database.write(dispatchers) { gone.forEach { center.withdrawWithin(it.id, now) } }
+        }
+        val nextEnd = keep.mapNotNull { valid[it.occurrence_key]?.occurrence?.endsAt }.filter { it > now }.minOrNull()
+        return Withdrawal(gone.map { it.id }, nextEnd)
+    }
 
     /** Reminders that will ring within [within], for the "In arrivo" list of the center. */
     suspend fun upcoming(within: Duration): List<DueReminder> {
@@ -138,7 +170,8 @@ class ReminderEngine internal constructor(
     private suspend fun ringing(due: List<DueReminder>, now: Instant): List<DueReminder> =
         withContext(dispatchers.io) {
             due
-                .filter { it.dueAt <= now }
+                // A reminder that comes after its event is over would only be noise.
+                .filter { it.dueAt <= now && (it.occurrence.endsAt?.let { end -> end > now } ?: true) }
                 .groupBy { it.chain }
                 .values
                 .map { chain -> chain.maxBy { it.repetition } }
@@ -168,5 +201,8 @@ class ReminderEngine internal constructor(
         val LOOKBACK = 1.days
         val HORIZON = 1.days
         val RETENTION = 60.days
+
+        /** A reminder left unanswered this long is not checked any more: it is old news. */
+        val SHOWN_FOR = 7.days
     }
 }

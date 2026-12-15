@@ -33,6 +33,8 @@ import it.matteopinna.myroutines.notifications.resources.channel_timer
 import it.matteopinna.myroutines.notifications.resources.dnd_grant
 import it.matteopinna.myroutines.notifications.resources.dnd_hint
 import it.matteopinna.myroutines.notifications.resources.dnd_switch
+import it.matteopinna.myroutines.notifications.resources.notifications_allow
+import it.matteopinna.myroutines.notifications.resources.notifications_blocked
 import it.matteopinna.myroutines.notifications.resources.sound_hint
 import it.matteopinna.myroutines.notifications.resources.sound_reminders
 import it.matteopinna.myroutines.notifications.resources.sound_timer
@@ -40,6 +42,8 @@ import it.matteopinna.myroutines.notifications.resources.system_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+private fun Context.notificationsAllowed() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
 private fun Context.batteryUnrestricted() =
     getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
@@ -49,11 +53,13 @@ internal actual fun SystemRestrictionsCard() {
     val context = LocalContext.current
     val dnd = koinInject<TimerDoNotDisturb>()
     var unrestricted by remember { mutableStateOf(context.batteryUnrestricted()) }
+    var allowed by remember { mutableStateOf(context.notificationsAllowed()) }
     var access by remember { mutableStateOf(dnd.hasAccess) }
     var enabled by remember { mutableStateOf(dnd.enabled) }
     // Both are changed in the system settings, so they are read again on the way back.
     LifecycleResumeEffect(Unit) {
         unrestricted = context.batteryUnrestricted()
+        allowed = context.notificationsAllowed()
         access = dnd.hasAccess
         onPauseOrDispose {}
     }
@@ -61,6 +67,18 @@ internal actual fun SystemRestrictionsCard() {
 
     SectionCard {
         Text(stringResource(Res.string.system_title))
+        if (!allowed) {
+            Hint(stringResource(Res.string.notifications_blocked))
+            OutlinedButton(
+                onClick = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                },
+            ) { Text(stringResource(Res.string.notifications_allow)) }
+        }
         if (unrestricted) {
             Hint(stringResource(Res.string.battery_free))
         } else {

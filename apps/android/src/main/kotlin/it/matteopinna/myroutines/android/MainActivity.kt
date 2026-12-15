@@ -128,7 +128,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Asks for notifications the first time a timer runs or a reminder exists, when the user can see why. */
+/** Asks for notifications at the first start; Android asks only once, so a refusal is explained in the settings. */
 @Composable
 private fun NotificationPermission() {
     val context = LocalContext.current
@@ -143,7 +143,8 @@ private fun NotificationPermission() {
     val active by activeTimer.collectAsState(initial = null)
     val reminderFlow = remember { koin.get<ReminderRepository>().observeAll() }
     val reminders by reminderFlow.collectAsState(initial = emptyList())
-    val needed = active != null || reminders.isNotEmpty()
+    // Asked at the first start: without it no reminder can ever show, and nothing says why.
+    val needed = true
     LaunchedEffect(needed) {
         val granted =
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
