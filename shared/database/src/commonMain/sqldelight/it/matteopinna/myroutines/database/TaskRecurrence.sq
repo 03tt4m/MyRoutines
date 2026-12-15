@@ -35,6 +35,10 @@ SELECT * FROM task_recurrence WHERE id = ?;
 selectActive:
 SELECT * FROM task_recurrence WHERE deleted_at IS NULL AND ended_at IS NULL;
 
+-- The series whose late occurrences are closed as missed ("Si salta"): they stay fixed on their day.
+selectSkippingIds:
+SELECT id FROM task_recurrence WHERE deleted_at IS NULL AND missed = 'SKIP';
+
 insert:
 INSERT INTO task_recurrence(
     id, frequency, interval, days, anchor, start_date, next_date, until_date, max_count, generated, horizon_days,
