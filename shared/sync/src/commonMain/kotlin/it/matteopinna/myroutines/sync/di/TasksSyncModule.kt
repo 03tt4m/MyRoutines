@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.sync.di
 
+import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.sync.calendar.CopyPresence
@@ -49,7 +51,7 @@ internal val tasksSyncModule =
                 get(),
                 get(),
                 get(),
-                CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                CoroutineScope(SupervisorJob() + Dispatchers.Default + get<Logger>().failureHandler("GoogleTasks")),
                 get(),
                 get(),
                 get(),

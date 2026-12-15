@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.android.shortcut.FocusShortcuts
 import it.matteopinna.myroutines.android.widget.WidgetRefresher
 import it.matteopinna.myroutines.app.di.sharedModules
 import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import it.matteopinna.myroutines.database.di.androidDatabaseModule
 import it.matteopinna.myroutines.database.logging.CrashLogging
 import it.matteopinna.myroutines.feature.timer.platform.AmbientSupervisor
@@ -34,8 +35,6 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
 class MyRoutinesApplication : Application() {
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
     override fun onCreate() {
         super.onCreate()
         val koin =
@@ -49,7 +48,10 @@ class MyRoutinesApplication : Application() {
                         ),
                 )
             }.koin
-        CrashLogging.install(koin.get<Logger>())
+        val logger = koin.get<Logger>()
+        CrashLogging.install(logger)
+        // Work that follows the database while the process lives: a failure is logged, the app stays open.
+        val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + logger.failureHandler("App"))
         // Every process start (app, alarm, notification button, reboot) resumes the timer and the
         // reminders outside the UI.
         koin.get<TimerSupervisor>().start()

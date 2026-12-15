@@ -130,9 +130,11 @@ class CalendarCoordinator internal constructor(
 
     private suspend fun runPass(): SyncProblem? {
         _status.update { it.copy(running = true) }
-        val claim = claimWriter() ?: return null
+        // Claiming the writer already talks to the cloud: offline it must fail here, not escape the loop.
+        var claim: GoogleWriterGate.Claim? = null
         var releaseClaim = true
         return try {
+            claim = claimWriter() ?: return null
             val report =
                 writerExecution.run(claim, { releaseClaim = false }) { distributed ->
                     sync.run(distributedWriter = distributed)

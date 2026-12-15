@@ -15,18 +15,24 @@ class AndroidAmbientPlayer(
     private val logger: Logger,
 ) : AmbientPlayer {
     override fun play(choice: AmbientChoice) {
-        val intent =
-            Intent(context, AmbientService::class.java)
-                .putExtra(AmbientService.EXTRA_SOUND, choice.sound.name)
-                .putExtra(AmbientService.EXTRA_VOLUME, choice.volumePercent)
+        AmbientService.wanted = choice
+        AmbientService.starting.incrementAndGet()
         try {
-            context.startForegroundService(intent)
+            context.startForegroundService(Intent(context, AmbientService::class.java))
         } catch (error: IllegalStateException) {
+            AmbientService.starting.decrementAndGet()
             logger.warn("Ambient", "Cannot start in the background: ${error.message}")
         }
     }
 
+    /**
+     * Only a service that already called startForeground is stopped from here. One still starting reads
+     * [AmbientService.wanted] as soon as it does, and stops itself.
+     */
     override fun stop() {
-        context.stopService(Intent(context, AmbientService::class.java))
+        AmbientService.wanted = null
+        if (AmbientService.foreground && AmbientService.starting.get() == 0) {
+            context.stopService(Intent(context, AmbientService::class.java))
+        }
     }
 }
