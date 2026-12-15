@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.timer.platform
 
+import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import it.matteopinna.myroutines.feature.timer.domain.AmbientPlayer
 import it.matteopinna.myroutines.feature.timer.domain.AmbientSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
@@ -16,8 +18,9 @@ class AmbientSupervisor(
     private val timer: TimerRepository,
     private val settings: AmbientSettings,
     private val player: AmbientPlayer,
+    logger: Logger,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + logger.failureHandler("Ambient"))
     private var started = false
 
     fun start() {

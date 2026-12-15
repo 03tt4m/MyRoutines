@@ -28,7 +28,7 @@ val timerModule =
         single { LedgerWriter(get()) }
         single { TimerVolume(get()) }
         single { AmbientSettings(get()) }
-        single { AmbientSupervisor(get(), get(), get()) }
+        single { AmbientSupervisor(get(), get(), get(), get()) }
         single { SqlPresetRepository(get(), get(), get(), get(), get()) }
         single<PresetRepository> { get<SqlPresetRepository>() }
         single { SqlTimerRepository(get(), get(), get(), get<SqlPresetRepository>(), get(), get(), get()) }

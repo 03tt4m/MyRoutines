@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import it.matteopinna.myroutines.database.Task as TaskRow
 
@@ -27,7 +28,7 @@ class TaskRecurrences(
     private val store = SeriesStore(database, outbox, clock)
     private val rules = SeriesRules(ids, store)
     private val closing = SeriesClosing(store)
-    private val upkeep = SeriesUpkeep(database, outbox, store)
+    private val upkeep = SeriesUpkeep(store)
     private val factory = OccurrenceFactory(database, outbox, ids, store)
     private val generator = SeriesGenerator(clock, zones, signals, store, factory, upkeep)
     private val moves = SeriesMoves(store)
@@ -67,13 +68,15 @@ class TaskRecurrences(
         return true
     }
 
-    fun removeFollowing(taskId: String) = moves.removeFollowing(taskId)
+    fun removeFollowing(taskId: String) = moves.removeFollowing(taskId, today())
 
-    /** Removes every open occurrence of the series and stops it. */
+    /** Removes the open occurrences still to come, keeps the past ones not done as history, and stops it. */
     fun removeAll(recurrenceId: String) {
-        moves.removeOpen(recurrenceId)
+        moves.removeOpen(recurrenceId, today())
         stop(recurrenceId)
     }
+
+    private fun today(): LocalDate = clock.now().toLocalDateTime(zones.current()).date
 
     /**
      * The task of the repetition on [day], created now if it was only foreseen; null when the series is over.

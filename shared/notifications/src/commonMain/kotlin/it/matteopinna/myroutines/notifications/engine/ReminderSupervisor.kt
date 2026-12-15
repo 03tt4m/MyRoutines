@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.notifications.engine
 
 import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -26,7 +27,7 @@ class ReminderSupervisor(
     private val clock: Clock,
     private val logger: Logger,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + logger.failureHandler("Reminders"))
     private var started = false
 
     @OptIn(FlowPreview::class)

@@ -98,7 +98,11 @@ internal class ResizeState {
     var active by mutableStateOf(false)
 }
 
-/** Dragging the bottom edge of an item changes its length; released, it reports the change in whole quarters. */
+/**
+ * Dragging the bottom edge of an item with a mouse changes its length; released, it reports the change in
+ * whole quarters. A finger never stretches an item already in the calendar: on a touch screen the edge is
+ * too easy to catch while scrolling, so a finger only moves the item after holding it (like the move).
+ */
 internal fun Modifier.resizeByEdge(
     hourPx: Float,
     state: ResizeState,
@@ -107,6 +111,7 @@ internal fun Modifier.resizeByEdge(
     pointerInput(hourPx) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            if (down.type != PointerType.Mouse) return@awaitEachGesture
             // A short item keeps most of itself for moving.
             val handle = minOf(RESIZE_HANDLE.toPx(), size.height / HANDLE_SHARE)
             if (onResize.value == null || down.position.y < size.height - handle) return@awaitEachGesture

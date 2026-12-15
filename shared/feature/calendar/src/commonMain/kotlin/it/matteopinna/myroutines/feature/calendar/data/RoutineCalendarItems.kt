@@ -43,7 +43,8 @@ internal fun Routine.toRoutineItems(
             schedule_history,
         )
     val trigger = RoutineTrigger.fromStorage(trigger_mode, trigger_conditions)
-    if (!schedule.isScheduled && trigger.isEmpty) return emptyList()
+    // A routine that no longer repeats keeps its past days as history (they come from schedule.past).
+    if (!schedule.isScheduled && schedule.past.isEmpty() && trigger.isEmpty) return emptyList()
     // Routines show from the day they were created, not on days before they existed.
     val created = Instant.fromEpochMilliseconds(created_at).toLocalDateTime(zone).date
     val minutes = plannedMinutes(steps)

@@ -77,6 +77,16 @@ class AndroidTimerSoundPlayer(
         } catch (_: IOException) {
             player.release()
             null
+        } catch (_: IllegalStateException) {
+            // A ringtone that is gone or not readable (on storage that is not mounted, for example).
+            player.release()
+            null
+        } catch (_: IllegalArgumentException) {
+            player.release()
+            null
+        } catch (_: SecurityException) {
+            player.release()
+            null
         }
     }
 }

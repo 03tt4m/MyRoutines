@@ -46,6 +46,12 @@ internal class SqlCalendarFeed(
                 .selectDated(
                     from = days.first,
                     to = days.second,
+                    today =
+                        clock
+                            .now()
+                            .toLocalDateTime(zone)
+                            .date
+                            .toString(),
                 ).asFlow()
                 .mapToList(dispatchers.io)
         val routines =
@@ -155,6 +161,7 @@ internal class SqlCalendarFeed(
         end = day.atTime(0, 0),
         allDay = true,
         done = done,
+        missed = state == "CANCELLED",
         hardDeadline = hardDeadline,
         color = category_color.toInt(),
     )

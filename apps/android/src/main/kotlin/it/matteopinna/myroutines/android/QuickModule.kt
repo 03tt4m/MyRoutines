@@ -7,6 +7,8 @@ import it.matteopinna.myroutines.android.shortcut.FocusShortcuts
 import it.matteopinna.myroutines.android.widget.DayAhead
 import it.matteopinna.myroutines.android.widget.WidgetOptions
 import it.matteopinna.myroutines.android.widget.WidgetRefresher
+import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import it.matteopinna.myroutines.sync.drive.InboxUploads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +31,7 @@ val quickModule =
                 get(),
                 get(),
                 get(),
-                CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                CoroutineScope(SupervisorJob() + Dispatchers.Default + get<Logger>().failureHandler("Widgets")),
                 get(),
             )
         }

@@ -78,8 +78,9 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
     fun theSameTaskOnBothSidesIsLinkedAndNotDoubled() =
         runTest {
             ready()
-            task("a", title = "uguale")
-            val id = google.add("inbox", "uguale")
+            // Same title and same deadline: without a deadline the title alone does not make a twin (ADR 0059).
+            task("a", title = "uguale", due = "2026-12-11")
+            val id = google.add("inbox", "uguale", extra = mapOf("due" to "2026-12-11T00:00:00.000Z"))
 
             pass()
 

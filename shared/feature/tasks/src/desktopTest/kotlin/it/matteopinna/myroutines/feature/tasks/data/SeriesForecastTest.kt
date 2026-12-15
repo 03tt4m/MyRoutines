@@ -41,7 +41,13 @@ class SeriesForecastTest : RecurrenceAndDependencyFixture() {
         return id
     }
 
-    private fun rows() = database.taskQueries.selectDated(from = "2000-01-01", to = "2100-01-01").executeAsList()
+    private fun rows() =
+        database.taskQueries
+            .selectDated(
+                from = "2000-01-01",
+                to = "2100-01-01",
+                today = "2000-01-01",
+            ).executeAsList()
 
     @Test
     fun sixMonthsOfAWeeklyTaskAreShownWithoutWritingAnything() =

@@ -40,7 +40,7 @@ internal class SeriesForecast(
                 .asFlow()
                 .mapToList(dispatchers.io),
             // Only to read again when a task or a category changes.
-            tasks.selectDated(from = from.toString(), to = to.toString()).asFlow(),
+            tasks.selectDated(from = from.toString(), to = to.toString(), today = from.toString()).asFlow(),
         ) { series, _ -> series.flatMap { forecast(it, from, to) } }
             .flowOn(dispatchers.io)
 

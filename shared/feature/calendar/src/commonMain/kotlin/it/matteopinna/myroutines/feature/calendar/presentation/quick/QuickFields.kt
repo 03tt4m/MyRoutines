@@ -18,9 +18,10 @@ import it.matteopinna.myroutines.feature.calendar.resources.quick_kind_timed
 import it.matteopinna.myroutines.feature.calendar.resources.quick_type_block
 import it.matteopinna.myroutines.feature.calendar.resources.quick_type_event
 import it.matteopinna.myroutines.feature.calendar.resources.quick_type_task
+import it.matteopinna.myroutines.feature.calendar.resources.quick_type_trip
 import org.jetbrains.compose.resources.stringResource
 
-/** Attività, Evento or Blocco, only for something new. */
+/** Attività, Evento, Blocco or Tragitto, only for something new. */
 @Composable
 internal fun TypeLine(type: QuickType, onType: (QuickType) -> Unit) {
     val types = QuickType.entries
@@ -30,6 +31,7 @@ internal fun TypeLine(type: QuickType, onType: (QuickType) -> Unit) {
                 stringResource(Res.string.quick_type_task),
                 stringResource(Res.string.quick_type_event),
                 stringResource(Res.string.quick_type_block),
+                stringResource(Res.string.quick_type_trip),
             ),
         selected = types.indexOf(type),
         onSelected = { onType(types[it]) },

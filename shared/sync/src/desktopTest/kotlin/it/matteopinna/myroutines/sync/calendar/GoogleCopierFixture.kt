@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.sync.calendar
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.task.CalendarSeries
+import it.matteopinna.myroutines.core.task.TaskSeriesCalendar
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -54,7 +55,8 @@ abstract class GoogleCopierFixture {
             DeviceDescription("Pixel", "Android 16"),
             clock,
             SystemZoneProvider,
-        ) { series }
+            TaskSeriesCalendar { series },
+        )
 
     internal val eventId = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
 
@@ -103,6 +105,7 @@ abstract class GoogleCopierFixture {
         interval: Long = 1,
         anchor: String? = null,
         excluded: String = "",
+        history: String = "",
     ) {
         database.routineQueries.insert(
             id,
@@ -129,7 +132,7 @@ abstract class GoogleCopierFixture {
             "",
             "",
             "",
-            "",
+            history,
         )
         database.routineStepQueries.insert("s-$id", id, "Doccia", 0, "MANDATORY", 15, 7, 0, 0, 0, null, "")
     }

@@ -144,7 +144,11 @@
     <string name="scope_all">Todos</string>
     <string name="event_saved">Evento guardado</string>
     <string name="event_moved">Evento movido</string>
+    <string name="event_moved_with_trip">Evento movido junto con el trayecto</string>
+    <string name="quick_type_trip">Trayecto</string>
+    <string name="quick_trip_after">Trayecto después</string>
     <string name="event_resized">Duración cambiada</string>
+    <string name="event_resized_with_trip">Duración cambiada, el trayecto también se movió</string>
     <string name="event_moved_over">Movido encima de un compromiso: %1$s</string>
     <string name="move_earlier">Adelantar %1$d minutos</string>
     <string name="move_later">Retrasar %1$d minutos</string>

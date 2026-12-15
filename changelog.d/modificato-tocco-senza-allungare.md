@@ -1,0 +1,1 @@
+- Calendario sul telefono: con il dito gli eventi e le attività già in calendario non si allungano più trascinando il bordo, che si prendeva per sbaglio scorrendo la griglia. Si spostano tenendoli premuti finché il telefono vibra; la fine si cambia dal riquadro di modifica rapida. Con il mouse il bordo si trascina come prima.

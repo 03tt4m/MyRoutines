@@ -21,35 +21,14 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import org.koin.compose.viewmodel.koinViewModel
 
-private const val NEW_MINUTES = 60
 private const val HOUR = 60
+private const val TRIP_MINUTES = 30
 
 /** The card on screen and, for something that already exists, how to open its full page. */
 private class QuickCard(
     val target: QuickTarget,
     val openFull: () -> Unit = {},
 )
-
-/** What the dialog and the side panel draw and can do. */
-internal class QuickCardState(
-    val draft: QuickDraft,
-    val creating: Boolean,
-    val onSave: () -> Unit,
-    val onMore: () -> Unit,
-    val onClose: () -> Unit,
-    val onUnschedule: (() -> Unit)? = null,
-)
-
-/** A tap on a free slot proposes an hour; a dragged range keeps its length. */
-internal fun newTarget(start: LocalDateTime, end: LocalDateTime?): QuickTarget.New {
-    val length =
-        if (end == null || end.date != start.date) {
-            NEW_MINUTES
-        } else {
-            end.time.minuteOfDay() - start.time.minuteOfDay()
-        }
-    return QuickTarget.New(start, length)
-}
 
 /** The quick card of a calendar: what opens it, what it holds and what draws it. */
 internal class QuickCards(
@@ -59,6 +38,9 @@ internal class QuickCards(
 ) {
     private var card by mutableStateOf<QuickCard?>(null)
     private var draft by mutableStateOf<QuickDraft?>(null)
+
+    /** What the grid shows, to know where the day has the user when a trip starts. */
+    private var gridItems: List<CalendarItem> = emptyList()
 
     /** Where the item of the card was on the grid, to notice when it is dragged or resized there. */
     private var seen: Pair<LocalDateTime, LocalDateTime>? = null
@@ -105,6 +87,7 @@ internal class QuickCards(
     /** Fills the card, and follows its item when it is moved on the grid while the card is open. */
     @Composable
     fun Follow(items: List<CalendarItem>) {
+        gridItems = items
         val shown = card ?: return
         val at = items.firstOrNull { it.quickTarget() == shown.target }?.let { it.start to it.end }
         LaunchedEffect(shown) { load(shown) }
@@ -145,7 +128,7 @@ internal class QuickCards(
     @Composable
     private fun Fields(state: QuickCardState, today: LocalDate) {
         val calendars by viewModel.writableCalendars.collectAsStateWithLifecycle(emptyList())
-        QuickFields(state.draft, state.creating, today, calendars) { draft = it }
+        QuickFields(state.draft, state.creating, today, calendars, { placeAt(gridItems, it) }) { draft = it }
     }
 
     private fun state(): QuickCardState? {
@@ -163,6 +146,10 @@ internal class QuickCards(
                 if (shown.target is QuickTarget.New) moreOfNew(held) else shown.openFull()
             },
             onClose = ::close,
+            onTripAfter =
+                held.takeIf { shown.target !is QuickTarget.New && it.canLeaveFrom() }?.let { from ->
+                    { tripAfter(from) }
+                },
             onUnschedule =
                 (shown.target as? QuickTarget.Task)?.let { task ->
                     {
@@ -171,6 +158,14 @@ internal class QuickCards(
                     }
                 },
         )
+    }
+
+    /** A new trip on the card, leaving from the place of [held] when it ends: home is proposed as the goal. */
+    private fun tripAfter(held: QuickDraft) {
+        val start = held.endsAt() ?: return
+        close()
+        draft = QuickDraft(QuickType.TRIP, "", start.date, start.time.minuteOfDay(), TRIP_MINUTES, from = held.place)
+        card = QuickCard(QuickTarget.New(start, TRIP_MINUTES))
     }
 
     /** "Altre opzioni" on something new: a task is created and opened, an event goes to its editor. */

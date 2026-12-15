@@ -26,8 +26,11 @@ private const val USUAL_MINUTES = 30
 private val QuickDraft.timed: Boolean
     get() = if (type == QuickType.TASK) kind == TaskKindChoice.TIMED else minute != null
 
-/** Everything needs a name, and anything with a length needs one above zero. */
-internal fun QuickDraft.canSave(): Boolean = title.isNotBlank() && (!timed || minutes > 0)
+/** Everything needs a name, a trip its two places, and anything with a length needs one above zero. */
+internal fun QuickDraft.canSave(): Boolean {
+    val named = if (type == QuickType.TRIP) from.isNotBlank() && place.isNotBlank() else title.isNotBlank()
+    return named && (!timed || minutes > 0)
+}
 
 /** A new task has no page until it exists, so it needs a name first. */
 internal fun QuickDraft.canOpenPage(creating: Boolean): Boolean =
@@ -40,10 +43,18 @@ internal fun QuickFields(
     creating: Boolean,
     today: LocalDate,
     calendars: List<GoogleCalendarRef>,
+    whereAt: (QuickDraft) -> String? = { null },
     onDraft: (QuickDraft) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     if (creating) TypeLine(draft.type) { onDraft(draft.copy(type = it, color = 0, labelId = null)) }
+    if (draft.type == QuickType.TRIP) {
+        // A trip is named after its places.
+        DayLine(draft.day, today) { onDraft(draft.copy(day = it)) }
+        TripLines(draft, creating, whereAt, onDraft)
+        EventLines(draft, onDraft)
+        return
+    }
     OutlinedTextField(
         value = draft.title,
         onValueChange = { onDraft(draft.copy(title = it)) },

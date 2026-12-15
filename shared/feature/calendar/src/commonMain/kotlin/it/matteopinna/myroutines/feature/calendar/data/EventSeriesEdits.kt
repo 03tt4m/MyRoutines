@@ -10,6 +10,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** Changes to one occurrence, the rest of a series or the whole of it. Runs inside the caller's transaction. */
 internal class EventSeriesEdits(
@@ -24,7 +26,11 @@ internal class EventSeriesEdits(
         val series = events.selectById(seriesId).executeAsOne().toDomain(zones)
         return when (effectiveScope(series, occurrence, scope)) {
             EditScope.ALL -> {
-                moveAll(series, occurrence, edited, now)
+                if (stopsAfterStart(series, edited, now)) {
+                    stopKeepingPast(series, occurrence, edited, now)
+                } else {
+                    moveAll(series, occurrence, edited, now)
+                }
             }
 
             EditScope.THIS -> {
@@ -54,6 +60,30 @@ internal class EventSeriesEdits(
             now,
         )
     }
+
+    /** "No repeat" for all of a series that already had days: those days stay as history. */
+    private fun stopsAfterStart(series: CalendarEvent, edited: CalendarEvent, now: Long): Boolean =
+        series.recurrence.repeats && !edited.recurrence.repeats && series.startDate < today(now)
+
+    /**
+     * The series ends yesterday, keeping the days gone by, and the edited occurrence stays as a single event.
+     * When that occurrence is itself in the past, the series leaves its day to the single event.
+     */
+    private fun stopKeepingPast(
+        series: CalendarEvent,
+        occurrence: LocalDate,
+        edited: CalendarEvent,
+        now: Long,
+    ): String {
+        val today = today(now)
+        val ended = series.endingBefore(today)
+        val left = if (occurrence < today) ended.excludedDates + occurrence else ended.excludedDates
+        rows.put(ended.copy(excludedDates = left), now)
+        return rows.put(edited.copy(id = "", recurrence = Recurrence.NONE, excludedDates = emptySet()), now)
+    }
+
+    private fun today(now: Long): LocalDate =
+        Instant.fromEpochMilliseconds(now).toLocalDateTime(zones.current()).date
 
     fun delete(id: String, occurrence: LocalDate?, scope: EditScope, now: Long) {
         val series = events.selectById(id).executeAsOne().toDomain(zones)

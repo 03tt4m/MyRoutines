@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.timer.platform
 
 import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +28,7 @@ class TimerSupervisor(
     private val clock: Clock,
     private val logger: Logger,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + logger.failureHandler("TimerSupervisor"))
     private var started = false
 
     fun start() {

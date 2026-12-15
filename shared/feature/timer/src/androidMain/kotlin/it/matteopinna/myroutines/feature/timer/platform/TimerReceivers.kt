@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.feature.timer.platform
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
@@ -13,10 +15,14 @@ import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 
-/** Runs [block] off the main thread and keeps the receiver alive until it is done. */
+/**
+ * Runs [block] off the main thread and keeps the receiver alive until it is done. A failure goes to the log:
+ * an alarm that fires with the app closed must not end in "the app has stopped".
+ */
 private fun BroadcastReceiver.work(block: suspend () -> Unit) {
     val pending = goAsync()
-    CoroutineScope(Dispatchers.IO).launch {
+    val failures = KoinPlatform.getKoin().get<Logger>().failureHandler("Timer")
+    CoroutineScope(Dispatchers.IO + failures).launch {
         try {
             block()
         } finally {

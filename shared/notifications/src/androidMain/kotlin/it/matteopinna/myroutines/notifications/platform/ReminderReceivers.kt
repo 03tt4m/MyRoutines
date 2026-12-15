@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.notifications.platform
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import it.matteopinna.myroutines.core.logging.Logger
+import it.matteopinna.myroutines.core.logging.failureHandler
 import it.matteopinna.myroutines.notifications.engine.NotificationActions
 import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
 import kotlinx.coroutines.CoroutineScope
@@ -10,10 +12,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 
-/** Runs [block] off the main thread and keeps the receiver alive until it is done. */
+/**
+ * Runs [block] off the main thread and keeps the receiver alive until it is done. A failure goes to the log:
+ * an alarm that fires with the app closed must not end in "the app has stopped".
+ */
 private fun BroadcastReceiver.work(block: suspend () -> Unit) {
     val pending = goAsync()
-    CoroutineScope(Dispatchers.IO).launch {
+    val failures = KoinPlatform.getKoin().get<Logger>().failureHandler("Reminders")
+    CoroutineScope(Dispatchers.IO + failures).launch {
         try {
             block()
         } finally {
