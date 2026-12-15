@@ -35,6 +35,9 @@ import it.matteopinna.myroutines.app.resources.settings_windows
 import it.matteopinna.myroutines.app.resources.settings_windows_keywords
 import it.matteopinna.myroutines.app.resources.trash_title
 import it.matteopinna.myroutines.app.resources.tray_menu
+import it.matteopinna.myroutines.app.resources.where_group
+import it.matteopinna.myroutines.app.resources.where_keywords
+import it.matteopinna.myroutines.app.resources.where_title
 import it.matteopinna.myroutines.app.resources.windows_close
 import it.matteopinna.myroutines.app.resources.windows_mini
 import it.matteopinna.myroutines.app.resources.windows_shortcuts
@@ -68,6 +71,13 @@ internal fun appSettingsPages(appInfo: AppInfo, settings: AppSettings, actions: 
             Res.string.settings_group_sync,
             Res.string.settings_sync_keywords,
         ) { SyncSection(tableLabel = TableLabels::of) },
+        SingleItemSettingsPage(
+            SettingsSection.WHERE_THINGS_GO,
+            "where_things_go",
+            Res.string.where_title,
+            Res.string.where_group,
+            Res.string.where_keywords,
+        ) { WhereThingsGoSection() },
         AppearanceSettingsPage(settings, actions),
         LanguageSettingsPage(LocalLanguageSwitcher.current),
         HomeSettingsPage(settings, actions),

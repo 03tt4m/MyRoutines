@@ -27,7 +27,12 @@ internal enum class SettingsGroup(
     ACCOUNT(
         Res.string.hub_group_account,
         Res.string.hub_group_account_hint,
-        listOf(SettingsSection.SYNC, SettingsSection.CALENDAR, SettingsSection.GOOGLE_TASKS),
+        listOf(
+            SettingsSection.SYNC,
+            SettingsSection.CALENDAR,
+            SettingsSection.GOOGLE_TASKS,
+            SettingsSection.WHERE_THINGS_GO,
+        ),
     ),
     APPEARANCE(
         Res.string.hub_group_appearance,
