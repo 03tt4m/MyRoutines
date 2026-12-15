@@ -13,10 +13,12 @@ import it.matteopinna.myroutines.feature.calendar.domain.MIN_RESIZE_MINUTES
 import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
 import it.matteopinna.myroutines.feature.calendar.domain.TaskShape
+import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
 import it.matteopinna.myroutines.feature.calendar.domain.isResizable
 import it.matteopinna.myroutines.feature.calendar.domain.resizedBy
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_resized
+import it.matteopinna.myroutines.feature.calendar.resources.event_resized_with_trip
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -29,6 +31,7 @@ internal class EventResizer(
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
     private val series: SeriesChanges,
+    private val trips: TripFollower = TripFollower(events),
 ) {
     fun resize(item: CalendarItem, minutes: Int) {
         if (!item.isResizable || minutes == 0) return
@@ -51,7 +54,8 @@ internal class EventResizer(
         if (error != null) return queue.reportFailure(Outcome.Failure(error))
         val saved = events.save(after)
         if (saved is Outcome.Success) {
-            queue.send(UserMessage(Res.string.event_resized, undo = { undoEvent(before) }))
+            val undoTrips = trips.follow(before, after)
+            queue.send(UserMessage(resizedText(undoTrips), undo = { undoEvent(before, undoTrips) }))
         } else {
             queue.reportFailure(saved)
         }
@@ -66,7 +70,8 @@ internal class EventResizer(
         if (before.occurrence) return series.google(id, before, after)
         val saved = google.update(id, after)
         if (saved is Outcome.Success) {
-            queue.send(UserMessage(Res.string.event_resized, undo = { undoGoogle(id, before.event) }))
+            val undoTrips = trips.follow(before.event, after)
+            queue.send(UserMessage(resizedText(undoTrips), undo = { undoGoogle(id, before.event, undoTrips) }))
         } else {
             queue.reportFailure(saved)
         }
@@ -81,21 +86,35 @@ internal class EventResizer(
         if (series.task(id, after)) return
         val saved = tasks.save(id, after)
         if (saved is Outcome.Success) {
-            queue.send(UserMessage(Res.string.event_resized, undo = { undoTask(id, before) }))
+            val slot = TimeSlot(item.start, item.end)
+            val undoTrips = trips.follow(item.location, slot, slot.copy(end = item.start.plusMinutes(length)))
+            queue.send(UserMessage(resizedText(undoTrips), undo = { undoTask(id, before, undoTrips) }))
         } else {
             queue.reportFailure(saved)
         }
     }
 
-    private fun undoTask(id: String, before: TaskShape) {
-        scope.launch { tasks?.save(id, before)?.let(queue::reportFailure) }
+    private fun undoTask(id: String, before: TaskShape, trips: (suspend () -> Unit)?) {
+        scope.launch {
+            tasks?.save(id, before)?.let(queue::reportFailure)
+            trips?.invoke()
+        }
     }
 
-    private fun undoEvent(before: CalendarEvent) {
-        scope.launch { queue.reportFailure(events.save(before)) }
+    private fun undoEvent(before: CalendarEvent, trips: (suspend () -> Unit)?) {
+        scope.launch {
+            queue.reportFailure(events.save(before))
+            trips?.invoke()
+        }
     }
 
-    private fun undoGoogle(id: String, before: CalendarEvent) {
-        scope.launch { queue.reportFailure(google.update(id, before)) }
+    private fun undoGoogle(id: String, before: CalendarEvent, trips: (suspend () -> Unit)?) {
+        scope.launch {
+            queue.reportFailure(google.update(id, before))
+            trips?.invoke()
+        }
     }
+
+    private fun resizedText(trips: (suspend () -> Unit)?) =
+        if (trips == null) Res.string.event_resized else Res.string.event_resized_with_trip
 }

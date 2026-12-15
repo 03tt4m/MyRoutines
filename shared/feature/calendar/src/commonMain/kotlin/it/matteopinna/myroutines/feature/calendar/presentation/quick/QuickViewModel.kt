@@ -16,7 +16,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.TaskShape
 import it.matteopinna.myroutines.feature.calendar.domain.onOccurrence
 import it.matteopinna.myroutines.feature.calendar.presentation.SeriesChanges
+import it.matteopinna.myroutines.feature.calendar.presentation.TripFollower
+import it.matteopinna.myroutines.feature.calendar.presentation.slot
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.event_moved_with_trip
 import it.matteopinna.myroutines.feature.calendar.resources.quick_saved
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -34,6 +37,7 @@ internal class QuickViewModel(
     val messages = queue.messages
     val series = SeriesChanges(events, google, tasks, taskSeries, queue, viewModelScope)
     val writableCalendars = google.observeWritableCalendars()
+    private val trips = TripFollower(events)
 
     /**
      * The values to put on the card, or null when this needs the full page: guests, a proposal of the Planner,
@@ -117,7 +121,8 @@ internal class QuickViewModel(
     private suspend fun saveEvent(target: QuickTarget.Event, draft: QuickDraft) {
         val before = events.observe(target.id).first() ?: return
         if (before.recurrence.repeats) return series.event(before, target.occurrence) { it.changedTo(draft) }
-        done(events.save(before.changedTo(draft))) { events.save(before) }
+        val after = before.changedTo(draft)
+        done(events.save(after), { trips.follow(before, after) }) { events.save(before) }
     }
 
     private suspend fun saveGoogle(id: String, draft: QuickDraft) {
@@ -126,19 +131,34 @@ internal class QuickViewModel(
         if (before.occurrence) return series.google(id, before, before.event.changedTo(draft))
         val moved = draft.calendarId?.takeIf { it != before.calendar.id }
         // Moving back is not offered: the undo restores the values in the calendar the event is now in.
-        done(google.update(id, before.event.changedTo(draft), moved)) { google.update(id, before.event) }
+        val after = before.event.changedTo(draft)
+        done(google.update(id, after, moved), { trips.follow(before.event, after) }) { google.update(id, before.event) }
     }
 
     private suspend fun saveTask(id: String, draft: QuickDraft) {
         val before = tasks.load(id) ?: return
         if (series.task(id, draft.toShape())) return
-        done(tasks.save(id, draft.toShape())) { tasks.save(id, before) }
+        val after = draft.toShape()
+        val follow = suspend { trips.follow(before.place, before.slot(), after.slot()) }
+        done(tasks.save(id, after), follow) { tasks.save(id, before) }
     }
 
-    private fun <T> done(outcome: Outcome<T>, undo: suspend () -> Outcome<*>) {
+    /** Says it is saved, moving the trips to and from it along ([follow]); "Annulla" puts both back. */
+    private suspend fun <T> done(
+        outcome: Outcome<T>,
+        follow: suspend () -> (suspend () -> Unit)? = { null },
+        undo: suspend () -> Outcome<*>,
+    ) {
         if (outcome !is Outcome.Success) return queue.reportFailure(outcome)
+        val undoTrips = follow()
+        val text = if (undoTrips == null) Res.string.quick_saved else Res.string.event_moved_with_trip
         queue.send(
-            UserMessage(Res.string.quick_saved, undo = { viewModelScope.launch { queue.reportFailure(undo()) } }),
+            UserMessage(text, undo = {
+                viewModelScope.launch {
+                    queue.reportFailure(undo())
+                    undoTrips?.invoke()
+                }
+            }),
         )
     }
 

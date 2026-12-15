@@ -34,6 +34,9 @@ internal enum class QuickType {
     TASK,
     EVENT,
     BLOCK,
+
+    /** A trip from one saved place to another (asked by Matteo, 2026-12-15). */
+    TRIP,
 }
 
 /** The values on the card. */
@@ -50,8 +53,10 @@ internal data class QuickDraft(
     val calendarId: String? = null,
     val color: Int = 0,
     val labelId: String? = null,
-    /** The name of the place; blank for none. */
+    /** The name of the place; blank for none. For a trip, where it goes. */
     val place: String = "",
+    /** For a trip, the saved place it leaves from. */
+    val from: String = "",
     /** False for one occurrence of a Google series, which cannot change calendar alone. */
     val movable: Boolean = true,
 )

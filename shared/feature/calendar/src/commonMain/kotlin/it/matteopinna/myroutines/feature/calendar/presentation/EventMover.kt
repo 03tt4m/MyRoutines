@@ -16,8 +16,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
+import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
 import it.matteopinna.myroutines.feature.calendar.domain.movedBy
+import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_moved
 import it.matteopinna.myroutines.feature.calendar.resources.event_moved_over
@@ -25,8 +27,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.plus
-import kotlin.math.roundToInt
 
 /**
  * Moves an event after a drag or an accessibility action and offers "Annulla". Shared by Calendar and Planner.
@@ -43,6 +45,7 @@ internal class EventMover(
     private val scope: CoroutineScope,
     private val series: SeriesChanges,
     private val tasks: QuickTasks?,
+    private val trips: TripFollower = TripFollower(events),
 ) {
     private val finder = ConflictFinder(events, feed, planner, zones)
 
@@ -72,9 +75,15 @@ internal class EventMover(
                 val back = item.start.hour * MINUTES_PER_HOUR + item.start.minute
                 // A proposal had no time of its own: undoing leaves only the day it had on screen.
                 val earlier = back.takeIf { item.type == ItemType.PLANNED_TASK }
+                val before = TimeSlot(item.start, item.end)
+                val after = before.startingAt(LocalDateTime(day, minute.toTime()))
+                val undoTrips = trips.follow(item.location, before, after)
                 queue.send(
-                    UserMessage(Res.string.event_moved, undo = {
-                        scope.launch { queue.reportFailure(planner.planAt(id, item.start.date, earlier)) }
+                    UserMessage(movedText(undoTrips), undo = {
+                        scope.launch {
+                            queue.reportFailure(planner.planAt(id, item.start.date, earlier))
+                            undoTrips?.invoke()
+                        }
                     }),
                 )
             } else {
@@ -97,8 +106,9 @@ internal class EventMover(
             }
             val saved = google.update(ref.id, after)
             if (saved is Outcome.Success) {
+                val undoTrips = trips.follow(before.event, after)
                 queue.send(
-                    movedMessage(after, googleRef(ref.id)) {
+                    movedMessage(after, googleRef(ref.id), undoTrips) {
                         scope.launch { queue.reportFailure(google.update(ref.id, before.event)) }
                     },
                 )
@@ -128,7 +138,8 @@ internal class EventMover(
             }
             val saved = events.save(after)
             if (saved is Outcome.Success) {
-                queue.send(movedMessage(after, eventRef(ref.id)) { restore(before) })
+                val undoTrips = trips.follow(before, after)
+                queue.send(movedMessage(after, eventRef(ref.id), undoTrips) { restore(before) })
             } else {
                 queue.reportFailure(saved)
             }
@@ -157,15 +168,21 @@ internal class EventMover(
     private suspend fun movedMessage(
         moved: CalendarEvent,
         isSelf: (ItemRef) -> Boolean,
-        undo: () -> Unit,
+        undoTrips: (suspend () -> Unit)?,
+        undoMove: () -> Unit,
     ): UserMessage {
+        val undo = {
+            undoMove()
+            undoTrips?.let { scope.launch { it() } }
+            Unit
+        }
         val serious =
             finder
                 .observe(moved, isSelf)
                 .first()
                 .conflicts
                 .filter { it.severity == ConflictSeverity.SERIOUS }
-        if (serious.isEmpty()) return UserMessage(Res.string.event_moved, undo = undo)
+        if (serious.isEmpty()) return UserMessage(movedText(undoTrips), undo = undo)
         val titles = serious.map { it.title }.distinct().joinToString(", ")
         return UserMessage(Res.string.event_moved_over, args = listOf(titles), undo = undo)
     }
@@ -173,20 +190,6 @@ internal class EventMover(
     private fun restore(before: CalendarEvent) {
         scope.launch { queue.reportFailure(events.save(before)) }
     }
-}
-
-/** Minutes the drag snaps to. */
-internal const val DRAG_SNAP_MINUTES = 15
-
-/**
- * Converts a drag distance in pixels to a move: whole days across columns and minutes down the hour grid,
- * snapped to [DRAG_SNAP_MINUTES]. With a single column there are no days to cross.
- */
-internal fun dragToMove(dxPx: Float, dyPx: Float, hourPx: Float, columnPx: Float, columns: Int): Pair<Int, Int> {
-    val days = if (columns > 1 && columnPx > 0f) (dxPx / columnPx).roundToInt() else 0
-    val rawMinutes = dyPx / hourPx * MINUTES_PER_HOUR
-    val minutes = (rawMinutes / DRAG_SNAP_MINUTES).roundToInt() * DRAG_SNAP_MINUTES
-    return days to minutes
 }
 
 private const val MINUTES_PER_HOUR = 60

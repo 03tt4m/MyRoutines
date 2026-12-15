@@ -3,8 +3,10 @@ package it.matteopinna.myroutines.feature.calendar.presentation.quick
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.TRIP_ARROW
 import it.matteopinna.myroutines.feature.calendar.domain.movedBy
 import it.matteopinna.myroutines.feature.calendar.domain.resizedBy
+import it.matteopinna.myroutines.feature.calendar.domain.tripOrigin
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -23,7 +25,12 @@ internal fun CalendarEvent.lengthMinutes(): Int? {
 
 internal fun CalendarEvent.toDraft(calendarId: String?): QuickDraft =
     QuickDraft(
-        type = if (kind == EventKind.BLOCK) QuickType.BLOCK else QuickType.EVENT,
+        type =
+            when (kind) {
+                EventKind.BLOCK -> QuickType.BLOCK
+                EventKind.TRAVEL -> QuickType.TRIP
+                else -> QuickType.EVENT
+            },
         title = title,
         day = startDate,
         minute = startTime?.minuteOfDay(),
@@ -32,7 +39,11 @@ internal fun CalendarEvent.toDraft(calendarId: String?): QuickDraft =
         color = color,
         labelId = labelId,
         place = location,
+        from = if (kind == EventKind.TRAVEL) tripOrigin else "",
     )
+
+/** "Casa → Palestra": the title of a trip, from its two places. */
+internal val QuickDraft.tripTitle: String get() = "${from.trim()}$TRIP_ARROW${place.trim()}"
 
 /** This event with the title, day, time, length, colour and place of [draft]; everything else stays. */
 internal fun CalendarEvent.changedTo(draft: QuickDraft): CalendarEvent {
@@ -51,7 +62,7 @@ internal fun CalendarEvent.changedTo(draft: QuickDraft): CalendarEvent {
             moved.resizedBy(draft.minutes - length, atLeast = 1)
         }
     return sized.copy(
-        title = draft.title.trim().ifEmpty { title },
+        title = if (draft.type == QuickType.TRIP) draft.tripTitle else draft.title.trim().ifEmpty { title },
         color = draft.color,
         labelId = draft.labelId,
         location = draft.place,
@@ -66,12 +77,17 @@ internal fun QuickDraft.toEvent(zone: TimeZone): CalendarEvent {
     val first = requireNotNull(day) { "an event needs a day" }
     return CalendarEvent(
         id = "",
-        title = title.trim(),
+        title = if (type == QuickType.TRIP) tripTitle else title.trim(),
         startDate = first,
         startTime = LocalTime.fromSecondOfDay(start * SECONDS),
         endDate = first.plus(end / DAY_MINUTES, DateTimeUnit.DAY),
         endTime = LocalTime.fromSecondOfDay(end % DAY_MINUTES * SECONDS),
-        kind = if (type == QuickType.BLOCK) EventKind.BLOCK else EventKind.EVENT,
+        kind =
+            when (type) {
+                QuickType.BLOCK -> EventKind.BLOCK
+                QuickType.TRIP -> EventKind.TRAVEL
+                else -> EventKind.EVENT
+            },
         timeZone = zone,
         color = color,
         labelId = labelId,

@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.close
 import it.matteopinna.myroutines.feature.calendar.resources.quick_more
 import it.matteopinna.myroutines.feature.calendar.resources.quick_new
+import it.matteopinna.myroutines.feature.calendar.resources.quick_trip_after
 import it.matteopinna.myroutines.feature.calendar.resources.quick_unschedule
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import org.jetbrains.compose.resources.stringResource
@@ -60,6 +61,11 @@ internal fun QuickPanel(card: QuickCardState, modifier: Modifier, fields: @Compo
                 enabled = card.draft.canOpenPage(card.creating),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(Res.string.quick_more)) }
+            card.onTripAfter?.let {
+                OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.quick_trip_after))
+                }
+            }
             card.onUnschedule?.let {
                 OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.quick_unschedule))

@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 @Composable
-private fun places(): List<Place> {
+internal fun savedPlaces(): List<Place> {
     val repository = koinInject<PlaceRepository>()
     val places by remember { repository.observeAllPlaces() }.collectAsStateWithLifecycle(emptyList())
     return places
@@ -39,7 +39,7 @@ private fun places(): List<Place> {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlaceChips(
+internal fun PlaceChips(
     places: List<Place>,
     selected: String?,
     onPick: (Place) -> Unit,
@@ -57,7 +57,7 @@ internal fun SavedPlaceField(selected: String, onPick: (String) -> Unit) {
     val repository = koinInject<PlaceRepository>()
     val search = koinInject<PlaceSearch>()
     val scope = rememberCoroutineScope()
-    PlaceField(places().map { it.title }, selected, search, onPick) { title, address ->
+    PlaceField(savedPlaces().map { it.title }, selected, search, onPick) { title, address ->
         onPick(title)
         scope.launch { repository.savePlace(newPlace(title, address)) }
     }
@@ -75,7 +75,7 @@ internal fun PlaceSuggestions(event: CalendarEvent, onChange: ((CalendarEvent) -
 /** A trip: from where to where; the end follows from the time it takes, with its margin. */
 @Composable
 internal fun TripFields(event: CalendarEvent, onChange: ((CalendarEvent) -> CalendarEvent) -> Unit) {
-    val all = places()
+    val all = savedPlaces()
     val book = koinInject<TravelBook>()
     val scope = rememberCoroutineScope()
     var from by remember { mutableStateOf<Place?>(null) }

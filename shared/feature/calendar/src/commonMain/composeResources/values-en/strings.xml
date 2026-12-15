@@ -144,7 +144,11 @@
     <string name="scope_all">All</string>
     <string name="event_saved">Event saved</string>
     <string name="event_moved">Event moved</string>
+    <string name="event_moved_with_trip">Event moved together with the trip</string>
+    <string name="quick_type_trip">Trip</string>
+    <string name="quick_trip_after">Trip after</string>
     <string name="event_resized">Length changed</string>
+    <string name="event_resized_with_trip">Length changed, the trip moved too</string>
     <string name="event_moved_over">Moved on top of a commitment: %1$s</string>
     <string name="move_earlier">Move %1$d minutes earlier</string>
     <string name="move_later">Move %1$d minutes later</string>

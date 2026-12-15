@@ -17,6 +17,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.error_until
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
 import it.matteopinna.myroutines.feature.calendar.resources.event_goal_logged
+import it.matteopinna.myroutines.feature.calendar.resources.event_moved_with_trip
 import it.matteopinna.myroutines.feature.calendar.resources.quick_saved
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
@@ -24,6 +25,7 @@ import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.domain.fitTo
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -34,6 +36,7 @@ internal class EventEditorWrites(
     private val projectLinks: ProjectCalendarLinkRepository,
     private val reminders: ReminderRepository,
     private val queue: MessageQueue,
+    private val trips: TripFollower = TripFollower(events),
 ) {
     /** Saves [draft] as a new event, as one occurrence of a series or over the stored one. */
     suspend fun persist(
@@ -46,8 +49,18 @@ internal class EventEditorWrites(
         when {
             eventId.isBlank() -> events.save(draft)
             recurring && occurrence != null -> events.saveOccurrence(eventId, occurrence, draft, scope)
-            else -> events.save(draft.copy(id = eventId))
+            else -> saveWithTrips(draft.copy(id = eventId))
         }
+
+    /** A single event moved in the editor takes its trips along, and says so. */
+    private suspend fun saveWithTrips(after: CalendarEvent): Outcome<String> {
+        val before = events.observe(after.id).first()
+        val saved = events.save(after)
+        if (saved is Outcome.Success && before != null && trips.follow(before, after) != null) {
+            queue.send(UserMessage(Res.string.event_moved_with_trip))
+        }
+        return saved
+    }
 
     /** Links the saved event [referenceId] to its project, then stores the reminders on [savedId]. */
     suspend fun attach(
