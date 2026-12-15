@@ -130,8 +130,7 @@ class CalendarCoordinator internal constructor(
 
     private suspend fun runPass(): SyncProblem? {
         _status.update { it.copy(running = true) }
-        // Claiming the writer already talks to the cloud: offline it must fail here, not escape the loop.
-        var claim: GoogleWriterGate.Claim? = null
+        var claim: GoogleWriterGate.Claim? = null // Claimed inside the try: offline it must not escape the loop.
         var releaseClaim = true
         return try {
             claim = claimWriter() ?: return null
