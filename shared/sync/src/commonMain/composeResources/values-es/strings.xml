@@ -213,4 +213,10 @@
     <string name="task_events_create">Crear el calendario «%1$s»</string>
     <string name="task_events_new_calendar">Tareas programadas</string>
     <string name="task_events_failed">Calendario no creado. Revisa la red; si conectaste Google Calendar antes de esta versión, desconéctalo y vuelve a conectarlo.</string>
+    <string name="copy_device_exclude">Excluir</string>
+    <string name="copy_device_include">Reactivar</string>
+    <string name="tasks_writer_hint">Cualquier dispositivo conectado puede sincronizar. Después de guardar el cambio en la nube, el dispositivo que lo hizo lo intenta primero; otro dispositivo disponible lo sustituye si hace falta.</string>
+    <string name="tasks_duplicate_hint">Ya existe una tarea vinculada llamada «%1$s» con la misma fecha límite. Elige si mantener esta copia en Google o quitarla.</string>
+    <string name="tasks_duplicate_remove">Quitar de Google</string>
+    <string name="tasks_duplicate_keep">Mantener en Google</string>
 </resources>

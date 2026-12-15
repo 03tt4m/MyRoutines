@@ -39,6 +39,7 @@ class CalendarOutboxTest {
             keys(copy.payload),
         )
         assertEquals("google_copy_device", device.entity_type)
-        assertEquals(9, keys(device.payload).size)
+        // Readiness for Google Tasks and the manual exclusion travel too (ADR 0059).
+        assertEquals(11, keys(device.payload).size)
     }
 }
