@@ -180,6 +180,10 @@
     <string name="planner_past">This day is over: the plan stays as it was.</string>
     <string name="planner_tab_plan">Plan</string>
     <string name="planner_tab_priorities">Priorities</string>
+    <string name="planner_tab_scheduled">Scheduled (%1$d)</string>
+    <string name="planner_tab_to_place">To fit (%1$d)</string>
+    <string name="planner_notices_show">Alerts and suggestions (%1$d)</string>
+    <string name="planner_notices_hide">Hide alerts</string>
     <string name="planner_priorities_today">Today's priorities</string>
     <string name="planner_priorities_day">Priorities of the day</string>
     <string name="planner_in_plan">At %1$s</string>
