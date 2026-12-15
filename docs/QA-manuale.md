@@ -1295,3 +1295,15 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Importa task con stesso titolo e stessa scadenza ma note diverse: riusa il collegamento o mostra il doppione; senza scadenza non deduplicare solo per titolo.
 - [ ] Lascia due task Google storici, con ID diversi e collegati a due attività: vengono segnalati; rimuovine uno con l'azione esplicita e verifica che non venga ricreato.
 - [ ] Controlla retry con token scaduto, errore di rete, sincronizzazione cloud in quota e due dispositivi che tentano la presa contemporaneamente.
+
+## 133. Storico delle non eseguite, tocco sul calendario e arresti Android (2026-12-15)
+
+- [ ] **A**: nel Calendario (Giorno, 3 giorni, Settimana) scorri la griglia partendo dal bordo basso di un evento: la griglia scorre e l'evento non si allunga. Tieni premuto un evento finché vibra e trascinalo: si sposta. Con il mouse su Windows il bordo basso allunga ancora.
+- [ ] Un'attività che si ripete con "Si salta": lascia passare un giorno senza farla; la volta saltata resta nel Calendario nel suo giorno, senza spunta, non torna tra le attività da fare e si può completare dalla casella.
+- [ ] Un'attività giornaliera con "Si salta" alle 23:45: non spuntarla, dopo mezzanotte è ancora tra le attività da fare (in ritardo) e si spunta; il giorno dopo ancora, se non fatta, resta nel Calendario come saltata.
+- [ ] Elimina "Tutte" (e, a parte, "Questa e le successive" da una volta passata) di un'attività che si ripete con volte passate non fatte: quelle passate restano nel Calendario senza spunta, quelle future spariscono.
+- [ ] Una routine con giorni in programma passa a Solo a mano: i giorni passati restano nel Calendario; con la copia delle routine su Google Calendar attiva, la serie su Google finisce il giorno prima e non sparisce.
+- [ ] Un evento MyRoutines che si ripete da qualche settimana: da una volta futura scegli Non si ripete e Tutti. Le volte passate restano, la volta modificata resta da sola, le altre future spariscono.
+- [ ] **A**: con Google Calendar e Google Tasks collegati, metti il telefono in modalità aereo, apri l'app e premi Sincronizza, poi lasciala aperta qualche minuto: l'app non si chiude e in Impostazioni > Diagnostica compaiono solo righe "Offline", nessun "Crash". Togli la modalità aereo: la sincronizzazione riparte da sola.
+- [ ] **A**: avvia un timer con suono di sottofondo e lascialo finire con l'app chiusa; avvia e metti subito in pausa; riavvia il telefono con un timer in corso. L'app non si chiude da sola e in Impostazioni > Diagnostica il registro non riporta "Crash".
+
