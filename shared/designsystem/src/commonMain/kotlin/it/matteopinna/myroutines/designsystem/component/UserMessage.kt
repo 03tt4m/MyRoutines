@@ -28,7 +28,15 @@ data class UserMessage(
     val text: StringResource,
     /** Values for the placeholders of [text], for messages like "Attività completate: 5". */
     val args: List<Any> = emptyList(),
+    /** A question the message asks: the snackbar offers [MessageAction.label], used when there is no [undo]. */
+    val action: MessageAction? = null,
     val undo: (() -> Unit)? = null,
+)
+
+/** The answer a message offers to its question. */
+data class MessageAction(
+    val label: StringResource,
+    val run: () -> Unit,
 )
 
 /** The sentence for a failed change: the reason in plain Italian, never the developer message. */
@@ -82,10 +90,16 @@ fun ShowMessages(messages: Flow<UserMessage>) {
             val result =
                 snackbar.showSnackbar(
                     message = getString(message.text, *message.args.toTypedArray()),
-                    actionLabel = message.undo?.let { getString(Res.string.undo) },
-                    duration = if (message.undo != null) SnackbarDuration.Long else SnackbarDuration.Short,
+                    actionLabel =
+                        message.undo?.let { getString(Res.string.undo) } ?: message.action?.let { getString(it.label) },
+                    duration =
+                        if (message.undo != null || message.action != null) {
+                            SnackbarDuration.Long
+                        } else {
+                            SnackbarDuration.Short
+                        },
                 )
-            if (result == SnackbarResult.ActionPerformed) message.undo?.invoke()
+            if (result == SnackbarResult.ActionPerformed) (message.undo ?: message.action?.run)?.invoke()
         }
     }
 }

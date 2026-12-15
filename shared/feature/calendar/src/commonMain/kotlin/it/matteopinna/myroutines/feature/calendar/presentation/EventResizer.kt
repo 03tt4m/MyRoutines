@@ -2,10 +2,12 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.designsystem.component.MessageAction
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.ChainStep
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
@@ -14,9 +16,13 @@ import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
 import it.matteopinna.myroutines.feature.calendar.domain.TaskShape
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
+import it.matteopinna.myroutines.feature.calendar.domain.chainAfter
 import it.matteopinna.myroutines.feature.calendar.domain.isResizable
 import it.matteopinna.myroutines.feature.calendar.domain.resizedBy
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.event_chain_move
+import it.matteopinna.myroutines.feature.calendar.resources.event_chain_moved
+import it.matteopinna.myroutines.feature.calendar.resources.event_chain_question
 import it.matteopinna.myroutines.feature.calendar.resources.event_resized
 import it.matteopinna.myroutines.feature.calendar.resources.event_resized_with_trip
 import kotlinx.coroutines.CoroutineScope
@@ -55,9 +61,33 @@ internal class EventResizer(
         val saved = events.save(after)
         if (saved is Outcome.Success) {
             val undoTrips = trips.follow(before, after)
-            queue.send(UserMessage(resizedText(undoTrips), undo = { undoEvent(before, undoTrips) }))
+            val chain =
+                if (minutes >
+                    0
+                ) {
+                    chainAfter(after, events.observeBetween(after.startDate, after.startDate).first())
+                } else {
+                    emptyList()
+                }
+            if (chain.isEmpty()) {
+                queue.send(UserMessage(resizedText(undoTrips), undo = { undoEvent(before, undoTrips) }))
+            } else {
+                // The commitments it now overlaps move only if the user says so.
+                val question = MessageAction(Res.string.event_chain_move) { moveChain(chain) }
+                queue.send(UserMessage(Res.string.event_chain_question, listOf(chain.size), action = question))
+            }
         } else {
             queue.reportFailure(saved)
+        }
+    }
+
+    /** Pushes the overlapped commitments later, one after the other, with "Annulla". */
+    private fun moveChain(chain: List<ChainStep>) {
+        scope.launch {
+            val moved = chain.filter { events.save(it.after) is Outcome.Success }
+            if (moved.isEmpty()) return@launch
+            val undo: () -> Unit = { scope.launch { moved.forEach { events.save(it.before) } } }
+            queue.send(UserMessage(Res.string.event_chain_moved, undo = undo))
         }
     }
 

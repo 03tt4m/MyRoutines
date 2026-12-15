@@ -148,6 +148,9 @@
     <string name="quick_type_trip">Tragitto</string>
     <string name="quick_trip_after">Tragitto dopo</string>
     <string name="event_resized">Durata cambiata</string>
+    <string name="event_chain_question">Ora si sovrappone a %1$d impegni. Li sposto di seguito?</string>
+    <string name="event_chain_move">Sposta di seguito</string>
+    <string name="event_chain_moved">Impegni spostati di seguito</string>
     <string name="event_resized_with_trip">Durata cambiata, spostato anche il tragitto</string>
     <string name="event_moved_over">Spostato sopra un impegno: %1$s</string>
     <string name="move_earlier">Anticipa di %1$d minuti</string>
