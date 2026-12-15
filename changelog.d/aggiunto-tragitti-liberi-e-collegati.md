@@ -1,2 +1,0 @@
-- Calendario e Planner: nel riquadro rapido c'è il tipo Tragitto, per mettere liberamente "torna a casa" o "vai a..." scegliendo Da e A tra i tuoi luoghi; la durata si calcola dal tempo del tragitto. Su un impegno con un luogo, Tragitto dopo prepara il ritorno a Casa da quando finisce.
-- Spostando o allungando un impegno con un luogo, il tragitto che ci porta e quello che parte da lì si spostano con lui; Annulla rimette a posto anche i tragitti.

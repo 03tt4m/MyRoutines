@@ -6,6 +6,32 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.3-alpha.5] - 2026-12-15
+
+### Aggiunto
+- Oggi: le attività non fatte restano con l'ora a cui erano programmate anche in "Da riprogrammare"; quelle che si ripetono con "Si salta" restano ferme sul loro orario. Il pulsante Giorni scorsi apre la vista Giorno del Calendario per uno degli ultimi sette giorni.
+- Calendario: allungando un evento che ne sovrappone altri dopo, un avviso chiede se spostarli a catena (con Annulla).
+- Revisione: ogni attività non eseguita ha un menu con Fatta, Domani, Salta (non viene riproposta) e Togli la data, con Annulla.
+- Un banner sopra ogni pagina dice quando sei offline o la sincronizzazione è bloccata e quante modifiche aspettano di partire.
+- Impostazioni > Account e sincronizzazione > Cosa finisce dove spiega cosa resta nell'app, cosa va su Google Calendar e cosa su Google Tasks.
+- Planner sul telefono: le due schede mostrano quante attività sono già fissate e quante restano da inserire; avvisi e suggerimenti stanno dietro una sola riga.
+- Impostazioni > Promemoria e notifiche > Promemoria automatici: per ogni categoria di attività e per ogni calendario (anche quelli di Google Calendar) scegli uno o più anticipi (all'inizio, 5, 10, 30, 60 minuti, 1 giorno) e le notifiche arrivano senza impostare un promemoria su ogni elemento.
+- Calendario e Planner: nel riquadro rapido c'è il tipo Tragitto, per mettere liberamente "torna a casa" o "vai a..." scegliendo Da e A tra i tuoi luoghi; la durata si calcola dal tempo del tragitto. Su un impegno con un luogo, Tragitto dopo prepara il ritorno a Casa da quando finisce.
+- Spostando o allungando un impegno con un luogo, il tragitto che ci porta e quello che parte da lì si spostano con lui; Annulla rimette a posto anche i tragitti.
+
+### Modificato
+- Calendario sul telefono: con il dito gli eventi e le attività già in calendario non si allungano più trascinando il bordo, che si prendeva per sbaglio scorrendo la griglia. Si spostano tenendoli premuti finché il telefono vibra; la fine si cambia dal riquadro di modifica rapida. Con il mouse il bordo si trascina come prima.
+
+### Corretto
+- Android: senza rete l'app non si chiude più da sola. Con Google Calendar o Google Tasks collegati, la sincronizzazione falliva prima ancora di partire e l'errore chiudeva l'app (era la causa degli arresti nel registro di Diagnostica); ora riprova più tardi come gli altri errori di rete.
+- Android: il suono di sottofondo del timer non fa più chiudere l'app quando si ferma subito dopo essere partito (per esempio a fine timer o dopo un riavvio del telefono), e se il suono non può partire l'app resta aperta. Anche un errore nei lavori in background (promemoria, timer, widget, scorciatoie) o un suono di fine timer non leggibile finisce nel registro di Diagnostica invece di chiudere l'app.
+- Notifiche: il permesso di Android viene chiesto al primo avvio (prima solo se esisteva già un promemoria) e, se il telefono le blocca, Impostazioni > Promemoria e notifiche lo dice con un pulsante per consentirle. Le notifiche già mostrate spariscono da sole quando l'evento finisce o viene eliminato, o l'attività viene completata, spostata o perde il promemoria; un promemoria che arriverebbe a evento finito non suona.
+- Le attività che si ripetono e non sono state fatte non spariscono più dal Calendario: quelle saltate (con "Si salta" o eliminando la serie) restano nel loro giorno senza spunta e si possono ancora completare, e il numero di volte da tenere cancella solo quelle completate.
+- Con "Si salta" una volta non fatta entro il suo giorno non entra più nella pianificazione, ma resta nel Calendario e si spunta anche dopo (un'attività delle 23:45 si segna fatta anche a mezzanotte passata); con "Resta in ritardo" viene riproposta nei giorni successivi.
+- Eliminando Tutte o Questa e le successive di un'attività che si ripete, le volte passate non fatte restano nel Calendario come saltate; spariscono solo quelle ancora da venire.
+- Una routine messa su Solo a mano tiene nel Calendario i giorni in cui era in programma, e la sua copia su Google Calendar finisce il giorno prima invece di essere cancellata.
+- Togliendo la ripetizione a un evento già iniziato, con Tutti, le volte passate restano e la volta modificata diventa un evento singolo.
+
 ## [0.13.3-alpha.4] - 2026-12-13
 
 ### Corretto

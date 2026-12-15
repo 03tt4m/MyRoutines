@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-15 22:10 (Europe/Rome), Claude: `main` a `9fb69469` (#365 unita). Sul branch `claude/project-thread-icun9r`, in attesa che Matteo dica se vuole altre modifiche e poi chieda PR e release: ora programmata e Si salta fisse in Oggi, giorni scorsi, spostamento a catena, revisione serale, banner offline, pagina Cosa finisce dove, Planner telefono. Notifiche non toccate: Matteo non ha ancora descritto i problemi. Dopo il merge: QA §134.
+Aggiornato: 2026-12-15 23:50 (Europe/Rome), Claude: `main` a `9fb69469` (#365 unita). Candidata `0.13.3-alpha.5` preparata nella PR del branch `claude/project-thread-icun9r` (ora programmata e Si salta in Oggi, giorni scorsi, catena, revisione serale, banner offline, Cosa finisce dove, Planner telefono, notifiche che seguono gli elementi, promemoria automatici). In attesa dell'ok di Matteo al merge, poi workflow Release a suo carico. Prove manuali: QA §134, §135, §136.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
