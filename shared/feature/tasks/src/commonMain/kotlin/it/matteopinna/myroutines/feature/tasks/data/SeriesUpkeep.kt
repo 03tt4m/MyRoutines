@@ -2,9 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.database.Task_recurrence
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
 
 /** Closes the occurrences a series skips and removes the old completed ones it does not keep. */
 internal class SeriesUpkeep(
@@ -13,19 +11,12 @@ internal class SeriesUpkeep(
     private val tasks = store.tasks
 
     /**
-     * Open occurrences are closed as missed once a newer one is due, but yesterday's stays open all day: a task
-     * for 23:45 can still be ticked at 00:02. Closed ones stay in the Calendar and can still be completed there.
+     * "Si salta": an occurrence not done by the end of its day is closed as missed, so no later plan proposes it.
+     * It stays in the Calendar on its day and can still be ticked there afterwards.
      */
     fun skipMissed(recurrenceId: String, today: LocalDate) {
-        val open = store.openOccurrences(recurrenceId).filter { it.occurrence_date != null }
-        val latestDue =
-            open.mapNotNull { it.occurrence_date?.let(LocalDate::parse) }.filter { it <= today }.maxOrNull() ?: return
-        val yesterday = today.minus(1, DateTimeUnit.DAY)
-        val missed =
-            open.filter { row ->
-                val day = LocalDate.parse(row.occurrence_date!!)
-                day < latestDue && day < yesterday
-            }
+        val day = today.toString()
+        val missed = store.openOccurrences(recurrenceId).filter { row -> row.occurrence_date?.let { it < day } == true }
         store.skip(missed, TaskRecurrences.REASON_MISSED)
     }
 
