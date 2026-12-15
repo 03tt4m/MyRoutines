@@ -60,6 +60,31 @@ class SqlReviewAndRoutineFeedTest : SqlCalendarRepositoriesFixture() {
             assertEquals("2026-11-03", task.planned_date)
             assertEquals(2L, task.version)
             assertEquals(3L, database.syncOutboxQueries.countPending().executeAsOne())
+
+            // "Salta" closes it as skipped with its history, and the answer puts it back.
+            val before = (reviews.skipTasks(listOf("t1")) as Outcome.Success).value
+            assertEquals(
+                "CANCELLED",
+                database.taskQueries
+                    .selectById("t1")
+                    .executeAsOne()
+                    .state,
+            )
+            assertEquals(
+                listOf("SKIPPED"),
+                database.taskStateChangeQueries
+                    .selectForTask("t1")
+                    .executeAsList()
+                    .map { it.reason },
+            )
+            reviews.restoreStates(before)
+            assertEquals(
+                before["t1"],
+                database.taskQueries
+                    .selectById("t1")
+                    .executeAsOne()
+                    .state,
+            )
         }
 
     @Test

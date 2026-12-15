@@ -280,6 +280,11 @@
     <string name="review_skipped">Revisione saltata</string>
     <string name="review_moved">Spostate a domani</string>
     <string name="review_unplanned">Data tolta</string>
+    <string name="review_choose">Scegli</string>
+    <string name="review_mark_done">Fatta</string>
+    <string name="review_skip_task">Salta</string>
+    <string name="review_task_done">Segnata come fatta</string>
+    <string name="review_task_skipped">Saltata, non verrà riproposta</string>
     <string name="review_done">Fatta</string>
     <string name="review_not_done">Da fare</string>
     <string name="week_this">Questa settimana</string>

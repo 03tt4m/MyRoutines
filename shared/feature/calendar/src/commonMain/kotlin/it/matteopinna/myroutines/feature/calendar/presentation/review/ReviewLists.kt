@@ -1,12 +1,23 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.review
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.feature.calendar.domain.review.DaySummary
+import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewTask
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.durationText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.review_choose
 import it.matteopinna.myroutines.feature.calendar.resources.review_estimate_row
+import it.matteopinna.myroutines.feature.calendar.resources.review_mark_done
 import it.matteopinna.myroutines.feature.calendar.resources.review_move_all
 import it.matteopinna.myroutines.feature.calendar.resources.review_move_tomorrow
 import it.matteopinna.myroutines.feature.calendar.resources.review_section_estimates
@@ -14,7 +25,9 @@ import it.matteopinna.myroutines.feature.calendar.resources.review_section_misse
 import it.matteopinna.myroutines.feature.calendar.resources.review_section_planned
 import it.matteopinna.myroutines.feature.calendar.resources.review_section_spontaneous
 import it.matteopinna.myroutines.feature.calendar.resources.review_section_unplanned_done
+import it.matteopinna.myroutines.feature.calendar.resources.review_skip_task
 import it.matteopinna.myroutines.feature.calendar.resources.review_unplan
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What happened in the day, one card for each list. */
@@ -63,7 +76,7 @@ internal fun LazyListScope.reviewLists(
     }
 }
 
-@androidx.compose.runtime.Composable
+@Composable
 private fun Missed(summary: DaySummary, viewModel: DayReviewViewModel, onOpenTask: (String) -> Unit) {
     ReviewSection(
         title = stringResource(Res.string.review_section_missed),
@@ -75,13 +88,42 @@ private fun Missed(summary: DaySummary, viewModel: DayReviewViewModel, onOpenTas
     ) {
         Divided(summary.missed) { task ->
             TaskRow(task, onOpen = { onOpenTask(task.id) }) {
-                TextButton(onClick = { viewModel.moveToTomorrow(listOf(task)) }) {
-                    Text(stringResource(Res.string.review_move_tomorrow))
-                }
-                if (task.plannedDate != null) {
-                    TextButton(onClick = { viewModel.unplan(task) }) { Text(stringResource(Res.string.review_unplan)) }
+                ChooseMenu(task, viewModel, onOpenTask)
+            }
+        }
+    }
+}
+
+/** What to do with a task that was not done: it is done after all, moves to tomorrow, is skipped or leaves the plan. */
+@Composable
+private fun ChooseMenu(task: ReviewTask, viewModel: DayReviewViewModel, onOpenTask: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }) { Text(stringResource(Res.string.review_choose)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Choice(Res.string.review_mark_done) {
+                open = false
+                viewModel.complete(task, onOpenTask)
+            }
+            Choice(Res.string.review_move_tomorrow) {
+                open = false
+                viewModel.moveToTomorrow(listOf(task))
+            }
+            Choice(Res.string.review_skip_task) {
+                open = false
+                viewModel.skipTask(task)
+            }
+            if (task.plannedDate != null) {
+                Choice(Res.string.review_unplan) {
+                    open = false
+                    viewModel.unplan(task)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun Choice(label: StringResource, onClick: () -> Unit) {
+    DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = onClick)
 }

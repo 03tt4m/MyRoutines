@@ -159,7 +159,16 @@ internal class SqlReviewRepository(
             changes.forEach { (id, day) -> tasks.setPlannedDate(id, day?.toString()) }
         }
 
+    override suspend fun skipTasks(ids: List<String>): Outcome<Map<String, String>> =
+        database.write(dispatchers) { ids.associateWith { tasks.setState(it, STATE_CANCELLED, REASON_SKIPPED) } }
+
+    override suspend fun restoreStates(states: Map<String, String>): Outcome<Unit> =
+        database.write(dispatchers) { states.forEach { (id, state) -> tasks.setState(id, state, REASON_RESTORED) } }
+
     private companion object {
+        const val STATE_CANCELLED = "CANCELLED"
+        const val REASON_SKIPPED = "SKIPPED"
+        const val REASON_RESTORED = "RESTORED"
         const val ENTITY = "plan_review"
         const val PAYLOAD_VERSION = 1L
         const val MINUTE_MS = 60_000L

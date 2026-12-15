@@ -182,4 +182,10 @@ interface ReviewRepository {
 
     /** Sets the planned day of each task (null clears it), in one transaction. */
     suspend fun setPlannedDates(changes: Map<String, LocalDate?>): Outcome<Unit>
+
+    /** "Salta" in the evening review: closes the tasks as skipped; returns the state each had, to put it back. */
+    suspend fun skipTasks(ids: List<String>): Outcome<Map<String, String>>
+
+    /** Puts tasks back in the state [skipTasks] returned. */
+    suspend fun restoreStates(states: Map<String, String>): Outcome<Unit>
 }

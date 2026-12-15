@@ -72,6 +72,16 @@ class TaskSync(
         record(id)
     }
 
+    /** Closes or reopens a task from outside its pages, keeping the change in its history; returns the state it had. */
+    fun setState(id: String, state: String, reason: String): String {
+        val row = database.taskQueries.selectById(id).executeAsOne()
+        val at = clock.now().toEpochMilliseconds()
+        database.taskQueries.updateState(state = state, completedAt = null, updatedAt = at, id = id)
+        database.taskStateChangeQueries.insert(id, row.state, state, at, outbox.deviceId(), reason)
+        record(id)
+        return row.state
+    }
+
     companion object {
         const val ENTITY = "task"
 
