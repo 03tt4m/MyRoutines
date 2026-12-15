@@ -521,4 +521,5 @@
     <string name="planner_move_up">Sposta su</string>
     <string name="planner_move_down">Sposta giù</string>
     <string name="planner_auto_order">Ordine automatico</string>
+    <string name="auto_group_app">Eventi di MyRoutines</string>
 </resources>

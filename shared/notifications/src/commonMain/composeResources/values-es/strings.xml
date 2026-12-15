@@ -86,6 +86,12 @@
     <string name="system_title">Sistema</string>
     <string name="notifications_blocked">El teléfono bloquea las notificaciones de MyRoutines: los recordatorios no pueden aparecer.</string>
     <string name="notifications_allow">Permitir notificaciones</string>
+    <string name="auto_title">Recordatorios automáticos</string>
+    <string name="auto_hint">Elige, para cada categoría de tareas y cada calendario, cuánto antes suena un recordatorio. Valen para todos los elementos sin configurarlos uno a uno; un recordatorio puesto a mano en un elemento sustituye a estos. Solo valen en este dispositivo.</string>
+    <string name="auto_tasks">Tareas, por categoría</string>
+    <string name="auto_events">Eventos, por calendario</string>
+    <string name="auto_at_start">Al empezar</string>
+    <string name="auto_before">%1$s antes</string>
     <string name="battery_free">La batería no limita MyRoutines.</string>
     <string name="battery_limited">Android puede retrasar recordatorios y sincronización para ahorrar batería. En la lista elige Todas las apps, MyRoutines y No optimizar. En algunos teléfonos cuenta también Ajustes > Apps > MyRoutines > Batería.</string>
     <string name="battery_open">Abrir ajustes de batería</string>

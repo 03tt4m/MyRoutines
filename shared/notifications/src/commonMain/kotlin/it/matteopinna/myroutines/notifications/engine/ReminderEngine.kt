@@ -7,6 +7,8 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
+import it.matteopinna.myroutines.notifications.domain.AutoReminderSource
+import it.matteopinna.myroutines.notifications.domain.AutoRules
 import it.matteopinna.myroutines.notifications.domain.DueReminder
 import it.matteopinna.myroutines.notifications.domain.NotificationEntry
 import it.matteopinna.myroutines.notifications.domain.OverdueSource
@@ -52,6 +54,7 @@ class ReminderEngine internal constructor(
     private val dispatchers: AppDispatchers,
     overdue: OverdueSource? = null,
     private val participants: List<PassParticipant> = emptyList(),
+    private val autoSources: List<AutoReminderSource> = emptyList(),
 ) {
     private val lock = Mutex()
     private val digest = OverdueDigest(overdue)
@@ -65,6 +68,8 @@ class ReminderEngine internal constructor(
             center.observeSnoozed().map { },
             *sources.map { it.observeChanges() }.toTypedArray(),
             *participants.map { it.observeChanges() }.toTypedArray(),
+            settings.observeAuto().map { },
+            *autoSources.map { it.observeChanges() }.toTypedArray(),
         )
 
     fun source(type: ReminderTargetType): ReminderSource? = sources.firstOrNull { it.type == type }
@@ -190,11 +195,30 @@ class ReminderEngine internal constructor(
                 .toLocalDateTime(zone)
                 .date
                 .plus(1, DateTimeUnit.DAY)
-        val occurrences =
+        val handSet = all.mapTo(mutableSetOf()) { it.target.id }
+        val rules = settings.autoRules()
+        val auto =
+            if (rules.isEmpty()) {
+                emptyList()
+            } else {
+                autoSources
+                    .flatMap {
+                        it.candidates(
+                            firstDay,
+                            lastDay,
+                        )
+                    }.filter { rules[it.group].orEmpty().isNotEmpty() }
+            }
+        val own =
             all.groupBy { it.target.type }.mapValues { (type, list) ->
                 source(type)?.occurrences(list.mapTo(mutableSetOf()) { it.target.id }, firstDay, lastDay).orEmpty()
             }
-        return schedule(all, occurrences, defaultMinute).filter { it.dueAt >= from && it.dueAt <= to }
+        val occurrences =
+            (own.keys + auto.map { it.type }).associateWith { type ->
+                own[type].orEmpty() + auto.filter { it.type == type }.map { it.occurrence }
+            }
+        val automatic = AutoRules.remindersFor(rules, auto, handSet)
+        return schedule(all + automatic, occurrences, defaultMinute).filter { it.dueAt >= from && it.dueAt <= to }
     }
 
     private companion object {

@@ -86,6 +86,12 @@
     <string name="system_title">System</string>
     <string name="notifications_blocked">Notifications for MyRoutines are blocked by the phone: reminders cannot appear.</string>
     <string name="notifications_allow">Allow notifications</string>
+    <string name="auto_title">Automatic reminders</string>
+    <string name="auto_hint">Choose, for each task category and each calendar, how long before a reminder rings. They apply to every item without setting them one by one; a reminder set by hand on an item replaces these. They apply to this device only.</string>
+    <string name="auto_tasks">Tasks, by category</string>
+    <string name="auto_events">Events, by calendar</string>
+    <string name="auto_at_start">At the start</string>
+    <string name="auto_before">%1$s before</string>
     <string name="battery_free">The battery does not restrict MyRoutines.</string>
     <string name="battery_limited">Android may delay reminders and sync to save battery. In the list pick All apps, then MyRoutines and Don't optimize. On some phones Settings > Apps > MyRoutines > Battery matters too.</string>
     <string name="battery_open">Open battery settings</string>

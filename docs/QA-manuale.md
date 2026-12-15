@@ -1328,3 +1328,12 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Un'attività con scadenza e promemoria: quando suona, spunta l'attività dall'app o dal Calendario: la notifica sparisce. Rifallo togliendo il promemoria o cambiando la scadenza.
 - [ ] Con il telefono spento durante il promemoria di un evento: all'accensione, a evento in corso il promemoria arriva (silenzioso); a evento finito non arriva.
 
+## 136. Promemoria automatici per categoria e calendario (2026-12-15)
+
+- [ ] Impostazioni > Promemoria e notifiche > Promemoria automatici: compaiono «Attività, per categoria» (le tue categorie e «Senza categoria») e «Eventi, per calendario» («Eventi di MyRoutines» e ogni calendario Google mostrato).
+- [ ] Scegli «10 minuti prima» per un calendario Google: un evento di quel calendario tra 15 minuti, senza alcun promemoria impostato, ti notifica dopo 5 minuti. Aggiungi due anticipi (10 minuti e 1 ora): arrivano entrambi.
+- [ ] Scegli «All'inizio» per una categoria: un'attività di quella categoria con giorno e ora programmati suona all'ora; una con la sola scadenza suona all'ora predefinita dei promemoria.
+- [ ] Metti a mano un promemoria diverso su un evento coperto da una regola: suona solo quello, non quello automatico.
+- [ ] Spegni l'anticipo mentre la notifica è visibile: sparisce. Sposta l'evento o completa l'attività: la notifica sparisce.
+- [ ] Un calendario o una categoria senza anticipi non produce notifiche. Altro dispositivo: le regole sono solo di questo dispositivo.
+

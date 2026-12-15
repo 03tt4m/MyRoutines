@@ -9,18 +9,22 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.notifications.data.OverdueNotificationMode
 import it.matteopinna.myroutines.notifications.data.ReminderPreferences
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
+import it.matteopinna.myroutines.notifications.domain.AutoGroup
+import it.matteopinna.myroutines.notifications.domain.AutoReminderSource
 import it.matteopinna.myroutines.notifications.domain.QuietHoursRepository
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.resources.Res
 import it.matteopinna.myroutines.notifications.resources.error_days
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class NotificationSettingsViewModel(
     private val settings: ReminderSettings,
     private val quietHours: QuietHoursRepository,
+    autoSources: List<AutoReminderSource>,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -34,6 +38,21 @@ class NotificationSettingsViewModel(
 
     val periods: StateFlow<List<QuietPeriod>> =
         quietHours.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** The task categories and calendars automatic reminders can be set for. */
+    val autoGroups: StateFlow<List<AutoGroup>> =
+        combine(autoSources.map { it.observeGroups() }) { lists -> lists.toList().flatten() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    val autoRules: StateFlow<Map<String, List<Int>>> =
+        settings.observeAuto().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
+
+    /** Switches one offset on or off for a group. */
+    fun toggleAuto(group: String, offset: Int) {
+        val now = autoRules.value[group].orEmpty()
+        val next = if (offset in now) now - offset else now + offset
+        viewModelScope.launch { settings.setAuto(group, next.sorted()) }
+    }
 
     fun setEnabled(enabled: Boolean) = viewModelScope.launch { settings.setEnabled(enabled) }
 

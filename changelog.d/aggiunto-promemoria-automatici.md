@@ -1,0 +1,1 @@
+- Impostazioni > Promemoria e notifiche > Promemoria automatici: per ogni categoria di attività e per ogni calendario (anche quelli di Google Calendar) scegli uno o più anticipi (all'inizio, 5, 10, 30, 60 minuti, 1 giorno) e le notifiche arrivano senza impostare un promemoria su ogni elemento.

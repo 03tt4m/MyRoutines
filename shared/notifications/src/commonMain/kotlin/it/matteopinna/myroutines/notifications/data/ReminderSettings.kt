@@ -1,9 +1,11 @@
 package it.matteopinna.myroutines.notifications.data
 
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.notifications.domain.AutoRules
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
 
 private const val OVERDUE_MODE_FIELD = 5
@@ -62,6 +64,8 @@ class ReminderSettings(
             )
         }
 
+    suspend fun autoRules(): Map<String, List<Int>> = observeAuto().first()
+
     suspend fun current(): ReminderPreferences = observe().first()
 
     suspend fun setEnabled(enabled: Boolean) = store.put(KEY_ENABLED, enabled.toString())
@@ -76,6 +80,14 @@ class ReminderSettings(
     suspend fun setOverdueMinute(minute: Int?) = store.put(KEY_OVERDUE_MINUTE, minute?.toString() ?: "none")
 
     suspend fun setOverdueMode(mode: OverdueNotificationMode) = store.put(KEY_OVERDUE_MODE, mode.name)
+
+    /** Automatic reminders per group (a task category, a calendar), see [AutoRules]. */
+    fun observeAuto(): Flow<Map<String, List<Int>>> = store.observe(KEY_AUTO).map { AutoRules.parse(it) }
+
+    suspend fun setAuto(group: String, offsets: List<Int>) {
+        val rules = AutoRules.parse(store.observe(KEY_AUTO).first()) + (group to offsets)
+        store.put(KEY_AUTO, AutoRules.format(rules))
+    }
 
     /** Until when reminders were already delivered; read only by the engine, never observed. */
     internal suspend fun lastCheck(): Instant? =
@@ -95,5 +107,6 @@ class ReminderSettings(
         const val KEY_OVERDUE_MINUTE = "reminders.overdue_minute"
         const val KEY_OVERDUE_MODE = "reminders.overdue_mode"
         const val KEY_LAST_CHECK = "reminders.last_check"
+        const val KEY_AUTO = "reminders.auto"
     }
 }

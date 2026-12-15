@@ -63,7 +63,7 @@ private const val LAST_HOUR = 23
 private const val LAST_MINUTE = 59
 
 /** When the occurrence that starts on [day] is over: its end time, or the end of its last day. */
-private fun CalendarEvent.endOfOccurrence(day: LocalDate): Instant {
+internal fun CalendarEvent.endOfOccurrence(day: LocalDate): Instant {
     val lastDay = day.plus(startDate.daysUntil(endDate), DateTimeUnit.DAY)
     val time = endTime ?: LocalTime(LAST_HOUR, LAST_MINUTE)
     return LocalDateTime(lastDay, time).toInstant(timeZone)
