@@ -189,6 +189,9 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="backup_csv_all">Select all</string>
     <string name="backup_csv_export">Export to CSV</string>
     <string name="sync_session_expired">Your Google session expired. Sign in again to sync.</string>
+    <string name="sync_banner_offline">You are offline. Changes stay on this device and are sent when the network is back.</string>
+    <string name="sync_banner_offline_pending">You are offline. Changes waiting to be sent: %1$d.</string>
+    <string name="sync_banner_waiting">Cannot sync right now. Changes waiting to be sent: %1$d.</string>
     <string name="destination_checklist">Checklists</string>
     <string name="destination_places">Places</string>
     <string name="trash_title">Trash</string>

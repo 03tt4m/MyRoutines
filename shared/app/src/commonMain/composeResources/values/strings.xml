@@ -189,6 +189,9 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="backup_csv_all">Seleziona tutto</string>
     <string name="backup_csv_export">Esporta in CSV</string>
     <string name="sync_session_expired">La sessione Google è scaduta. Accedi di nuovo per sincronizzare.</string>
+    <string name="sync_banner_offline">Sei offline. Le modifiche restano su questo dispositivo e partono appena torna la rete.</string>
+    <string name="sync_banner_offline_pending">Sei offline. Modifiche in attesa di partire: %1$d.</string>
+    <string name="sync_banner_waiting">Non riesco a sincronizzare ora. Modifiche in attesa di partire: %1$d.</string>
     <string name="destination_checklist">Checklist</string>
     <string name="destination_places">Luoghi</string>
     <string name="trash_title">Cestino</string>

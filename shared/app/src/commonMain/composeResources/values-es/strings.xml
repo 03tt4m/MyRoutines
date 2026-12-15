@@ -189,6 +189,9 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="backup_csv_all">Seleccionar todo</string>
     <string name="backup_csv_export">Exportar en CSV</string>
     <string name="sync_session_expired">La sesión de Google ha caducado. Vuelve a acceder para sincronizar.</string>
+    <string name="sync_banner_offline">Estás sin conexión. Los cambios se quedan en este dispositivo y se envían cuando vuelva la red.</string>
+    <string name="sync_banner_offline_pending">Estás sin conexión. Cambios pendientes de enviar: %1$d.</string>
+    <string name="sync_banner_waiting">Ahora no puedo sincronizar. Cambios pendientes de enviar: %1$d.</string>
     <string name="destination_checklist">Listas de control</string>
     <string name="destination_places">Lugares</string>
     <string name="trash_title">Papelera</string>
