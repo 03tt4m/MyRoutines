@@ -1,0 +1,6 @@
+- Oggi: le attività non fatte restano con l'ora a cui erano programmate anche in "Da riprogrammare"; quelle che si ripetono con "Si salta" restano ferme sul loro orario. Il pulsante Giorni scorsi apre la vista Giorno del Calendario per uno degli ultimi sette giorni.
+- Calendario: allungando un evento che ne sovrappone altri dopo, un avviso chiede se spostarli a catena (con Annulla).
+- Revisione: ogni attività non eseguita ha un menu con Fatta, Domani, Salta (non viene riproposta) e Togli la data, con Annulla.
+- Un banner sopra ogni pagina dice quando sei offline o la sincronizzazione è bloccata e quante modifiche aspettano di partire.
+- Impostazioni > Account e sincronizzazione > Cosa finisce dove spiega cosa resta nell'app, cosa va su Google Calendar e cosa su Google Tasks.
+- Planner sul telefono: le due schede mostrano quante attività sono già fissate e quante restano da inserire; avvisi e suggerimenti stanno dietro una sola riga.

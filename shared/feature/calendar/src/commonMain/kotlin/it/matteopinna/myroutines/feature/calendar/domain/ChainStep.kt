@@ -31,9 +31,8 @@ fun chainAfter(lengthened: CalendarEvent, others: List<CalendarEvent>): List<Cha
     for (next in following) {
         val from = requireNotNull(next.startTime).minutes()
         val to = requireNotNull(next.endTime).minutes()
-        if (from >= cursor) break
         val shift = cursor - from
-        if (to + shift >= MINUTES_PER_DAY) break
+        if (shift <= 0 || to + shift >= MINUTES_PER_DAY) break
         steps += ChainStep(next, next.movedBy(0, shift))
         cursor = to + shift
     }

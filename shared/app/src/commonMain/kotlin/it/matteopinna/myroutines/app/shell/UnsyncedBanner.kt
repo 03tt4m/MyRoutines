@@ -17,18 +17,6 @@ import it.matteopinna.myroutines.sync.engine.SyncProblem
 import it.matteopinna.myroutines.sync.engine.SyncStatus
 import org.jetbrains.compose.resources.stringResource
 
-/** Why the data on this device may be ahead of the cloud, and how many changes wait to be sent. */
-internal sealed interface Unsynced {
-    data class Offline(
-        val pending: Long,
-    ) : Unsynced
-
-    /** The cloud cannot be reached for another reason (server, free quota) and changes are waiting. */
-    data class Waiting(
-        val pending: Long,
-    ) : Unsynced
-}
-
 /**
  * Null while everything is fine or the problem is another one (an expired session has its own banner, an app
  * that is not linked to the cloud has nothing to send).

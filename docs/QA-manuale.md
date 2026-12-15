@@ -1309,3 +1309,13 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] **A**: con Google Calendar e Google Tasks collegati, metti il telefono in modalità aereo, apri l'app e premi Sincronizza, poi lasciala aperta qualche minuto: l'app non si chiude e in Impostazioni > Diagnostica compaiono solo righe "Offline", nessun "Crash". Togli la modalità aereo: la sincronizzazione riparte da sola.
 - [ ] **A**: avvia un timer con suono di sottofondo e lascialo finire con l'app chiusa; avvia e metti subito in pausa; riavvia il telefono con un timer in corso. L'app non si chiude da sola e in Impostazioni > Diagnostica il registro non riporta "Crash".
 
+
+## 134. Giornata, revisione, offline e Planner sul telefono (2026-12-15)
+
+- [ ] Programma un'attività alle 10:00 e non farla: a giornata finita compare in «Da riprogrammare» in Oggi con «10:00» accanto alla data. Una che si ripete con «Si salta» alle 10:00 non finisce in «Da riprogrammare»: resta alle 10:00 in Oggi e nel Planner, e nel Calendario nel suo giorno.
+- [ ] In Oggi, **Giorni scorsi**: scegli «ieri» e un giorno di sei giorni fa; si apre il Calendario in vista Giorno su quel giorno con eventi, attività fatte, non fatte e «Si salta» (e le routine) al loro orario.
+- [ ] Calendario: crea tre eventi di fila (10-11, 11-12, 12-13), allunga il primo fino alle 11:30 (anche dalla scheda rapida): compare «Spostare a catena…»; Sposta fa scorrere gli altri due e Annulla li rimette; senza rispondere non cambia nulla. Un evento Google, un tragitto o un evento che si ripete non si muovono.
+- [ ] Revisione: con un'attività rimasta indietro scegli **Scegli > Fatta** (spunta con Annulla), **Salta** (sparisce dal Planner di domani, Annulla la riporta), **Domani**, **Togli la data**. Un'attività che chiede domande al completamento apre la sua pagina.
+- [ ] **A**: metti il telefono in modalità aereo con l'account collegato e fai una modifica: in alto compare «Sei offline… Modifiche in attesa: 1» e tocca per aprire Impostazioni; togli la modalità aereo: il banner sparisce dopo l'invio.
+- [ ] Impostazioni > Account e sincronizzazione: la pagina **Cosa finisce dove** c'è, si trova con la ricerca e il testo è corretto in italiano, inglese e spagnolo.
+- [ ] **A**: Planner su telefono: le schede dicono «In programma (N)» e «Da inserire (M)» con numeri giusti; gli avvisi stanno dietro la riga «Avvisi e suggerimenti (n)» che si apre e si chiude; su Windows il Planner è come prima.
