@@ -121,7 +121,7 @@ Mostra la giornata in blocchi, che puoi accendere, spegnere e riordinare:
 | Obiettivi | Gli obiettivi da seguire, con lo stato di avanzamento |
 | Attività | Da fare oggi: le attività in ritardo, quelle che scadono oggi e quelle segnate Appena possibile |
 
-Vista di Oggi: Impostazioni > Home > Vista di Oggi sceglie tra "Giornata a fascia oraria" (di serie) e "A blocchi". Nella giornata a fascia oraria, in alto compare la routine in corso con Riprendi; poi la scaletta della giornata mette in ordine di orario gli eventi (prima quelli di tutto il giorno), le routine al loro orario abituale (quelle senza orario in fondo) e le attività con un orario fissato; sotto restano le attività senza orario. Su una finestra larga o un tablet, a destra ci sono l'Inbox da sistemare, le attività in ritardo e gli obiettivi.
+Vista di Oggi: Impostazioni > Home > Vista di Oggi sceglie tra "Giornata a fascia oraria" (di serie) e "A blocchi". Nella giornata a fascia oraria, in alto compare la routine in corso con Riprendi; poi la scaletta della giornata mette in ordine di orario gli eventi (prima quelli di tutto il giorno), le routine al loro orario abituale (quelle senza orario in fondo) e le attività con un orario fissato; sotto restano le attività senza orario. Su una finestra larga o un tablet, a destra ci sono l'Inbox da sistemare, le attività in ritardo e gli obiettivi. Un'attività non fatta resta in «Da riprogrammare» con l'ora a cui era programmata; una che si ripete con «Si salta» resta ferma sul suo orario come un evento passato. **Giorni scorsi** elenca gli ultimi sette giorni: ognuno apre la vista Giorno del Calendario su quella data, dove eventi, attività (fatte, non fatte, saltate) e routine stanno al loro orario.
 
 Come cambiare i blocchi (vista a blocchi): Impostazioni > Home > Sezioni di Oggi. Per ogni blocco puoi spegnerlo e spostarlo su o giù.
 
@@ -156,7 +156,7 @@ Percorso: Pianificazione > Planner. Si può impostare come pagina iniziale (Impo
 
 Il Planner propone come riempire una giornata con le attività aperte, tenendo conto del tempo libero.
 
-Sullo schermo stretto accanto al titolo ci sono l'aggiornamento e l'ingranaggio; sotto la barra del giorno scegli tra Piano e Priorità e, nel Piano, tra Elenco e Griglia. Su schermo largo piano e priorità stanno affiancati. In alto c'è una sola barra: il giorno, l'orario da programmare, il tempo libero e quello in piano, **Metti nel calendario**, l'aggiornamento e l'ingranaggio. Avvisi (scadenze, giornata troppo piena) e suggerimenti compaiono sotto solo quando ci sono. L'ingranaggio apre le impostazioni del giorno: orario da programmare, riposo, disponibilità, Conferma piano da ora, Parti da, sveglia e spostamenti, energia e posti, orari senza proposte e routine.
+Sullo schermo stretto accanto al titolo ci sono l'aggiornamento e l'ingranaggio; sotto la barra del giorno scegli tra **In programma (N)**, le cose già fissate nella giornata, e **Da inserire (N)**, quelle che il Planner deve ancora far entrare (senza nulla da inserire la scheda si chiama Priorità), e, nel Piano, tra Elenco e Griglia. Avvisi, suggerimenti di spostamento e domanda sugli orari stanno dietro una sola riga, **Avvisi e suggerimenti**, che si apre toccandola. Su schermo largo piano e priorità stanno affiancati. In alto c'è una sola barra: il giorno, l'orario da programmare, il tempo libero e quello in piano, **Metti nel calendario**, l'aggiornamento e l'ingranaggio. Avvisi (scadenze, giornata troppo piena) e suggerimenti compaiono sotto solo quando ci sono. L'ingranaggio apre le impostazioni del giorno: orario da programmare, riposo, disponibilità, Conferma piano da ora, Parti da, sveglia e spostamenti, energia e posti, orari senza proposte e routine.
 
 - Orario da programmare: la prima volta che guardi un giorno (oggi o più avanti) il Planner chiede **Da che ora a che ora programmo le attività?**, proponendo l'orario scelto l'ultima volta. Con **Va bene** vale per quel giorno; lo cambi dal pulsante nella barra.
 - Riposo: l'ora in cui vai a letto e quella in cui ti alzi (all'inizio 23:00 e 07:00). Nella giornata del Planner è disegnato a righe con la scritta Riposo e lì non viene proposto nulla; puoi sempre metterci cose a mano. Quando lo cambi scegli se vale per tutti i giorni, per quel giorno della settimana o solo per quella data. Resta su questo dispositivo.
@@ -229,7 +229,7 @@ La revisione della giornata, da fare in genere la sera.
 
 - Com'è andata, in numeri: attività del piano fatte, tempo registrato, tempo in Focus, interruzioni, routine, tempo registrato rispetto ai blocchi del piano, tempo effettivo rispetto alle stime.
 - Elenchi: Nel piano, Fatte fuori dal piano, Fuori programma, Rimaste indietro, Stime.
-- Per le attività rimaste indietro: Domani, Sposta tutte a domani, Togli la data.
+- Per le attività rimaste indietro: **Scegli** apre un menu con Fatta (la segna completata; se serve la sua pagina la apre), Domani, Salta (la chiude come saltata e non viene più riproposta) e Togli la data; Fatta e Salta mostrano Annulla. Sposta tutte a domani sposta l'intero elenco.
 - Domani: Apri il Planner per sistemare la giornata dopo.
 - Com'è andata: un voto da 1 a 5 e una nota personale.
 - Chiudi la revisione la salva. Salta la lascia da parte: puoi farla comunque quando vuoi.
@@ -428,6 +428,8 @@ Percorso: Principale > Calendario.
 
 Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleghi da Impostazioni > Google Calendar (vedi [Google Calendar](#google-calendar)).
 
+Allungando un evento dell'app (non di Google) che ne sovrappone altri dello stesso giorno, un avviso chiede se spostarli a catena: **Sposta** li fa scorrere in avanti uno dopo l'altro (con Annulla), ignorando il tragitto, le ripetizioni e il tutto il giorno; se non rispondi non cambia nulla.
+
 Nelle viste Giorno, 3 giorni e Settimana, se nei giorni mostrati c'è qualcosa che non lascia il tempo di spostarsi, compare **Avvisi sugli spostamenti**: aprilo per leggerli e spostare ciò che è di troppo.
 
 - Viste: Giorno, 3 giorni, Settimana, Mese, Agenda. Con Oggi e le frecce ti sposti nel tempo.
@@ -625,9 +627,13 @@ Percorso: Strumenti > Notifiche.
 - Per ogni notifica: Completa (se riguarda un'attività), Rinvia (tra un tempo scelto o a domani), Apri, Segna come letta. In alto Segna tutte come lette ed Elimina le lette.
 - Toccare una notifica, dal sistema o dal centro, apre l'attività, l'evento, la routine o il timer a cui si riferisce.
 - Android: dalla notifica del sistema si può anche Completare o Rinviare senza aprire l'app.
+- Le notifiche seguono l'elemento: se completi l'attività, la elimini, ne cambi la data o togli il promemoria, o se l'evento finisce o viene eliminato, la notifica sparisce da sola dal telefono e dal centro. Un promemoria che arriverebbe dopo la fine dell'evento non suona.
+- Android: il permesso per le notifiche viene chiesto al primo avvio. Se lo rifiuti, in Impostazioni > Promemoria e notifiche > Sistema compare un avviso con **Consenti le notifiche**, che apre le impostazioni del telefono.
 - Windows: le notifiche arrivano come avvisi di Windows dal tray.
 
 Impostare un promemoria. Si fa dai dettagli di un'attività, di un evento o di una routine con Aggiungi promemoria: quanto prima (minuti, ore, giorni), a che ora, e se è Importante (suona anche nelle ore di silenzio). Per un'attività serve una scadenza o un giorno pianificato, per una routine almeno un giorno, altrimenti il promemoria non suona.
+
+Promemoria automatici (Impostazioni > Promemoria e notifiche). Per ogni categoria di attività (e per «Senza categoria») e per ogni calendario (gli eventi di MyRoutines e ciascun calendario Google mostrato) scegli uno o più anticipi: All'inizio, 5, 10, 30, 60 minuti o 1 giorno prima. Valgono per tutti gli elementi di quella categoria o calendario senza impostarli uno per uno, anche per gli eventi di Google Calendar; per le attività contano la scadenza e il giorno programmato (con l'ora se c'è). Un promemoria messo a mano su un elemento sostituisce quelli automatici per quell'elemento. Come per gli altri, valgono solo su questo dispositivo e seguono l'elemento: se lo sposti, lo completi o lo elimini, o spegni la regola, la notifica sparisce.
 
 Ripetizione. Nella finestra del promemoria, Ripeti se non rispondo lo fa suonare di nuovo ogni 5, 15, 30 o 60 minuti, fino a 1, 3 o 5 volte in più. Si ferma se leggi, completi, rinvii o elimini la notifica, o se l'elemento non c'è più; la risposta vale per il dispositivo su cui la dai. Con L'ultima suona anche nelle ore di silenzio l'ultima ripetizione è importante.
 
@@ -848,6 +854,10 @@ Percorso: Impostazioni > Account e sincronizzazione.
 - Android: l'accesso funziona con l'APK delle release. Gli APK di prova costruiti dalla CI hanno una firma diversa e Google li rifiuta.
 - Dopo un ripristino da backup, alla sincronizzazione successiva i dati ripristinati vengono inviati di nuovo; dove il cloud ha una versione più recente vince quella.
 - Dispositivi con versioni diverse: i campi che una versione non conosce vengono conservati e rimandati insieme al resto. La protezione vale da questa versione in poi: aggiorna tutti i dispositivi e, dopo il primo aggiornamento, sincronizza prima di modificare.
+
+### Offline e modifiche in attesa
+
+Con l'account collegato, quando non c'è rete compare in alto, sopra ogni pagina, un banner: dice che sei offline e quante modifiche aspettano di partire; non c'è bisogno di fare nulla, partono da sole al ritorno della rete. Lo stesso banner compare se il server o la quota gratuita bloccano l'invio e ci sono modifiche in coda. Toccandolo si apre Impostazioni. In Impostazioni > Account e sincronizzazione > **Cosa finisce dove** trovi le regole tra attività, Google Calendar e Google Tasks.
 
 ### Modifiche fatte su due dispositivi
 

@@ -41,6 +41,34 @@ class ReminderEngineTest : ReminderEngineFixture() {
         }
 
     @Test
+    fun aReminderOnScreenGoesAwayWhenTheItemChangesOrIsOver() =
+        runTest {
+            reminders.replace(target, listOf(ReminderSpec(ReminderAnchor.START, 15)))
+            engine.tick()
+            clock.current = at(9, 46)
+            val ringing = engine.tick().delivered.single()
+            // Still valid while the event goes on, and the next pass is the event's end.
+            val during = engine.tick()
+            assertTrue(during.withdrawn.isEmpty())
+            assertEquals(at(11, 0), during.nextAt)
+
+            clock.current = at(11, 1)
+            assertEquals(listOf(ringing.id), engine.tick().withdrawn)
+            assertTrue(center.observeRecent().first().isEmpty())
+        }
+
+    @Test
+    fun aReminderOnScreenGoesAwayWhenTheEventIsDeleted() =
+        runTest {
+            reminders.replace(target, listOf(ReminderSpec(ReminderAnchor.START, 15)))
+            engine.tick()
+            clock.current = at(9, 46)
+            val ringing = engine.tick().delivered.single()
+            events.exists = false
+            assertEquals(listOf(ringing.id), engine.tick().withdrawn)
+        }
+
+    @Test
     fun overdueSummaryArrivesOnceADayOnlyWithLateTasks() =
         runTest {
             settings.setOverdueMinute(9 * 60)

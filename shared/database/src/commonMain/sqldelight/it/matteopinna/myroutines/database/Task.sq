@@ -150,7 +150,9 @@ SELECT id FROM task WHERE origin_event IS NOT NULL;
 -- Open tasks the user gave a day to: the ones gone by are "to reschedule".
 selectScheduledOpen:
 SELECT id, title, planned_date, planned_minute, size, coalesce(estimate_minutes, estimate_min_minutes) AS minutes,
-    due_date, due_minute, hard_deadline, place_id
+    due_date, due_minute, hard_deadline, place_id,
+    EXISTS (SELECT 1 FROM task_recurrence r WHERE r.id = task.recurrence_id AND r.deleted_at IS NULL
+        AND r.missed = 'SKIP') AS skips_when_missed
 FROM task
 WHERE deleted_at IS NULL AND planned_date IS NOT NULL AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
 ORDER BY planned_date, planned_minute;
@@ -220,6 +222,12 @@ WHERE id = :id OR parent_id = :id;
 
 selectChildrenIncludingDeleted:
 SELECT id FROM task WHERE parent_id = ?;
+
+-- Open tasks with a deadline or a planned day in the range: what the automatic reminders ring for.
+selectOpenAnchors:
+SELECT id, title, category_id, due_date, due_minute, planned_date, planned_minute FROM task
+WHERE deleted_at IS NULL AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+    AND ((due_date >= :from AND due_date <= :to) OR (planned_date >= :from AND planned_date <= :to));
 
 selectOpenTitles:
 SELECT id, title, parent_id FROM task

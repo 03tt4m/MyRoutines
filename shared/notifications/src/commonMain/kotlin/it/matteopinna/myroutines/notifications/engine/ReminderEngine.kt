@@ -7,6 +7,8 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
+import it.matteopinna.myroutines.notifications.domain.AutoReminderSource
+import it.matteopinna.myroutines.notifications.domain.AutoRules
 import it.matteopinna.myroutines.notifications.domain.DueReminder
 import it.matteopinna.myroutines.notifications.domain.NotificationEntry
 import it.matteopinna.myroutines.notifications.domain.OverdueSource
@@ -52,6 +54,7 @@ class ReminderEngine internal constructor(
     private val dispatchers: AppDispatchers,
     overdue: OverdueSource? = null,
     private val participants: List<PassParticipant> = emptyList(),
+    private val autoSources: List<AutoReminderSource> = emptyList(),
 ) {
     private val lock = Mutex()
     private val digest = OverdueDigest(overdue)
@@ -65,6 +68,8 @@ class ReminderEngine internal constructor(
             center.observeSnoozed().map { },
             *sources.map { it.observeChanges() }.toTypedArray(),
             *participants.map { it.observeChanges() }.toTypedArray(),
+            settings.observeAuto().map { },
+            *autoSources.map { it.observeChanges() }.toTypedArray(),
         )
 
     fun source(type: ReminderTargetType): ReminderSource? = sources.firstOrNull { it.type == type }
@@ -104,6 +109,7 @@ class ReminderEngine internal constructor(
                     center.purgeWithin(now - RETENTION)
                     (inserted + snoozed) to center.nextSnoozeWithin(now)
                 }
+            val stale = withdrawStale(now)
             val (delivered, nextSnooze) =
                 (written as? Outcome.Success)?.value
                     ?: (emptyList<NotificationEntry>() to null)
@@ -115,13 +121,44 @@ class ReminderEngine internal constructor(
                 (
                     listOfNotNull(
                         nextReminder,
+                        stale.nextEnd,
                         nextSnooze,
                         nextDigest,
                         now + HORIZON,
                     ) + passes.mapNotNull { it.nextAt }
                 ).min(),
+                stale.ids,
             )
         }
+
+    /** What was taken back in a pass, and when the next shown reminder's event ends. */
+    private class Withdrawal(
+        val ids: List<String>,
+        val nextEnd: Instant?,
+    )
+
+    /**
+     * A reminder on screen follows its item: if the item was completed, deleted, moved, loses the reminder, or an
+     * event is over, the notification goes away by itself. The same plan that rings the reminders says what is
+     * still valid: an entry whose occurrence is no longer in it is stale.
+     */
+    private suspend fun withdrawStale(now: Instant): Withdrawal {
+        val shown = withContext(dispatchers.io) { center.activeRemindersWithin(now - SHOWN_FOR) }
+        if (shown.isEmpty()) return Withdrawal(emptyList(), null)
+        val preferences = settings.current()
+        val first = Instant.fromEpochMilliseconds(shown.minOf { it.due_at })
+        val valid = plan(first, now + HORIZON, preferences.defaultMinute).associateBy { it.key }
+        val (keep, gone) =
+            shown.partition { row ->
+                val end = valid[row.occurrence_key]?.occurrence?.endsAt
+                row.occurrence_key in valid && (end == null || end > now)
+            }
+        if (gone.isNotEmpty()) {
+            database.write(dispatchers) { gone.forEach { center.withdrawWithin(it.id, now) } }
+        }
+        val nextEnd = keep.mapNotNull { valid[it.occurrence_key]?.occurrence?.endsAt }.filter { it > now }.minOrNull()
+        return Withdrawal(gone.map { it.id }, nextEnd)
+    }
 
     /** Reminders that will ring within [within], for the "In arrivo" list of the center. */
     suspend fun upcoming(within: Duration): List<DueReminder> {
@@ -138,7 +175,8 @@ class ReminderEngine internal constructor(
     private suspend fun ringing(due: List<DueReminder>, now: Instant): List<DueReminder> =
         withContext(dispatchers.io) {
             due
-                .filter { it.dueAt <= now }
+                // A reminder that comes after its event is over would only be noise.
+                .filter { it.dueAt <= now && (it.occurrence.endsAt?.let { end -> end > now } ?: true) }
                 .groupBy { it.chain }
                 .values
                 .map { chain -> chain.maxBy { it.repetition } }
@@ -157,16 +195,38 @@ class ReminderEngine internal constructor(
                 .toLocalDateTime(zone)
                 .date
                 .plus(1, DateTimeUnit.DAY)
-        val occurrences =
+        val handSet = all.mapTo(mutableSetOf()) { it.target.id }
+        val rules = settings.autoRules()
+        val auto =
+            if (rules.isEmpty()) {
+                emptyList()
+            } else {
+                autoSources
+                    .flatMap {
+                        it.candidates(
+                            firstDay,
+                            lastDay,
+                        )
+                    }.filter { rules[it.group].orEmpty().isNotEmpty() }
+            }
+        val own =
             all.groupBy { it.target.type }.mapValues { (type, list) ->
                 source(type)?.occurrences(list.mapTo(mutableSetOf()) { it.target.id }, firstDay, lastDay).orEmpty()
             }
-        return schedule(all, occurrences, defaultMinute).filter { it.dueAt >= from && it.dueAt <= to }
+        val occurrences =
+            (own.keys + auto.map { it.type }).associateWith { type ->
+                own[type].orEmpty() + auto.filter { it.type == type }.map { it.occurrence }
+            }
+        val automatic = AutoRules.remindersFor(rules, auto, handSet)
+        return schedule(all + automatic, occurrences, defaultMinute).filter { it.dueAt >= from && it.dueAt <= to }
     }
 
     private companion object {
         val LOOKBACK = 1.days
         val HORIZON = 1.days
         val RETENTION = 60.days
+
+        /** A reminder left unanswered this long is not checked any more: it is old news. */
+        val SHOWN_FOR = 7.days
     }
 }

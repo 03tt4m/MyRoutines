@@ -56,10 +56,13 @@ fun CalendarScreen(
     /** An item asked for from another page, shown as if it had been tapped here. */
     openRef: ItemRef? = null,
     onOpened: () -> Unit = {},
+    /** A day asked for from another page (Today's past days), shown in the day view. */
+    openDay: LocalDate? = null,
+    onDayOpened: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<CalendarViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ShowMessages(viewModel.messages)
+    MessagesAndDay(viewModel, openDay, onDayOpened)
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var inboxDraft by rememberInboxDraft(conversion) { editing = EditorTarget("", "", "").encode() }
     var reserved by remember { mutableStateOf<CalendarItem?>(null) }
@@ -187,3 +190,13 @@ private class GridClicks(
     val onNew: (LocalDateTime?) -> Unit,
     val onRange: (LocalDateTime, LocalDateTime) -> Unit,
 )
+
+/** The snackbar messages, and the day another page asked for (opened once, then reported as opened). */
+@Composable
+private fun MessagesAndDay(viewModel: CalendarViewModel, day: LocalDate?, opened: () -> Unit) {
+    ShowMessages(viewModel.messages)
+    LaunchedEffect(day) {
+        viewModel.openDay(day ?: return@LaunchedEffect)
+        opened()
+    }
+}

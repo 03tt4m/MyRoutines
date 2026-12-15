@@ -31,11 +31,20 @@ class RescheduleTest {
         assertFalse(task(LocalDate(2026, 12, 7), state = TaskState.COMPLETED).needsRescheduling(now))
     }
 
+    @Test
+    fun aSkippingSeriesStaysFixedOnItsDay() {
+        val day = LocalDate(2026, 12, 8)
+        assertFalse(task(day, minute = 9 * 60, skips = true).needsRescheduling(now))
+        // An earlier day not yet closed by the upkeep is still offered.
+        assertTrue(task(LocalDate(2026, 12, 7), minute = 9 * 60, skips = true).needsRescheduling(now))
+    }
+
     private fun task(
         day: LocalDate?,
         minute: Int? = null,
         minutes: Int? = null,
         state: TaskState = TaskState.TODO,
+        skips: Boolean = false,
     ) = Task(
         id = "t",
         parentId = null,
@@ -51,5 +60,6 @@ class RescheduleTest {
         createdAt = Instant.fromEpochMilliseconds(0),
         completedAt = null,
         plannedMinute = minute,
+        skipsWhenMissed = skips,
     )
 }

@@ -22,6 +22,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.domain.timeOfDay
 import it.matteopinna.myroutines.notifications.resources.Res
+import it.matteopinna.myroutines.notifications.resources.auto_title
 import it.matteopinna.myroutines.notifications.resources.delete
 import it.matteopinna.myroutines.notifications.resources.save
 import it.matteopinna.myroutines.notifications.resources.settings_default_time
@@ -59,6 +60,13 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
             onPickDefault = { pickingDefault = true },
             onPickOverdue = { pickingOverdue = true },
         )
+
+        Text(
+            stringResource(Res.string.auto_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AutoRemindersCard(viewModel)
 
         Text(
             stringResource(Res.string.settings_quiet),

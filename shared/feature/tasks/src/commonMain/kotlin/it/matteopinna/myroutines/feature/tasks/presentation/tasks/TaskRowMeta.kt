@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.formatMinuteOfDay
 import it.matteopinna.myroutines.designsystem.component.label
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
@@ -62,7 +63,8 @@ internal fun TaskMetaLine(
 ) {
     val meta =
         timeEntries(task) +
-            listOfNotNull(dateEntry(task, today), progressEntry(task), dependencyEntry(task)) + traitEntries(task)
+            dateEntries(task, today) +
+            listOfNotNull(progressEntry(task), dependencyEntry(task)) + traitEntries(task)
     if (meta.isNotEmpty() && !task.isCompleted) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
             meta.forEach { (text, color) ->
@@ -84,18 +86,27 @@ private fun timeEntries(task: Task): List<MetaEntry> {
     return listOfNotNull(estimate, tracked).map { it to plain }
 }
 
-/** The due date wins over the planned one. */
+/**
+ * The due date wins over the planned one, unless the task was planned at a fixed time: that time stays visible
+ * (also once it has gone by and the task sits among those to reschedule).
+ */
 @Composable
-private fun dateEntry(
+private fun dateEntries(
     task: Task,
     today: LocalDate,
-): MetaEntry? {
-    task.dueDate?.let {
-        return stringResource(Res.string.due_on, shortDateLabel(it, today)) to dueColor(task, today)
-    }
-    return task.plannedDate?.let {
-        stringResource(Res.string.planned_on, shortDateLabel(it, today)) to MaterialTheme.colorScheme.onSurface
-    }
+): List<MetaEntry> {
+    val due =
+        task.dueDate?.let {
+            stringResource(Res.string.due_on, shortDateLabel(it, today)) to dueColor(task, today)
+        }
+    val timed = task.plannedMinute != null
+    val planned =
+        task.plannedDate?.takeIf { due == null || timed }?.let {
+            val clock = task.plannedMinute?.let { minute -> " ${formatMinuteOfDay(minute)}" }.orEmpty()
+            stringResource(Res.string.planned_on, shortDateLabel(it, today) + clock) to
+                MaterialTheme.colorScheme.onSurface
+        }
+    return listOfNotNull(due, planned)
 }
 
 @Composable

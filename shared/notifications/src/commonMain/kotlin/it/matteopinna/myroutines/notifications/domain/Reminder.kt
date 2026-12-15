@@ -81,6 +81,8 @@ data class AnchorOccurrence(
     val time: LocalTime?,
     val zone: TimeZone,
     val title: String,
+    /** When the item is over (an event's end): its reminders are taken back from then on. Null when it has no end. */
+    val endsAt: Instant? = null,
 )
 
 fun timeOfDay(minute: Int): LocalTime =

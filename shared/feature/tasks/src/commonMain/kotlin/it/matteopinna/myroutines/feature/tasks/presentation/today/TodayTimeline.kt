@@ -56,6 +56,8 @@ fun TodayTimelineScreen(
     extraSlots: List<TimelineSlot>,
     modifier: Modifier = Modifier,
     now: @Composable () -> Unit = {},
+    /** A way to look at the previous days, shown under what is happening now. */
+    pastDays: @Composable () -> Unit = {},
     goals: @Composable () -> Unit = {},
 ) {
     val viewModel = koinViewModel<TodayViewModel>()
@@ -96,6 +98,7 @@ fun TodayTimelineScreen(
 
     val main: LazyListScope.() -> Unit = {
         item(key = "now") { now() }
+        item(key = "past-days") { pastDays() }
         scheduleItems(slots, current.nowMinute, tap)
         untimedItems(current.toReschedule, untimed, slots.isEmpty(), openRow)
         completedItems(current.completed, completedOpen, { completedOpen = !completedOpen }, openRow)

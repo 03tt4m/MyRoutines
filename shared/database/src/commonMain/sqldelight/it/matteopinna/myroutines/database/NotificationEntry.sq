@@ -29,6 +29,12 @@ CREATE INDEX notification_entry_snoozed ON notification_entry(snoozed_until);
 selectRecent:
 SELECT * FROM notification_entry WHERE deleted_at IS NULL ORDER BY delivered_at DESC LIMIT :limit;
 
+-- Reminders still on screen (not read, answered or removed): the engine takes back those whose item changed.
+selectActiveReminders:
+SELECT * FROM notification_entry
+WHERE deleted_at IS NULL AND kind = 'REMINDER' AND occurrence_key IS NOT NULL AND read_at IS NULL
+    AND completed_at IS NULL AND delivered_at >= :since;
+
 selectById:
 SELECT * FROM notification_entry WHERE id = ?;
 

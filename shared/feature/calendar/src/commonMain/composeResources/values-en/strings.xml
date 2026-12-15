@@ -148,6 +148,9 @@
     <string name="quick_type_trip">Trip</string>
     <string name="quick_trip_after">Trip after</string>
     <string name="event_resized">Length changed</string>
+    <string name="event_chain_question">It now overlaps %1$d commitments. Move them after it?</string>
+    <string name="event_chain_move">Move them</string>
+    <string name="event_chain_moved">Commitments moved after it</string>
     <string name="event_resized_with_trip">Length changed, the trip moved too</string>
     <string name="event_moved_over">Moved on top of a commitment: %1$s</string>
     <string name="move_earlier">Move %1$d minutes earlier</string>
@@ -177,6 +180,10 @@
     <string name="planner_past">This day is over: the plan stays as it was.</string>
     <string name="planner_tab_plan">Plan</string>
     <string name="planner_tab_priorities">Priorities</string>
+    <string name="planner_tab_scheduled">Scheduled (%1$d)</string>
+    <string name="planner_tab_to_place">To fit (%1$d)</string>
+    <string name="planner_notices_show">Alerts and suggestions (%1$d)</string>
+    <string name="planner_notices_hide">Hide alerts</string>
     <string name="planner_priorities_today">Today's priorities</string>
     <string name="planner_priorities_day">Priorities of the day</string>
     <string name="planner_in_plan">At %1$s</string>
@@ -277,6 +284,11 @@
     <string name="review_skipped">Review skipped</string>
     <string name="review_moved">Moved to tomorrow</string>
     <string name="review_unplanned">Date removed</string>
+    <string name="review_choose">Choose</string>
+    <string name="review_mark_done">Done</string>
+    <string name="review_skip_task">Skip</string>
+    <string name="review_task_done">Marked as done</string>
+    <string name="review_task_skipped">Skipped, it will not be offered again</string>
     <string name="review_done">Done</string>
     <string name="review_not_done">To do</string>
     <string name="week_this">This week</string>
@@ -509,4 +521,5 @@
     <string name="planner_move_up">Move up</string>
     <string name="planner_move_down">Move down</string>
     <string name="planner_auto_order">Automatic order</string>
+    <string name="auto_group_app">MyRoutines events</string>
 </resources>

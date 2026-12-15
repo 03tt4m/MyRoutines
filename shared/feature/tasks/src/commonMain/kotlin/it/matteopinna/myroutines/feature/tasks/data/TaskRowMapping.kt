@@ -20,6 +20,8 @@ internal class TaskExtras(
     val tags: Map<String, List<Label>>,
     val prerequisites: Map<String, PrerequisiteSummary>,
     val trackedMinutes: Map<String, Int> = emptyMap(),
+    /** The series that skip what is missed. */
+    val skippingSeries: Set<String> = emptySet(),
 )
 
 internal data class PrerequisiteSummary(

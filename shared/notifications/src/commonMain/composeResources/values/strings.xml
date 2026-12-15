@@ -84,6 +84,14 @@
     <string name="repeat_summary">si ripete ogni %1$d min, %2$d volte al massimo</string>
     <string name="hidden_notification">Hai un avviso. Sblocca per leggerlo.</string>
     <string name="system_title">Sistema</string>
+    <string name="notifications_blocked">Le notifiche di MyRoutines sono bloccate dal telefono: i promemoria non possono comparire.</string>
+    <string name="notifications_allow">Consenti le notifiche</string>
+    <string name="auto_title">Promemoria automatici</string>
+    <string name="auto_hint">Scegli, per ogni categoria di attività e per ogni calendario, quanto prima far suonare un promemoria. Valgono per tutti gli elementi, senza impostarli uno per uno; un promemoria messo a mano su un elemento sostituisce questi. Valgono solo su questo dispositivo.</string>
+    <string name="auto_tasks">Attività, per categoria</string>
+    <string name="auto_events">Eventi, per calendario</string>
+    <string name="auto_at_start">All'inizio</string>
+    <string name="auto_before">%1$s prima</string>
     <string name="battery_free">La batteria non limita MyRoutines.</string>
     <string name="battery_limited">Android può rimandare promemoria e sincronizzazione per risparmiare batteria. Nell'elenco scegli Tutte le app, poi MyRoutines e Non ottimizzare. Su alcuni telefoni conta anche Impostazioni > App > MyRoutines > Batteria.</string>
     <string name="battery_open">Apri le impostazioni della batteria</string>

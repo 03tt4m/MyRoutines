@@ -62,9 +62,16 @@ internal class TaskStreams(
             rows.associate { (it.task_id ?: "") to minutesOf(it.tracked_ms) }
         }
 
-    /** What a task row needs besides itself: progress, tags, open prerequisites and ledger time. */
+    private val skippingSeries: Flow<Set<String>> =
+        database.taskRecurrenceQueries
+            .selectSkippingIds()
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { it.toSet() }
+
+    /** What a task row needs besides itself: progress, tags, open prerequisites, ledger time and its series. */
     private val extras: Flow<TaskExtras> =
-        combine(progressByTask, tagsByTask, prerequisites.open, trackedByTask, ::TaskExtras)
+        combine(progressByTask, tagsByTask, prerequisites.open, trackedByTask, skippingSeries, ::TaskExtras)
 
     private fun TaskRow.withExtras(extras: TaskExtras): Task {
         val prerequisites = extras.prerequisites[id] ?: PrerequisiteSummary()
@@ -75,6 +82,7 @@ internal class TaskStreams(
                 openStrict = prerequisites.strictOpen,
                 openRecommended = prerequisites.recommendedOpen,
                 dependencyOperator = prerequisites.operator,
+                skipsWhenMissed = recurrence_id in extras.skippingSeries,
             )
     }
 

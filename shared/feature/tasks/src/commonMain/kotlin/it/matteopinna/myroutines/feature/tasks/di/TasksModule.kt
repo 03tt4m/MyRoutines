@@ -33,6 +33,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlTaskCheck
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskSeriesCalendar
 import it.matteopinna.myroutines.feature.tasks.data.SqlTemplateRepository
+import it.matteopinna.myroutines.feature.tasks.data.TaskAutoReminders
 import it.matteopinna.myroutines.feature.tasks.data.TaskAutomationHandler
 import it.matteopinna.myroutines.feature.tasks.data.TaskFieldValuesProvider
 import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
@@ -66,6 +67,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.DuplicateViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayViewModel
+import it.matteopinna.myroutines.notifications.domain.AutoReminderSource
 import it.matteopinna.myroutines.notifications.domain.OverdueSource
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import org.koin.core.module.dsl.viewModel
@@ -101,6 +103,7 @@ val tasksModule =
         single<TaskRepository> { get<SqlTaskRepository>() }
         single<TaskCheck> { SqlTaskCheck(get(), get(), get(), get(), get(), get()) }
         single { TaskReminderSource(get(), get(), get(), get()) } bind ReminderSource::class
+        single { TaskAutoReminders(get(), get(), get()) } bind AutoReminderSource::class
         single<OverdueSource> { TaskOverdueSource(get(), get()) }
         single { SqlLabelRepository(get(), get(), get(), get(), get(), get()) }
         single<LabelRepository> { get<SqlLabelRepository>() }

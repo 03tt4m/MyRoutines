@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.review
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.task.TaskCheck
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
@@ -20,6 +21,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.review_moved
 import it.matteopinna.myroutines.feature.calendar.resources.review_saved
 import it.matteopinna.myroutines.feature.calendar.resources.review_skipped
+import it.matteopinna.myroutines.feature.calendar.resources.review_task_done
+import it.matteopinna.myroutines.feature.calendar.resources.review_task_skipped
 import it.matteopinna.myroutines.feature.calendar.resources.review_unplanned
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -51,6 +54,7 @@ data class DayReviewUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class DayReviewViewModel(
     private val reviews: ReviewRepository,
+    private val check: TaskCheck,
     private val feed: CalendarFeed,
     private val clock: Clock,
     private val zones: ZoneProvider,
@@ -120,6 +124,42 @@ class DayReviewViewModel(
 
     /** Takes the planned day away: the task goes back among those to plan. */
     fun unplan(task: ReviewTask) = replan(listOf(task), null)
+
+    /** "Fatta": ticks the task off from the review; a task that needs its own page's questions opens it instead. */
+    fun complete(task: ReviewTask, onNeedsPage: (String) -> Unit) {
+        viewModelScope.launch {
+            when (val outcome = check.complete(task.id)) {
+                is Outcome.Failure -> {
+                    queue.reportFailure(outcome)
+                }
+
+                is Outcome.Success -> {
+                    if (outcome.value) {
+                        val undo: () -> Unit = { viewModelScope.launch { queue.reportFailure(check.reopen(task.id)) } }
+                        queue.send(UserMessage(Res.string.review_task_done, undo = undo))
+                    } else {
+                        onNeedsPage(task.id)
+                    }
+                }
+            }
+        }
+    }
+
+    /** "Salta": closes the task as skipped, so no later plan offers it again. */
+    fun skipTask(task: ReviewTask) {
+        viewModelScope.launch {
+            when (val outcome = reviews.skipTasks(listOf(task.id))) {
+                is Outcome.Failure -> {
+                    queue.reportFailure(outcome)
+                }
+
+                is Outcome.Success -> {
+                    val undo: () -> Unit = { viewModelScope.launch { reviews.restoreStates(outcome.value) } }
+                    queue.send(UserMessage(Res.string.review_task_skipped, undo = undo))
+                }
+            }
+        }
+    }
 
     private fun replan(tasks: List<ReviewTask>, to: LocalDate?) {
         if (tasks.isEmpty()) return

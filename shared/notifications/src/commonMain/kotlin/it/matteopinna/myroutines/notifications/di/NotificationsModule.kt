@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.notifications.data.NotificationPayloads
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.data.SqlQuietHoursRepository
 import it.matteopinna.myroutines.notifications.data.SqlReminderRepository
+import it.matteopinna.myroutines.notifications.domain.AutoReminderSource
 import it.matteopinna.myroutines.notifications.domain.QuietHoursRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
@@ -17,6 +18,7 @@ import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
 import it.matteopinna.myroutines.notifications.presentation.NotificationCenterViewModel
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsViewModel
 import it.matteopinna.myroutines.notifications.presentation.ReminderSettingsPage
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -47,11 +49,12 @@ val notificationsModule =
                 get(),
                 overdue = getOrNull(),
                 participants = getAll<PassParticipant>(),
+                autoSources = getAll<AutoReminderSource>(),
             )
         }
         single { ReminderSupervisor(get(), get(), get(), get()) }
         single { NotificationLinks() }
         single { NotificationActions(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::NotificationCenterViewModel)
-        viewModelOf(::NotificationSettingsViewModel)
+        viewModel { NotificationSettingsViewModel(get(), get(), getAll<AutoReminderSource>()) }
     }

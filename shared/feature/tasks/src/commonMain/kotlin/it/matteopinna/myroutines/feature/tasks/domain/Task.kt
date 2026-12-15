@@ -67,6 +67,8 @@ data class Task(
     val canAnticipate: Boolean = false,
     /** Came from Google Tasks and has not been edited in the app yet. */
     val needsReview: Boolean = false,
+    /** One occurrence of a series that skips what is not done by the end of the day ("Si salta"). */
+    val skipsWhenMissed: Boolean = false,
 ) {
     /** The minutes to count for the task, from the fixed estimate or the range. */
     val expectedMinutes: Int? get() = expectedMinutes(estimateMinutes, estimateMinMinutes, estimateMaxMinutes)

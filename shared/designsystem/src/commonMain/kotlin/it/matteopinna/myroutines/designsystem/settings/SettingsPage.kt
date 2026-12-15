@@ -7,6 +7,7 @@ enum class SettingsSection {
     SYNC,
     CALENDAR,
     GOOGLE_TASKS,
+    WHERE_THINGS_GO,
     APPEARANCE,
     HOME,
     FEATURES,

@@ -53,6 +53,7 @@ class ReminderSupervisor(
         withContext(NonCancellable) {
             runCatching {
                 val tick = engine.tick()
+                tick.withdrawn.forEach { poster.cancel(it) }
                 if (tick.delivered.isNotEmpty()) poster.post(tick.delivered)
                 poster.scheduleWake(tick.nextAt)
                 tick.nextAt

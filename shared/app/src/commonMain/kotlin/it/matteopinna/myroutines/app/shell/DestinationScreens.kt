@@ -50,6 +50,7 @@ internal fun TodayDestination(
                     ),
             modifier = modifier,
             now = { TodayRoutineNow(onOpenRun = shell::openRun) },
+            pastDays = { PastDaysMenu(onOpenDay = shell::openCalendarDay) },
             goals = { TodayGoals(onOpenGoals = { onNavigate(Destination.GOALS) }) },
         )
         return
@@ -137,6 +138,8 @@ internal fun CalendarDestination(
         conversion = conversion.only(ConversionType.EVENT),
         openRef = shell.pendingEvent,
         onOpened = { shell.pendingEvent = null },
+        openDay = shell.pendingCalendarDay,
+        onDayOpened = { shell.pendingCalendarDay = null },
         modifier = modifier,
     )
 }

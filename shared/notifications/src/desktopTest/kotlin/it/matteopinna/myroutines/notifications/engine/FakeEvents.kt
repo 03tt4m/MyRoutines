@@ -9,8 +9,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -47,7 +49,17 @@ internal class FakeEvents(
 
     override suspend fun occurrences(ids: Set<String>, from: LocalDate, to: LocalDate): List<AnchorOccurrence> =
         if (exists && "e1" in ids && day in from..to) {
-            listOf(AnchorOccurrence("e1", ReminderAnchor.START, day, LocalTime(10, 0), zone, "Dentista"))
+            listOf(
+                AnchorOccurrence(
+                    "e1",
+                    ReminderAnchor.START,
+                    day,
+                    LocalTime(10, 0),
+                    zone,
+                    "Dentista",
+                    endsAt = LocalDateTime(day, LocalTime(11, 0)).toInstant(zone),
+                ),
+            )
         } else {
             emptyList()
         }

@@ -148,6 +148,9 @@
     <string name="quick_type_trip">Trayecto</string>
     <string name="quick_trip_after">Trayecto después</string>
     <string name="event_resized">Duración cambiada</string>
+    <string name="event_chain_question">Ahora se solapa con %1$d compromisos. ¿Los muevo a continuación?</string>
+    <string name="event_chain_move">Mover</string>
+    <string name="event_chain_moved">Compromisos movidos a continuación</string>
     <string name="event_resized_with_trip">Duración cambiada, el trayecto también se movió</string>
     <string name="event_moved_over">Movido encima de un compromiso: %1$s</string>
     <string name="move_earlier">Adelantar %1$d minutos</string>
@@ -177,6 +180,10 @@
     <string name="planner_past">Este día ya pasó: el plan se queda como estaba.</string>
     <string name="planner_tab_plan">Plan</string>
     <string name="planner_tab_priorities">Prioridades</string>
+    <string name="planner_tab_scheduled">Programado (%1$d)</string>
+    <string name="planner_tab_to_place">Por encajar (%1$d)</string>
+    <string name="planner_notices_show">Avisos y sugerencias (%1$d)</string>
+    <string name="planner_notices_hide">Ocultar avisos</string>
     <string name="planner_priorities_today">Prioridades de hoy</string>
     <string name="planner_priorities_day">Prioridades del día</string>
     <string name="planner_in_plan">A las %1$s</string>
@@ -277,6 +284,11 @@
     <string name="review_skipped">Revisión omitida</string>
     <string name="review_moved">Movidas a mañana</string>
     <string name="review_unplanned">Fecha quitada</string>
+    <string name="review_choose">Elegir</string>
+    <string name="review_mark_done">Hecha</string>
+    <string name="review_skip_task">Saltar</string>
+    <string name="review_task_done">Marcada como hecha</string>
+    <string name="review_task_skipped">Saltada, no se volverá a proponer</string>
     <string name="review_done">Hecha</string>
     <string name="review_not_done">Pendiente</string>
     <string name="week_this">Esta semana</string>
@@ -509,4 +521,5 @@
     <string name="planner_move_up">Subir</string>
     <string name="planner_move_down">Bajar</string>
     <string name="planner_auto_order">Orden automático</string>
+    <string name="auto_group_app">Eventos de MyRoutines</string>
 </resources>

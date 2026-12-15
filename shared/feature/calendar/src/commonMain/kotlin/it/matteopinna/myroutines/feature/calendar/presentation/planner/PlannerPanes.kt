@@ -25,8 +25,9 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.presentation.GridDrop
 import it.matteopinna.myroutines.feature.calendar.presentation.TimeGrid
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.planner_tab_plan
 import it.matteopinna.myroutines.feature.calendar.resources.planner_tab_priorities
+import it.matteopinna.myroutines.feature.calendar.resources.planner_tab_scheduled
+import it.matteopinna.myroutines.feature.calendar.resources.planner_tab_to_place
 import it.matteopinna.myroutines.feature.calendar.resources.planner_view_grid
 import it.matteopinna.myroutines.feature.calendar.resources.planner_view_list
 import org.jetbrains.compose.resources.stringResource
@@ -55,7 +56,7 @@ internal fun ColumnScope.PlannerPanes(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
         ) {
-            PaneChips(showPriorities) { showPriorities = it }
+            PaneChips(showPriorities, current.scheduledCount(), current.toPlaceCount()) { showPriorities = it }
             if (!showPriorities) ViewChips(gridView) { gridView = it }
         }
     }
@@ -116,10 +117,23 @@ private fun ViewChips(grid: Boolean, onGrid: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun PaneChips(showPriorities: Boolean, onShowPriorities: (Boolean) -> Unit) {
+private fun PaneChips(
+    showPriorities: Boolean,
+    scheduled: Int,
+    toPlace: Int,
+    onShowPriorities: (Boolean) -> Unit,
+) {
+    // The two lists answer two questions: what is already fixed in the day, and what still has to fit.
     SegmentedPills(
         options =
-            listOf(stringResource(Res.string.planner_tab_plan), stringResource(Res.string.planner_tab_priorities)),
+            listOf(
+                stringResource(Res.string.planner_tab_scheduled, scheduled),
+                if (toPlace > 0) {
+                    stringResource(Res.string.planner_tab_to_place, toPlace)
+                } else {
+                    stringResource(Res.string.planner_tab_priorities)
+                },
+            ),
         selected = if (showPriorities) 1 else 0,
         onSelected = { onShowPriorities(it == 1) },
     )

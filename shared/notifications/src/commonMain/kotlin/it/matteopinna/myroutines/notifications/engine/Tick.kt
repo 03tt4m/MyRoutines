@@ -7,4 +7,6 @@ import kotlin.time.Instant
 data class Tick(
     val delivered: List<NotificationEntry>,
     val nextAt: Instant?,
+    /** Ids of the notifications taken back: their item was done, moved, deleted or is over. */
+    val withdrawn: List<String> = emptyList(),
 )

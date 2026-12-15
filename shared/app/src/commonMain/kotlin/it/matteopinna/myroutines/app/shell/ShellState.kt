@@ -31,6 +31,7 @@ internal class ShellState(
     focusing: MutableState<Boolean>,
     pendingEvent: MutableState<ItemRef?>,
     pendingPlannerDay: MutableState<LocalDate?>,
+    pendingCalendarDay: MutableState<LocalDate?>,
 ) {
     var capturing by capturing
     var searching by searching
@@ -44,6 +45,7 @@ internal class ShellState(
     var focusRequested by focusRequested
     var pendingEvent by pendingEvent
     var pendingPlannerDay by pendingPlannerDay
+    var pendingCalendarDay by pendingCalendarDay
 
     /** Focus hides navigation so only the running session is on screen (spec §6 Focus mode). */
     var focusing by focusing
@@ -56,6 +58,12 @@ internal class ShellState(
     fun openPlanner(day: LocalDate) {
         pendingPlannerDay = day
         navigate(Destination.PLANNER)
+    }
+
+    /** A past day from Today, shown in the Calendar's day view where events, tasks and routines sit at their time. */
+    fun openCalendarDay(day: LocalDate) {
+        pendingCalendarDay = day
+        navigate(Destination.CALENDAR)
     }
 
     fun openTask(id: String) {
@@ -112,6 +120,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
     val focusing = remember { mutableStateOf(false) }
     val pendingEvent = remember { mutableStateOf<ItemRef?>(null) }
     val pendingPlannerDay = remember { mutableStateOf<LocalDate?>(null) }
+    val pendingCalendarDay = remember { mutableStateOf<LocalDate?>(null) }
     return remember {
         ShellState(
             navigate,
@@ -128,6 +137,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
             focusing,
             pendingEvent,
             pendingPlannerDay,
+            pendingCalendarDay,
         )
     }
 }

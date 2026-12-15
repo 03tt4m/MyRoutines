@@ -33,6 +33,7 @@ internal fun MyRoutinesDatabase.observeScheduledTasks(dispatchers: AppDispatcher
                         HardDeadline(LocalDate.parse(due), it.due_minute?.toInt())
                     },
                 spots = known.spots(it.place_id),
+                skipsWhenMissed = it.skips_when_missed,
             )
         }
     }

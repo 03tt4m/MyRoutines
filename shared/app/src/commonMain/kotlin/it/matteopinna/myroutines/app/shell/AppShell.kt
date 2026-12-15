@@ -85,10 +85,14 @@ internal fun AppShell(
         ShowMessages(conversions.messages)
         ShellOverlays(shell)
         val expired = syncStatus.problem == SyncProblem.SIGNED_OUT
+        val pending by syncViewModel.pending.collectAsStateWithLifecycle()
+        val unsynced = unsynced(syncStatus, pending).takeUnless { expired }
         // A column, not two siblings: the shell fills the window and would paint over the banner.
         Column {
             if (expired) SessionExpiredBanner { navigate(Destination.SETTINGS) }
-            val insets = if (expired) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier
+            if (unsynced != null) UnsyncedBanner(unsynced) { navigate(Destination.SETTINGS) }
+            val insets =
+                if (expired || unsynced != null) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier
             Box(Modifier.weight(1f).then(insets)) {
                 ShellFrame(current, shell, snackbarHostState, content)
             }

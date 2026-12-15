@@ -867,5 +867,6 @@
     <string name="places_google_add">Add</string>
     <string name="places_google_ignore">Ignore</string>
     <string name="series_saved">Change saved</string>
+    <string name="auto_group_none">No category</string>
 </resources>
 
