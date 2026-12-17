@@ -1337,3 +1337,9 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Spegni l'anticipo mentre la notifica è visibile: sparisce. Sposta l'evento o completa l'attività: la notifica sparisce.
 - [ ] Un calendario o una categoria senza anticipi non produce notifiche. Altro dispositivo: le regole sono solo di questo dispositivo.
 
+## 137. Doppioni di notifiche e ripetizioni (2026-12-17)
+
+- [ ] Un'attività con scadenza oggi e in programma oggi alle 9:30, con i promemoria automatici accesi sulla sua categoria: arriva una sola notifica, con l'ora nel testo.
+- [ ] Un'attività e un impegno con lo stesso nome lo stesso giorno: una sola notifica; a due ore diverse ne arrivano due.
+- [ ] PC e telefono aggiornati, una ripetizione giornaliera: il giorno dopo, aperti entrambi e sincronizzati, in Calendario c'è una sola volta per orario.
+- [ ] I doppioni già presenti spariscono dopo la sincronizzazione e la manutenzione giornaliera (riaprire l'app); quello tolto è nel Cestino.

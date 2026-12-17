@@ -11,6 +11,26 @@ internal class SeriesUpkeep(
     private val tasks = store.tasks
 
     /**
+     * Two tasks for the same repetition, made by two devices before the ids were shared: one stays, a completed one
+     * if there is, and the others go to the trash. Every device keeps the same one.
+     */
+    fun removeDoubles(recurrenceId: String) {
+        val extras =
+            tasks
+                .selectOccurrences(recurrenceId)
+                .executeAsList()
+                .filter { it.occurrence_date != null }
+                .groupBy { listOf(it.occurrence_date, it.title, it.planned_minute, it.due_minute) }
+                .values
+                .flatMap { same ->
+                    same
+                        .sortedWith(compareBy({ TaskState.fromStorage(it.state) != TaskState.COMPLETED }, { it.id }))
+                        .drop(1)
+                }
+        store.delete(extras, store.now())
+    }
+
+    /**
      * "Si salta": an occurrence not done by the end of its day is closed as missed, so no later plan proposes it.
      * It stays in the Calendar on its day and can still be ticked there afterwards.
      */
