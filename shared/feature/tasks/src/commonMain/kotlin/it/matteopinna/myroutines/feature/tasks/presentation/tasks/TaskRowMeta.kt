@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.formatMinuteOfDay
 import it.matteopinna.myroutines.designsystem.component.label
@@ -18,6 +19,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.hoursAndMinutes
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.completed_when
 import it.matteopinna.myroutines.feature.tasks.resources.deps_blocked_or_row
 import it.matteopinna.myroutines.feature.tasks.resources.deps_blocked_row
 import it.matteopinna.myroutines.feature.tasks.resources.deps_waiting_row
@@ -30,7 +32,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.repeat_row
 import it.matteopinna.myroutines.feature.tasks.resources.row_estimate
 import it.matteopinna.myroutines.feature.tasks.resources.row_tracked
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 private typealias MetaEntry = Pair<String, Color>
 
@@ -54,7 +58,7 @@ internal fun taskRowActions(
         },
     )
 
-/** Dates, progress, dependencies and labels under the title; nothing once the task is done. */
+/** Dates, progress, dependencies and labels under the title; once the task is done, only when it was. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TaskMetaLine(
@@ -62,16 +66,28 @@ internal fun TaskMetaLine(
     today: LocalDate,
 ) {
     val meta =
-        timeEntries(task) +
-            dateEntries(task, today) +
-            listOfNotNull(progressEntry(task), dependencyEntry(task)) + traitEntries(task)
-    if (meta.isNotEmpty() && !task.isCompleted) {
+        if (task.isCompleted) {
+            listOfNotNull(completedEntry(task, today))
+        } else {
+            timeEntries(task) +
+                dateEntries(task, today) +
+                listOfNotNull(progressEntry(task), dependencyEntry(task)) + traitEntries(task)
+        }
+    if (meta.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
             meta.forEach { (text, color) ->
                 Text(text, style = MaterialTheme.typography.bodySmall, color = color)
             }
         }
     }
+}
+
+@Composable
+private fun completedEntry(task: Task, today: LocalDate): MetaEntry? {
+    val zone = koinInject<ZoneProvider>().current()
+    val at = task.completedAt?.toLocalDateTime(zone) ?: return null
+    val moment = "${shortDateLabel(at.date, today)} ${formatMinuteOfDay(at.hour * 60 + at.minute)}"
+    return stringResource(Res.string.completed_when, moment) to MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 /** Estimated and tracked time, first so that they sit next to the title. */

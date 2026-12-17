@@ -240,6 +240,8 @@ Percorso: Lavoro > Attività. Su Android è anche nella barra in basso.
 
 Elenco di tutte le attività, diviso in sezioni: In ritardo, Oggi, Appena possibile, Prossime, Senza data, Completate.
 
+Le completate sono divise in Completate nelle ultime 24 ore, Completate negli ultimi 7 giorni e Completate in precedenza, con il numero accanto al titolo. Toccando il titolo la sezione si chiude o si apre; quella delle precedenti parte chiusa. Mentre cerchi o selezioni sono tutte aperte. Sotto il nome di ogni attività completata c'è quando è stata fatta.
+
 In alto restano sempre la ricerca, la scelta Elenco, Bacheca o Timeline e il pulsante **Filtri**: tutto il resto (viste salvate, viste, progetti e tag, contesto, energia, campi personalizzati, Raggruppa per) si apre da lì, e il numero sul pulsante dice quante scelte sono attive.
 
 Viste, dentro Filtri:

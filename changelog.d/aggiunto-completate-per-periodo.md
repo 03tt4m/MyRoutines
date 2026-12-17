@@ -1,0 +1,2 @@
+- In Attività le completate sono divise in ultime 24 ore, ultimi 7 giorni e precedenti: ogni sezione si apre e si chiude, le precedenti partono chiuse.
+- Ogni attività completata mostra quando è stata fatta.

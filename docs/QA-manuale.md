@@ -1343,3 +1343,11 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Un'attività e un impegno con lo stesso nome lo stesso giorno: una sola notifica; a due ore diverse ne arrivano due.
 - [ ] PC e telefono aggiornati, una ripetizione giornaliera: il giorno dopo, aperti entrambi e sincronizzati, in Calendario c'è una sola volta per orario.
 - [ ] I doppioni già presenti spariscono dopo la sincronizzazione e la manutenzione giornaliera (riaprire l'app); quello tolto è nel Cestino.
+
+## 138. Completate divise per periodo (2026-12-17)
+
+- [ ] In Attività le completate compaiono in tre sezioni (24 ore, 7 giorni, precedenti) con il numero; le precedenti sono chiuse.
+- [ ] Ogni sezione si chiude e si apre toccando il titolo, e resta così cambiando pagina e tornando.
+- [ ] Sotto ogni attività completata c'è "Completata:" con giorno e ora giusti; segnandone una come fatta adesso finisce nelle ultime 24 ore.
+- [ ] Cercando il nome di un'attività vecchia la trovi anche se la sua sezione era chiusa; "Seleziona tutto" prende anche quelle.
+- [ ] Raggruppando per Progetto o Priorità le completate restano divise allo stesso modo; le annullate restano in Chiuse.

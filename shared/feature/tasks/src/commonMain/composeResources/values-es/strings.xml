@@ -97,6 +97,12 @@
     <string name="section_no_date">Sin fecha</string>
     <string name="section_on_hold">En espera o bloqueadas</string>
     <string name="section_completed">Completadas</string>
+    <string name="completed_last_day">Completadas en las últimas 24 horas</string>
+    <string name="completed_last_week">Completadas en los últimos 7 días</string>
+    <string name="completed_earlier">Completadas antes</string>
+    <string name="completed_when">Completada: %1$s</string>
+    <string name="completed_show">Mostrar</string>
+    <string name="completed_hide">Ocultar</string>
     <string name="section_cancelled">Canceladas</string>
     <string name="section_archived">Archivadas</string>
     <string name="tasks_empty">Aquí están las tareas, divididas por vencimiento y prioridad. Añade una desde el campo de arriba.</string>

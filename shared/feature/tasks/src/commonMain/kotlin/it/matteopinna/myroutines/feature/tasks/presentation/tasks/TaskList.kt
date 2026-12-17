@@ -147,7 +147,7 @@ private fun TaskListContent(
         }
 
         else -> {
-            GroupedTaskList(shown, selectedId, header, actions, modifier)
+            GroupedTaskList(shown, selectedId, header, actions, modifier, searching = query.isNotBlank())
         }
     }
 }
