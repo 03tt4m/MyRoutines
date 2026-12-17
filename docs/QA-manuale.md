@@ -1351,3 +1351,12 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Sotto ogni attività completata c'è "Completata:" con giorno e ora giusti; segnandone una come fatta adesso finisce nelle ultime 24 ore.
 - [ ] Cercando il nome di un'attività vecchia la trovi anche se la sua sezione era chiusa; "Seleziona tutto" prende anche quelle.
 - [ ] Raggruppando per Progetto o Priorità le completate restano divise allo stesso modo; le annullate restano in Chiuse.
+
+## 139. Attività dal Calendario e conversione dall'Inbox (2026-12-17)
+
+- [ ] Nel Calendario, toccare un'attività: il riquadro ha Elimina, chiede conferma, l'attività finisce nel Cestino, compare Annulla; la copia su Google Calendar sparisce.
+- [ ] Elimina su una ripetizione chiede Solo questa, Questa e le successive, Tutte.
+- [ ] Altre opzioni apre l'attività sopra il Calendario; Indietro (anche tasto indietro di Android) torna al Calendario nella stessa settimana.
+- [ ] Modifica e poi Salva o Annulla tornano al Calendario; salvando una serie compare la domanda e poi Annulla.
+- [ ] Lo stesso da "Apri attività" nella pagina di un evento: si torna all'evento con quello che si stava scrivendo.
+- [ ] Inbox, Trasforma in Attività (anche dalla proposta): si apre la pagina di modifica; Salva tiene le aggiunte, Annulla lascia l'attività com'era.

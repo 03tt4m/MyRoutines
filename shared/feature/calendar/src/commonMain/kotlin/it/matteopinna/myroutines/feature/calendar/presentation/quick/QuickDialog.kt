@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.cancel
+import it.matteopinna.myroutines.feature.calendar.resources.delete
 import it.matteopinna.myroutines.feature.calendar.resources.quick_more
 import it.matteopinna.myroutines.feature.calendar.resources.quick_trip_after
 import it.matteopinna.myroutines.feature.calendar.resources.quick_unschedule
@@ -44,6 +45,9 @@ internal fun QuickDialog(card: QuickCardState, fields: @Composable () -> Unit) {
             }
             card.onUnschedule?.let {
                 TextButton(onClick = it) { Text(stringResource(Res.string.quick_unschedule)) }
+            }
+            card.onDelete?.let {
+                TextButton(onClick = it) { Text(stringResource(Res.string.delete)) }
             }
             TextButton(onClick = card.onClose) { Text(stringResource(Res.string.cancel)) }
         },

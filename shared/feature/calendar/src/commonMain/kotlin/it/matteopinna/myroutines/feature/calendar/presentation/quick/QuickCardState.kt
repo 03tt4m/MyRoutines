@@ -22,6 +22,8 @@ internal class QuickCardState(
     val onUnschedule: (() -> Unit)? = null,
     /** "Tragitto dopo": a trip from its place when it ends. */
     val onTripAfter: (() -> Unit)? = null,
+    /** Deletes the task itself, not just its time. */
+    val onDelete: (() -> Unit)? = null,
 )
 
 /** A tap on a free slot proposes an hour; a dragged range keeps its length. */

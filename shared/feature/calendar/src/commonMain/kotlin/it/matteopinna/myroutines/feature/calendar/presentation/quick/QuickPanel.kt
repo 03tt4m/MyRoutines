@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.close
+import it.matteopinna.myroutines.feature.calendar.resources.delete
 import it.matteopinna.myroutines.feature.calendar.resources.quick_more
 import it.matteopinna.myroutines.feature.calendar.resources.quick_new
 import it.matteopinna.myroutines.feature.calendar.resources.quick_trip_after
@@ -69,6 +70,11 @@ internal fun QuickPanel(card: QuickCardState, modifier: Modifier, fields: @Compo
             card.onUnschedule?.let {
                 OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.quick_unschedule))
+                }
+            }
+            card.onDelete?.let {
+                OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.delete))
                 }
             }
         }

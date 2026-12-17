@@ -4,22 +4,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.minuteOfDay
-import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.presentation.GridPreview
-import it.matteopinna.myroutines.feature.calendar.presentation.SeriesQuestion
 import it.matteopinna.myroutines.feature.calendar.presentation.toPreview
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import org.koin.compose.viewmodel.koinViewModel
 
 private const val HOUR = 60
 private const val TRIP_MINUTES = 30
@@ -35,6 +30,7 @@ internal class QuickCards(
     private val viewModel: QuickViewModel,
     private val onOpenTask: () -> (String) -> Unit,
     private val onNewEvent: () -> (String?, CalendarEvent) -> Unit,
+    private val onDeleteTask: () -> ((String) -> Unit)?,
 ) {
     private var card by mutableStateOf<QuickCard?>(null)
     private var draft by mutableStateOf<QuickDraft?>(null)
@@ -157,7 +153,15 @@ internal class QuickCards(
                         close()
                     }
                 },
+            onDelete = deleteOf(shown.target),
         )
+    }
+
+    /** Only where the page can ask before deleting, and only for a task that exists. */
+    private fun deleteOf(target: QuickTarget): (() -> Unit)? {
+        val task = target as? QuickTarget.Task ?: return null
+        val delete = onDeleteTask() ?: return null
+        return { delete(task.id) }
     }
 
     /** A new trip on the card, leaving from the place of [held] when it ends: home is proposed as the goal. */
@@ -179,17 +183,4 @@ internal class QuickCards(
             onNewEvent()(calendar, draft.toEvent(viewModel.zone))
         }
     }
-}
-
-@Composable
-internal fun rememberQuickCards(
-    onOpenTask: (String) -> Unit,
-    onNewEvent: (String?, CalendarEvent) -> Unit,
-): QuickCards {
-    val viewModel = koinViewModel<QuickViewModel>()
-    ShowMessages(viewModel.messages)
-    SeriesQuestion(viewModel.series)
-    val openTask by rememberUpdatedState(onOpenTask)
-    val newEvent by rememberUpdatedState(onNewEvent)
-    return remember(viewModel) { QuickCards(viewModel, { openTask }, { newEvent }) }
 }

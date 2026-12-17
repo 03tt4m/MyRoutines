@@ -32,6 +32,8 @@ private fun SelectedTaskEditor(
         isNew = id == selection.newId,
         onCreated = selection.onCreated,
         onEditingChange = selection.onEditing,
+        startInForm = id == selection.editId,
+        onFormStarted = selection.onEditStarted,
     )
 }
 

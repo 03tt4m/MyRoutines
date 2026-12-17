@@ -37,6 +37,10 @@ internal class ShellState(
     var searching by searching
     var showingShortcuts by showingShortcuts
     var pendingTaskId by pendingTaskId
+
+    /** Whether [pendingTaskId] is to be opened in its form. */
+    var pendingTaskInForm by mutableStateOf(false)
+        private set
     var pendingTimerTaskId by pendingTimerTaskId
     var pendingRunId by pendingRunId
     var pendingProjectFilter by pendingProjectFilter
@@ -67,8 +71,15 @@ internal class ShellState(
     }
 
     fun openTask(id: String) {
+        pendingTaskInForm = false
         pendingTaskId = id
         navigate(Destination.TASKS)
+    }
+
+    /** A task just made from an Inbox entry, opened ready to be completed with the rest. */
+    fun editTask(id: String) {
+        openTask(id)
+        pendingTaskInForm = true
     }
 
     fun startTimer(id: String) {
