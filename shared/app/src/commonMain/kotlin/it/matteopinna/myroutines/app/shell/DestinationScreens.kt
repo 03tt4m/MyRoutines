@@ -78,7 +78,7 @@ internal fun InboxDestination(
     InboxScreen(
         title = title,
         emptyText = stringResource(Res.string.empty_inbox),
-        onOpenTask = shell::openTask,
+        onOpenTask = shell::editTask,
         onConvert = shell::convert,
         modifier = modifier,
     )
@@ -93,6 +93,7 @@ internal fun TasksDestination(
     TasksScreen(
         title = title,
         openTaskId = shell.pendingTaskId,
+        openInForm = shell.pendingTaskInForm,
         onOpenTaskHandled = { shell.pendingTaskId = null },
         filterProjectId = shell.pendingProjectFilter,
         onFilterHandled = { shell.pendingProjectFilter = null },
@@ -132,7 +133,7 @@ internal fun CalendarDestination(
 ) {
     CalendarScreen(
         title = title,
-        onOpenTask = shell::openTask,
+        tasks = calendarTaskSlots(shell),
         onOpenRoutines = { shell.navigate(Destination.ROUTINES) },
         onOpenActivity = { shell.navigate(Destination.TIMER) },
         conversion = conversion.only(ConversionType.EVENT),

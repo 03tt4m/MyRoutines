@@ -10,6 +10,9 @@ internal class SelectedTask(
     val onCreated: () -> Unit = {},
     /** Whether the open task is in its form (a page of its own) rather than being read. */
     val onEditing: (Boolean) -> Unit = {},
+    /** The task asked for from another page to be filled in at once. */
+    val editId: String? = null,
+    val onEditStarted: () -> Unit = {},
 ) {
     val id: String? get() = trail.lastOrNull()
 

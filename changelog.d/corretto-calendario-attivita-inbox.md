@@ -1,0 +1,3 @@
+- Nel Calendario puoi eliminare un'attività dal riquadro rapido, non solo toglierla dalla programmazione.
+- Aprendo un'attività dal Calendario resti nel Calendario: Indietro, Salva e Annulla ti riportano lì.
+- Trasformando una voce dell'Inbox in attività si apre subito la pagina di modifica.

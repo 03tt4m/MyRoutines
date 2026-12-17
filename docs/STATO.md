@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-17 12:48 (Europe/Rome), Claude: `main` con #367 (doppioni di notifiche e ripetizioni, unita il 2026-12-17). Completate divise per periodo in PR dal branch `claude/project-thread-rzgy26`, in attesa dell'ok di Matteo al merge; poi QA §137 e §138.
+Aggiornato: 2026-12-17 18:20 (Europe/Rome), Claude: `main` con #368 (completate per periodo). In PR dal branch `claude/project-thread-r0a78q`: eliminare le attività dal Calendario, restare nel Calendario dopo i dettagli, modifica aperta dopo la conversione dall'Inbox; in attesa dell'ok di Matteo al merge, poi QA §139.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -22,12 +22,13 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
-- **Claude:** PR dal branch `claude/project-thread-rzgy26` con le completate divise per periodo; il merge aspetta l'ok di Matteo.
+- **Claude:** PR dal branch `claude/project-thread-r0a78q` (Calendario e Inbox); il merge aspetta l'ok di Matteo.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Ok al merge della PR delle completate, poi QA §137 (doppioni, già in `main`) e §138.
+- Ok al merge della PR di Calendario e Inbox, poi QA §139.
+- QA §137 (doppioni) e §138 (completate), già in `main`.
 - QA §133 (#365, unita). Se ricapita che la fine non segue l'inizio, dire in quale schermata.
 - Fare QA §132 sulla `0.13.3-alpha.3` con backup, account Google reale e tutti i dispositivi aggiornati a database 65; verificare ordine cloud-Google, failover, esclusione e doppioni Tasks prima della beta.
 - Fare QA §130 e §131 con account Google reale e due dispositivi aggiornati; verificare a schermo i testi nelle celle piccole del Calendario.

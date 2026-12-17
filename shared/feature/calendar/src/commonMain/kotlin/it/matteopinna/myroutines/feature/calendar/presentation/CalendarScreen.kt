@@ -1,11 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -26,17 +22,11 @@ import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
-import it.matteopinna.myroutines.feature.calendar.presentation.quick.QuickCards
 import it.matteopinna.myroutines.feature.calendar.presentation.quick.rememberQuickCards
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 
 private val SIDE_EDITOR_FROM = 1000.dp
-
-private val SIDE_EDITOR_WIDTH = 440.dp
-
-private val SIDE_QUICK_WIDTH = 360.dp
 
 private val WEEK_FROM = 720.dp
 
@@ -48,7 +38,7 @@ private val WEEK_FROM = 720.dp
 @Composable
 fun CalendarScreen(
     title: String,
-    onOpenTask: (String) -> Unit,
+    tasks: CalendarTaskSlots,
     onOpenRoutines: () -> Unit,
     onOpenActivity: () -> Unit,
     modifier: Modifier = Modifier,
@@ -71,8 +61,8 @@ fun CalendarScreen(
     var quickClose by remember { mutableStateOf({}) }
     val carried = remember { CarriedDraft() }
     var preview by remember { mutableStateOf<GridPreview?>(null) }
-    LaunchedEffect(openRef) {
-        val target = openRef?.editorTarget() ?: return@LaunchedEffect
+    val task = rememberCalendarTaskState()
+    OpenAsked(openRef) { target ->
         viewModel.goToday()
         quickClose()
         editing = target
@@ -87,10 +77,10 @@ fun CalendarScreen(
             },
             edit = { editing = it },
             reserve = { reserved = it },
-            outside = { it.openOutside(onOpenTask, onOpenRoutines, onOpenActivity) },
+            outside = { it.openOutside(task.open, onOpenRoutines, onOpenActivity) },
         )
     // A tap shows the small card; what it cannot edit opens the page as before.
-    val quick = rememberQuickCards(onOpenTask, openers::switchCalendar)
+    val quick = rememberQuickCards(task.open, openers::switchCalendar, task.delete)
     SideEffect { quickClose = quick::close }
     quick.Follow(state?.items.orEmpty())
 
@@ -102,17 +92,14 @@ fun CalendarScreen(
         val editor: @Composable (EditorTarget, Modifier) -> Unit = { shown, editorModifier ->
             val prefill = inboxDraft.takeIf { shown.eventId.isEmpty() }
             val converted = { id: String ->
-                if (prefill != null) {
-                    inboxDraft = null
-                    conversion.onSaved(prefill, id)
-                }
+                prefill?.let { conversion.onSaved(it, id).also { inboxDraft = null } } ?: Unit
             }
             EditorHost(
                 shown,
                 carried,
                 prefill,
                 close,
-                onOpenTask,
+                task.open,
                 openers::switchCalendar,
                 { preview = it },
                 editorModifier,
@@ -121,7 +108,6 @@ fun CalendarScreen(
         }
 
         val clicks = gridClicks(quick, openers::full) { openers.newEvent(usual) }
-
         val shownEditor: (@Composable (Modifier) -> Unit)? = target?.let { shown -> { editor(shown, it) } }
         CalendarDialogs(reserved, viewModel) { reserved = null }
         // Over an open editor the card stays a dialog, so what is being written there is not lost.
@@ -130,7 +116,7 @@ fun CalendarScreen(
             BackHandler(onBack = close)
             shownEditor(Modifier)
         } else {
-            Beside(shownEditor, quick.takeIf { sideEditor }, state?.today, onOpenTask) { paneModifier ->
+            Beside(shownEditor, quick.takeIf { sideEditor }, state?.today, task.open) { paneModifier ->
                 CalendarPane(
                     title = title,
                     state = state,
@@ -143,53 +129,9 @@ fun CalendarScreen(
                 )
             }
         }
+        CalendarTaskLayer(task, tasks, quick::close)
     }
 }
-
-/** A wide window starts on the week, a narrow one on three days. */
-@Composable
-private fun StartView(week: Boolean, viewModel: CalendarViewModel) {
-    val view = if (week) CalendarView.WEEK else CalendarView.THREE_DAYS
-    LaunchedEffect(view) { viewModel.setDefaultView(view) }
-}
-
-/** The grid, with the editor or else the quick card at its side. */
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun Beside(
-    editor: (@Composable (Modifier) -> Unit)?,
-    quick: QuickCards?,
-    today: LocalDate?,
-    onOpenTask: (String) -> Unit,
-    pane: @Composable (Modifier) -> Unit,
-) {
-    Row(Modifier.fillMaxSize()) {
-        ProvideTaskChecks(onOpenTask) { pane(Modifier.weight(1f).fillMaxHeight()) }
-        if (editor != null) {
-            Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) { editor(Modifier) }
-        } else if (quick?.isOpen == true) {
-            BackHandler(onBack = quick::close)
-            quick.Panel(today, Modifier.width(SIDE_QUICK_WIDTH).fillMaxHeight())
-        }
-    }
-}
-
-private fun gridClicks(
-    quick: QuickCards,
-    openFull: (CalendarItem) -> Unit,
-    newEvent: () -> Unit,
-) = GridClicks(
-    onItem = { item -> quick.withTask(item) { real -> quick.open(real) { openFull(real) } } },
-    onNew = { start -> if (start == null) newEvent() else quick.create(start, null) },
-    onRange = quick::create,
-)
-
-/** What the grid does when something on it is touched. */
-private class GridClicks(
-    val onItem: (CalendarItem) -> Unit,
-    val onNew: (LocalDateTime?) -> Unit,
-    val onRange: (LocalDateTime, LocalDateTime) -> Unit,
-)
 
 /** The snackbar messages, and the day another page asked for (opened once, then reported as opened). */
 @Composable
@@ -199,4 +141,10 @@ private fun MessagesAndDay(viewModel: CalendarViewModel, day: LocalDate?, opened
         viewModel.openDay(day ?: return@LaunchedEffect)
         opened()
     }
+}
+
+/** An item another page asked for, opened once in the editor. */
+@Composable
+private fun OpenAsked(ref: ItemRef?, open: (String) -> Unit) {
+    LaunchedEffect(ref) { open(ref?.editorTarget() ?: return@LaunchedEffect) }
 }

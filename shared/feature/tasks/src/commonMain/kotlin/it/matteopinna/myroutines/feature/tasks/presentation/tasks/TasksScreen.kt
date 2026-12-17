@@ -42,6 +42,7 @@ fun TasksScreen(
     modifier: Modifier = Modifier,
     openTaskId: String? = null,
     onOpenTaskHandled: () -> Unit = {},
+    openInForm: Boolean = false,
     onStartTimer: (String) -> Unit = {},
     filterProjectId: String? = null,
     onFilterHandled: () -> Unit = {},
@@ -53,6 +54,7 @@ fun TasksScreen(
     val selectedId = trail.lastOrNull()
     // A task made with "Nuova attività" is opened straight in its form; Annulla there removes it again.
     var newId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var writing by remember { mutableStateOf(false) }
     val open: (String?) -> Unit = { trail = listOfNotNull(it) }
     // A task opened from elsewhere (Oggi) becomes the selection once.
@@ -66,6 +68,7 @@ fun TasksScreen(
     LaunchedEffect(openTaskId) {
         if (openTaskId != null) {
             open(openTaskId)
+            editId = openTaskId.takeIf { openInForm }
             onOpenTaskHandled()
         }
     }
@@ -113,7 +116,10 @@ fun TasksScreen(
                 modifier = listModifier,
             )
         }
-        val editor = SelectedTask(trail, { trail = it }, onStartTimer, newId, { newId = null }) { writing = it }
+        val editor =
+            SelectedTask(trail, { trail = it }, onStartTimer, newId, { newId = null }, { writing = it }, editId) {
+                editId = null
+            }
         if (selectedId == null && writing) writing = false
         val full = state?.layout?.let { it != TaskLayout.LIST } == true
         val wide = maxWidth >= LayoutWidths.wideFrom
