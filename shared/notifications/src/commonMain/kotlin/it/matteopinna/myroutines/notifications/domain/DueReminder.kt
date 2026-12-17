@@ -50,5 +50,6 @@ fun schedule(
                 .map {
                     DueReminder(reminder, it, reminder.spec.dueAt(it, defaultMinute))
                 }.flatMap(DueReminder::withRepetitions)
-        }.sortedBy { it.dueAt }
+        }.withoutDoubles()
+        .sortedBy { it.dueAt }
 }

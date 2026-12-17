@@ -1,6 +1,5 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
-import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -15,16 +14,21 @@ import it.matteopinna.myroutines.database.Task as TaskRow
 internal class OccurrenceFactory(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
-    private val ids: IdGenerator,
     private val store: SeriesStore,
 ) {
     private val tasks = store.tasks
+    private val ids = OccurrenceIds(database)
 
     fun create(latest: TaskRow, recurrenceId: String, day: LocalDate): String {
         // A change made only to the latest occurrence is not passed on.
         val base = SeriesFields.decode(latest.series_base)
         val template = base?.onto(latest) ?: latest
-        val id = ids.newId()
+        val born =
+            database.taskRecurrenceQueries
+                .selectById(recurrenceId)
+                .executeAsOne()
+                .created_at
+        val id = ids.task(recurrenceId, born, day)
         val now = store.now()
         // A series with an hour is planned on each day: that is what puts it on Calendar and not on Tasks.
         val usesPlanned = template.keepsPlannedDay() || template.planned_minute != null
@@ -43,7 +47,8 @@ internal class OccurrenceFactory(
             position = tasks.maxPosition(null).executeAsOne() + 1,
             source_inbox_id = null,
             created_at = now,
-            updated_at = now,
+            // Older than any change made to it, so another device creating it again cannot undo that change.
+            updated_at = born,
             project_id = template.project_id,
             category_id = template.category_id,
             tier = template.tier,
@@ -66,9 +71,9 @@ internal class OccurrenceFactory(
         )
         database.taskStateChangeQueries.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         store.record(id)
-        copyTags(base?.tagIds ?: linkedTags(template.id), id, now)
-        copyChecklist(template.id, id, now)
-        copyDependencies(template.id, id, now)
+        copyTags(base?.tagIds ?: linkedTags(template.id), id, born)
+        copyChecklist(template.id, id, born)
+        copyDependencies(template.id, id, born)
         return id
     }
 
@@ -106,20 +111,20 @@ internal class OccurrenceFactory(
     }
 
     /** Every occurrence inherits the series template's prerequisites and their AND/OR operator. */
-    private fun copyDependencies(from: String, to: String, now: Long) {
+    private fun copyDependencies(from: String, to: String, born: Long) {
         val dependencies = database.taskDependencyQueries
         dependencies.selectActiveForTask(from).executeAsList().forEach { dependency ->
             // A copied prerequisite must not point back to the template occurrence itself.
             if (dependency.depends_on_id == from) return@forEach
-            val id = ids.newId()
+            val id = ids.child(born, to, dependency.id)
             dependencies.insert(
                 id = id,
                 task_id = to,
                 depends_on_id = dependency.depends_on_id,
                 kind = dependency.kind,
                 dependency_operator = dependency.dependency_operator,
-                created_at = now,
-                updated_at = now,
+                created_at = born,
+                updated_at = born,
             )
             val row = dependencies.selectById(id).executeAsOne()
             outbox.record(
@@ -140,11 +145,11 @@ internal class OccurrenceFactory(
             .filter { it.deleted_at == null }
             .map { it.tag_id }
 
-    private fun copyTags(tagIds: List<String>, to: String, now: Long) {
+    private fun copyTags(tagIds: List<String>, to: String, born: Long) {
         val labels = database.labelQueries
         tagIds.forEach { tagId ->
-            val id = ids.newId()
-            labels.insertTaskTag(id, to, tagId, now, now)
+            val id = ids.child(born, to, tagId)
+            labels.insertTaskTag(id, to, tagId, born, born)
             val row = labels.selectTaskTagLink(id).executeAsOne()
             outbox.record(
                 SyncPayloads.TASK_TAG,
@@ -158,10 +163,10 @@ internal class OccurrenceFactory(
     }
 
     /** The checklist comes along unticked: each occurrence is done from scratch. */
-    private fun copyChecklist(from: String, to: String, now: Long) {
+    private fun copyChecklist(from: String, to: String, born: Long) {
         val checklist = database.checklistItemQueries
         val items = checklist.selectForTask(from).executeAsList()
-        val copies = items.associate { it.id to ids.newId() }
+        val copies = items.associate { it.id to ids.child(born, to, it.id) }
         items.forEach { item ->
             val id = copies.getValue(item.id)
             checklist.insert(
@@ -169,8 +174,8 @@ internal class OccurrenceFactory(
                 to,
                 item.title,
                 item.position,
-                now,
-                now,
+                born,
+                born,
                 item.parent_id?.let(copies::get),
                 item.section,
             )

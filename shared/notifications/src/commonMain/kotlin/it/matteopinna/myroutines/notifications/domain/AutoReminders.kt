@@ -34,6 +34,9 @@ interface AutoReminderSource {
     suspend fun candidates(from: LocalDate, to: LocalDate): List<AutoCandidate>
 }
 
+/** Starts the id of the reminders made by the rules, which no row stores. */
+internal const val AUTO_REMINDER_PREFIX = "auto:"
+
 /** The rules of the automatic reminders: for each group key, how many minutes before to ring (empty: off). */
 object AutoRules {
     val CHOICES = listOf(0, 5, 10, 30, 60, 24 * 60)
@@ -74,7 +77,9 @@ object AutoRules {
             .flatMap { candidate ->
                 rules[candidate.group].orEmpty().map { offset ->
                     Reminder(
-                        id = "auto:${candidate.occurrence.targetId}:${candidate.occurrence.anchor.name}:$offset",
+                        id =
+                            AUTO_REMINDER_PREFIX +
+                                "${candidate.occurrence.targetId}:${candidate.occurrence.anchor.name}:$offset",
                         target = ReminderTarget(candidate.type, candidate.occurrence.targetId),
                         spec = ReminderSpec(candidate.occurrence.anchor, offset),
                     )

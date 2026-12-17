@@ -6,6 +6,10 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 ## Sequenza
 
+**Segnalazione di Matteo del 2026-12-17** (notifiche e ripetizioni doppie su `0.13.3-alpha.5`).
+
+- [x] (2026-12-17, Claude) Una sola notifica per lo stesso elemento, id condivisi per le volte delle ripetizioni e pulizia dei doppioni, 409 sulla presa del writer (QA §137).
+
 **Richiesta di Matteo del 2026-12-15** (revisione critica delle logiche del calendario come in Google Calendar; nessuna attività non eseguita va cancellata, le ripetute restano come storico anche se non si ripetono più; arresti anomali su Android; su Android niente ridimensionamento degli eventi già in calendario, solo spostamento dopo pressione prolungata; modificando l'inizio la fine si sposta tenendo la durata). **Stato:** [x] (2026-12-15, Claude, PR del branch `claude/project-thread-icun9r`) per tocco, storico e messa in sicurezza dei crash individuati leggendo il codice. Verificato che nell'editor degli eventi, in quello Google e nel riquadro rapido la fine segue già l'inizio: in attesa che Matteo dica dove non succede. Restano da fare, una PR ciascuno, dopo il suo ok:
 
 - [x] Letto il registro di Diagnostica di Matteo (2026-12-15): tutti gli arresti sono `CloudException.Offline` uscita da `claimWriter()` di Calendar e Tasks, fuori dal `try` del passaggio. Corretto nella stessa PR, con gestore degli errori sugli scope della sync e test `CalendarWriterOfflineTest`. Matteo ricorda che a lui la fine non ha seguito l'inizio forse nella modifica di un evento su Android: il codice di editor, riquadro rapido e trascinamento conserva la durata (test `EventLengthTest`); serve il caso preciso se ricapita.

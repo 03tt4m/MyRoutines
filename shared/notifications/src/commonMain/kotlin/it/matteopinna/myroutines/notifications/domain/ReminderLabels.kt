@@ -85,7 +85,8 @@ object ReminderLabels {
         val time = occurrence.time?.let(::clock)
         return when (type) {
             ReminderTargetType.TASK -> {
-                taskBody(occurrence.anchor, day)
+                val body = taskBody(occurrence.anchor, day)
+                if (time == null) body else body + language.pick(" alle $time", " at $time", " a las $time")
             }
 
             ReminderTargetType.EVENT -> {

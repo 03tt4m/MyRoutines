@@ -1,0 +1,3 @@
+- Una sola notifica quando un'attività scade ed è in programma lo stesso giorno, o ha lo stesso nome di un impegno di quel giorno; se ha un'ora, il testo la dice.
+- Le attività che si ripetono non compaiono più due volte in Calendario quando le creano due dispositivi: i doppioni già presenti vengono tolti (finiscono nel Cestino, resta quella completata).
+- La sincronizzazione con Google non segna più un errore quando due dispositivi partono nello stesso istante.

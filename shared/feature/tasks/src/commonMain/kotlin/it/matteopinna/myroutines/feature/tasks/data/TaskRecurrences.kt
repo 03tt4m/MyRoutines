@@ -29,7 +29,7 @@ class TaskRecurrences(
     private val rules = SeriesRules(ids, store)
     private val closing = SeriesClosing(store)
     private val upkeep = SeriesUpkeep(store)
-    private val factory = OccurrenceFactory(database, outbox, ids, store)
+    private val factory = OccurrenceFactory(database, outbox, store)
     private val generator = SeriesGenerator(clock, zones, signals, store, factory, upkeep)
     private val moves = SeriesMoves(store)
     private val restart = SeriesRestart(store)
@@ -121,6 +121,7 @@ class TaskRecurrences(
     /** Daily upkeep of every active series: new occurrences, missed ones skipped, old ones removed. */
     fun maintainAll(today: LocalDate): List<CreatedOccurrence> =
         store.series.selectActive().executeAsList().flatMap { row ->
+            upkeep.removeDoubles(row.id)
             upkeep.plantTimedDays(row.id)
             ensure(row.id, today).also { upkeep.purge(row) }
         }

@@ -123,9 +123,10 @@ internal class FirestoreGoogleWriterLease(
 
     private fun documentName(uid: String, service: String): String = "$root/users/$uid/googleWriters/$service"
 
+    // ALREADY_EXISTS: another device created the document first, the same lost race as a changed one.
     private fun CloudException.Server.isPreconditionFailure(): Boolean =
         (status == HTTP_CONFLICT || status == HTTP_BAD_REQUEST) &&
-            ("FAILED_PRECONDITION" in message.orEmpty() || "precondition" in message.orEmpty())
+            LOST_RACE.any { it in message.orEmpty() }
 
     private companion object {
         const val OWNER = "deviceId"
@@ -134,5 +135,6 @@ internal class FirestoreGoogleWriterLease(
         const val HTTP_NOT_FOUND = 404
         const val HTTP_CONFLICT = 409
         const val HTTP_BAD_REQUEST = 400
+        val LOST_RACE = listOf("FAILED_PRECONDITION", "precondition", "ALREADY_EXISTS")
     }
 }
