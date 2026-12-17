@@ -97,6 +97,12 @@
     <string name="section_no_date">Senza data</string>
     <string name="section_on_hold">In attesa o bloccate</string>
     <string name="section_completed">Completate</string>
+    <string name="completed_last_day">Completate nelle ultime 24 ore</string>
+    <string name="completed_last_week">Completate negli ultimi 7 giorni</string>
+    <string name="completed_earlier">Completate in precedenza</string>
+    <string name="completed_when">Completata: %1$s</string>
+    <string name="completed_show">Mostra</string>
+    <string name="completed_hide">Nascondi</string>
     <string name="section_cancelled">Annullate</string>
     <string name="section_archived">Archiviate</string>
     <string name="tasks_empty">Qui trovi le attività, divise per scadenza e priorità. Aggiungine una dal campo in alto.</string>

@@ -6,6 +6,10 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 ## Sequenza
 
+**Richiesta di Matteo del 2026-12-17** (attività svolte).
+
+- [x] (2026-12-17, Claude) Completate divise in ultime 24 ore, ultimi 7 giorni e precedenti, sezioni richiudibili, con il momento del completamento (QA §138).
+
 **Segnalazione di Matteo del 2026-12-17** (notifiche e ripetizioni doppie su `0.13.3-alpha.5`).
 
 - [x] (2026-12-17, Claude) Una sola notifica per lo stesso elemento, id condivisi per le volte delle ripetizioni e pulizia dei doppioni, 409 sulla presa del writer (QA §137).
