@@ -28,6 +28,10 @@ fun joinAddress(
 private fun List<String>.filled(separator: String): String =
     map { it.trim() }.filter { it.isNotEmpty() }.joinToString(separator)
 
+/** The name Google Maps gives to a business; null for a plain address, which has no name of its own. */
+fun PlaceHit.businessName(): String? =
+    name.trim().takeIf { it.isNotEmpty() && (street.isBlank() || !name.startsWith(street, ignoreCase = true)) }
+
 fun PlaceHit.addressLine(): String = joinAddress(street, number, postcode, town, province, country)
 
 /** Who answered: each one asks to be named next to its results. */

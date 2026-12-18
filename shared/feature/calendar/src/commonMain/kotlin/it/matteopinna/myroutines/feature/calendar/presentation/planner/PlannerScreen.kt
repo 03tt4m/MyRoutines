@@ -92,6 +92,7 @@ fun PlannerScreen(
                     viewModel::dismissReplanning,
                     onMove = { item, minutes -> viewModel.moveItem(item, 0, minutes) },
                     onOpen = dayActions.openItem,
+                    onApprove = viewModel::approveOverlap,
                 )
                 MoveSuggestions(current.moves, viewModel.schedule::move)
             }

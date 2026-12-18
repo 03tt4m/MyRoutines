@@ -508,6 +508,8 @@
     <string name="planner_trip_over_way">%1$s ocupa el tiempo para llegar a %2$s.</string>
     <string name="planner_trip_move">Mover %1$s a las %2$s</string>
     <string name="planner_trip_insert">Añadir el trayecto</string>
+    <string name="planner_overlap_approve">Aprobar solapamiento</string>
+    <string name="planner_overlap_approved">Solapamiento aprobado.</string>
     <string name="trip_notices_show">Avisos de desplazamiento: %1$d</string>
     <string name="trip_notices_hide">Ocultar avisos (%1$d)</string>
     <string name="leave_title">Es hora de salir: %1$s</string>

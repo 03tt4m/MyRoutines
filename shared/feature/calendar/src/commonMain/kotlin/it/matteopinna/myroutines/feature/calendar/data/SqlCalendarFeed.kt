@@ -129,15 +129,26 @@ internal class SqlCalendarFeed(
         val due = due_date?.let(LocalDate::parse)
         val planned = planned_date?.let(LocalDate::parse)
         val done = state == "COMPLETED"
+        val minute = planned_minute?.toInt()
+        val hard = hard_deadline != 0L
+        // Planned with a time on its deadline day, the task is no longer an all-day mark: the time carries it.
+        val timedOnDueDay = minute != null && planned == due
         return buildList {
-            if (due != null && due in from..to) {
-                add(taskItem("deadline", due, ItemType.DEADLINE, done, hardDeadline = hard_deadline != 0L))
+            if (due != null && due in from..to && !timedOnDueDay) {
+                add(taskItem("deadline", due, ItemType.DEADLINE, done, hardDeadline = hard))
             }
-            val minute = planned_minute?.toInt()
-            // With a time it is shown even on its deadline day, which is only an all-day mark.
+            // Without a time it is not shown on its deadline day, where the all-day mark already stands.
             val shown = minute != null || planned != due
             if (planned != null && planned in from..to && shown) {
-                val item = taskItem("planned", planned, ItemType.PLANNED_TASK, done, hardDeadline = false)
+                val item =
+                    taskItem(
+                        "planned",
+                        planned,
+                        ItemType.PLANNED_TASK,
+                        done,
+                        hardDeadline =
+                            timedOnDueDay && hard,
+                    )
                 val quick = this@toItems.size == "QUICK"
                 val length = taskLength(duration_minutes?.toInt(), quick)
                 val timed = item.copy(overlapsFreely = quick && place_id == null)

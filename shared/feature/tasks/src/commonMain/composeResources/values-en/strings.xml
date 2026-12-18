@@ -872,6 +872,11 @@
     <string name="places_google_hint">These locations written on events were not found: add the address, or ignore those that are not places.</string>
     <string name="places_google_add">Add</string>
     <string name="places_google_ignore">Ignore</string>
+    <string name="places_google_merge">Merge with a place</string>
+    <string name="places_merge_title">Merge “%1$s” with a place</string>
+    <string name="places_filter">Search a place by name or address</string>
+    <string name="places_filter_none">No place matches.</string>
+    <string name="places_unknown_area">Not specified</string>
     <string name="series_saved">Change saved</string>
     <string name="auto_group_none">No category</string>
 </resources>

@@ -134,7 +134,8 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="windows_shortcut_today">Today</string>
     <string name="windows_shortcut_planner">Planner</string>
     <string name="windows_shortcut_palette">Search and commands</string>
-    <string name="windows_shortcut_press">Press the keys…</string>
+    <string name="windows_shortcut_record_title">New shortcut for “%1$s”</string>
+    <string name="windows_shortcut_record_hint">Press the combination you want, with Ctrl, Alt or Win. Esc to cancel.</string>
     <string name="windows_shortcut_taken">Another program already uses this combination. Pick a different one.</string>
     <string name="windows_shortcut_unavailable">Global shortcuts aren't available.</string>
     <string name="windows_shortcut_duplicate">This combination is already used by «%1$s».</string>

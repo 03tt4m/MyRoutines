@@ -34,7 +34,7 @@ internal fun PlaceSelector(
         PlaceRow(stringResource(Res.string.editor_place), places, placeId, onPlaceChanged) { wanted = it }
     }
     wanted?.let { name ->
-        NewPlaceDialog(name, search, onDismiss = { wanted = null }) { title, address ->
+        NewPlaceDialog(name, search, onDismiss = { wanted = null }, nameFromMaps = true) { title, address ->
             wanted = null
             onNewPlace(title, address)
         }

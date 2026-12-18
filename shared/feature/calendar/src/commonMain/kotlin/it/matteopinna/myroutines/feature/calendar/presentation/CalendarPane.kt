@@ -81,7 +81,12 @@ internal fun CalendarPane(
             when (state.view) {
                 CalendarView.DAY, CalendarView.THREE_DAYS, CalendarView.WEEK -> {
                     val notices by viewModel.tripNotices.collectAsStateWithLifecycle()
-                    TripNoticeBar(notices, state.today) { item, minutes -> viewModel.moveItem(item, 0, minutes) }
+                    TripNoticeBar(
+                        notices,
+                        state.today,
+                        onMove = { item, minutes -> viewModel.moveItem(item, 0, minutes) },
+                        onApprove = viewModel::approveOverlap,
+                    )
                     TimeGrid(
                         days = state.days,
                         items = state.items,

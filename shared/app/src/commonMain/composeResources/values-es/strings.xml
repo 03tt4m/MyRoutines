@@ -134,7 +134,8 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="windows_shortcut_today">Hoy</string>
     <string name="windows_shortcut_planner">Planner</string>
     <string name="windows_shortcut_palette">Búsqueda y comandos</string>
-    <string name="windows_shortcut_press">Pulsa las teclas…</string>
+    <string name="windows_shortcut_record_title">Nuevo atajo para «%1$s»</string>
+    <string name="windows_shortcut_record_hint">Pulsa la combinación que quieras, con Ctrl, Alt o Win. Esc para cancelar.</string>
     <string name="windows_shortcut_taken">Otro programa ya usa esta combinación. Elige otra.</string>
     <string name="windows_shortcut_unavailable">Los atajos globales no están disponibles.</string>
     <string name="windows_shortcut_duplicate">Esta combinación ya la usa «%1$s».</string>

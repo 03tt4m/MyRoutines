@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.work.LateTaskSource
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
+import it.matteopinna.myroutines.feature.calendar.data.ApprovedOverlaps
 import it.matteopinna.myroutines.feature.calendar.data.AutoTrips
 import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvider
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
@@ -71,6 +72,7 @@ val calendarModule =
         single<EventRepository> { get<SqlEventRepository>() }
         single<GoogleEventImportRepository> { get<SqlEventRepository>() }
         single { ConflictConfirmationSettings(get()) }
+        single { ApprovedOverlaps(get()) }
         single { DefaultCalendarSettings(get()) }
         single { GoogleAttendance(get()) }
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get(), get(), get()) }

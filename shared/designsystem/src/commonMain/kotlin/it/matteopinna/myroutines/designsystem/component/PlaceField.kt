@@ -58,7 +58,7 @@ fun PlaceField(
         },
     )
     if (adding) {
-        NewPlaceDialog("", search, onDismiss = { adding = false }) { title, address ->
+        NewPlaceDialog("", search, onDismiss = { adding = false }, nameFromMaps = true) { title, address ->
             adding = false
             onCreate(title, address)
         }

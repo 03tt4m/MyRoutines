@@ -45,6 +45,11 @@ class PlaceViewModel(
         }
     }
 
+    /** The location of Google is a place already saved: from now on it stands for it. */
+    fun mergeGoogle(location: String, placeId: String) {
+        viewModelScope.launch { aliases?.remember(location, placeId) }
+    }
+
     fun ignoreGoogle(location: String) {
         viewModelScope.launch { aliases?.ignore(location) }
     }

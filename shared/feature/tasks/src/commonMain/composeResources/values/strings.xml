@@ -872,6 +872,11 @@
     <string name="places_google_hint">Questi luoghi scritti sugli eventi non sono stati trovati: aggiungi l'indirizzo, oppure ignora quelli che non sono luoghi.</string>
     <string name="places_google_add">Aggiungi</string>
     <string name="places_google_ignore">Ignora</string>
+    <string name="places_google_merge">Unisci a un luogo</string>
+    <string name="places_merge_title">Unisci «%1$s» a un luogo</string>
+    <string name="places_filter">Cerca un luogo per nome o indirizzo</string>
+    <string name="places_filter_none">Nessun luogo corrisponde.</string>
+    <string name="places_unknown_area">Non indicato</string>
     <string name="series_saved">Modifica salvata</string>
     <string name="auto_group_none">Senza categoria</string>
 </resources>

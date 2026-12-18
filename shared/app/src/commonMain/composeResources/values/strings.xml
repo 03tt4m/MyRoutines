@@ -134,7 +134,8 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="windows_shortcut_today">Oggi</string>
     <string name="windows_shortcut_planner">Planner</string>
     <string name="windows_shortcut_palette">Cerca e comandi</string>
-    <string name="windows_shortcut_press">Premi i tasti…</string>
+    <string name="windows_shortcut_record_title">Nuova scorciatoia per «%1$s»</string>
+    <string name="windows_shortcut_record_hint">Premi la combinazione che vuoi usare, con Ctrl, Alt o Win. Esc per annullare.</string>
     <string name="windows_shortcut_taken">Un altro programma usa già questa combinazione. Scegline un'altra.</string>
     <string name="windows_shortcut_unavailable">Le scorciatoie globali non sono disponibili.</string>
     <string name="windows_shortcut_duplicate">Questa combinazione è già usata da «%1$s».</string>

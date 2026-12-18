@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.data.TripNotice
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
@@ -47,6 +48,7 @@ internal fun PlanAlerts(
     onDismissReplanning: () -> Unit,
     onMove: (CalendarItem, Int) -> Unit,
     onOpen: (CalendarItem) -> Unit,
+    onApprove: (TripNotice) -> Unit = {},
 ) {
     val plan = state.plan
     val quiet =
@@ -69,7 +71,7 @@ internal fun PlanAlerts(
                 state.timeline.firstOrNull {
                     it.proposed && it.type == ItemType.TRAVEL && it.minutesOn(state.day).last == notice.arriveMinute
                 }
-            TripWarning(notice, onMove, trip?.let { { onOpen(it) } })
+            TripWarning(notice, onMove, trip?.let { { onOpen(it) } }, onApprove = { onApprove(notice) })
         }
         if (plan.deficitMinutes > 0) {
             Warning(

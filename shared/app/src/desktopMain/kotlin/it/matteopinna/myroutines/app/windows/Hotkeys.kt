@@ -40,12 +40,34 @@ class HotkeyManager(
     fun start(bindings: Flow<ShortcutBindings>): Job =
         scope.launch { bindings.distinctUntilChanged().collect(::apply) }
 
+    private var latest: ShortcutBindings? = null
+    private var paused = false
+
+    /**
+     * While the user records a new combination the registered shortcuts are released: Windows would
+     * otherwise deliver the pressed keys to the old action and the recorder would never see them.
+     */
+    @Synchronized
+    fun setPaused(value: Boolean) {
+        if (paused == value) return
+        paused = value
+        if (!backend.isSupported) return
+        if (value) {
+            ShortcutAction.entries.forEach { backend.unregister(it.ordinal) }
+        } else {
+            latest?.let(::apply)
+        }
+    }
+
+    @Synchronized
     private fun apply(bindings: ShortcutBindings) {
+        latest = bindings
         if (!backend.isSupported) {
             mutableStates.value = ShortcutAction.entries.associateWith { ShortcutState.UNAVAILABLE }
             return
         }
         ShortcutAction.entries.forEach { backend.unregister(it.ordinal) }
+        if (paused) return
         mutableStates.value =
             ShortcutAction.entries.associateWith { action ->
                 if (backend.register(action.ordinal, bindings.chordFor(action))) {

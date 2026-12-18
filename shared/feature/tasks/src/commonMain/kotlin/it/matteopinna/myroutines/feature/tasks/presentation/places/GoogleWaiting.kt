@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.travel.PlaceSearch
 import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.Hint
@@ -25,6 +26,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.places_google_add
 import it.matteopinna.myroutines.feature.tasks.resources.places_google_hint
 import it.matteopinna.myroutines.feature.tasks.resources.places_google_ignore
+import it.matteopinna.myroutines.feature.tasks.resources.places_google_merge
 import it.matteopinna.myroutines.feature.tasks.resources.places_google_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -33,6 +35,8 @@ import org.koin.compose.koinInject
 @Composable
 internal fun GoogleWaiting(locations: List<String>, viewModel: PlaceViewModel) {
     var adding by remember { mutableStateOf<String?>(null) }
+    var merging by remember { mutableStateOf<String?>(null) }
+    val places by viewModel.places.collectAsStateWithLifecycle()
     val search = koinInject<PlaceSearch>()
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         CardTitle(stringResource(Res.string.places_google_title))
@@ -52,6 +56,9 @@ internal fun GoogleWaiting(locations: List<String>, viewModel: PlaceViewModel) {
                     TextButton(onClick = { viewModel.ignoreGoogle(location) }) {
                         Text(stringResource(Res.string.places_google_ignore))
                     }
+                    TextButton(onClick = { merging = location }) {
+                        Text(stringResource(Res.string.places_google_merge))
+                    }
                     TextButton(onClick = { adding = location }) {
                         Text(stringResource(Res.string.places_google_add))
                     }
@@ -59,8 +66,21 @@ internal fun GoogleWaiting(locations: List<String>, viewModel: PlaceViewModel) {
             }
         }
     }
+    merging?.let { location ->
+        MergePlaceDialog(
+            location,
+            places,
+            onPick = { place ->
+                merging = null
+                viewModel.mergeGoogle(location, place.id)
+            },
+            onDismiss = { merging = null },
+        )
+    }
     adding?.let { location ->
-        NewPlaceDialog(location, search, onDismiss = { adding = null }, takeSingleResult = false) { name, address ->
+        NewPlaceDialog(location, search, onDismiss = {
+            adding = null
+        }, takeSingleResult = false, nameFromMaps = true) { name, address ->
             adding = null
             viewModel.addForGoogle(location, name, address)
         }

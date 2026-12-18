@@ -1,0 +1,2 @@
+- Su Windows le scorciatoie globali si possono cambiare: la nuova combinazione si registra in una finestra che non si chiude da sola e le scorciatoie attive non la intercettano.
+- Un'attività pianificata con un orario nel giorno della sua scadenza non resta più anche nella riga «tutto il giorno».

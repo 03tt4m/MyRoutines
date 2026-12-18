@@ -1,0 +1,3 @@
+- In Luoghi i luoghi sono divisi per Paese, Provincia e Comune e c'è una casella per cercarli per nome o indirizzo.
+- Un luogo nuovo trovato con la ricerca prende il nome che Google Maps dà all'attività; puoi cambiarlo prima di salvare.
+- I luoghi di Google Calendar senza indirizzo si possono unire a un luogo già salvato con «Unisci a un luogo».

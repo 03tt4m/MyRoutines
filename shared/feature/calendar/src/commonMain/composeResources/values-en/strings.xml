@@ -508,6 +508,8 @@
     <string name="planner_trip_over_way">%1$s takes the time needed to get to %2$s.</string>
     <string name="planner_trip_move">Move %1$s to %2$s</string>
     <string name="planner_trip_insert">Add the trip</string>
+    <string name="planner_overlap_approve">Approve overlap</string>
+    <string name="planner_overlap_approved">Overlap approved.</string>
     <string name="trip_notices_show">Travel alerts: %1$d</string>
     <string name="trip_notices_hide">Hide alerts (%1$d)</string>
     <string name="leave_title">Time to leave: %1$s</string>
