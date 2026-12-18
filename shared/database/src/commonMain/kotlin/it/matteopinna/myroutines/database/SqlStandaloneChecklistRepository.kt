@@ -18,9 +18,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
-private const val ENTITY = "standalone_checklist"
-private const val ENTITY_ITEM = "standalone_checklist_item"
-
 /** SQLDelight-backed implementation of [StandaloneChecklistRepository]. */
 internal class SqlStandaloneChecklistRepository(
     private val database: MyRoutinesDatabase,
@@ -31,6 +28,7 @@ internal class SqlStandaloneChecklistRepository(
 ) : StandaloneChecklistRepository {
     private val checklists = database.standaloneChecklistQueries
     private val items = database.standaloneChecklistItemQueries
+    private val writes = StandaloneChecklistWrites(database, outbox, ids)
 
     override fun observeAll(): Flow<List<StandaloneChecklist>> =
         checklists
@@ -74,15 +72,15 @@ internal class SqlStandaloneChecklistRepository(
                     .filter { it.done != 0L }
                     .forEach { tick(it.id, false) }
                 checklists.setLastReset(day = today.toEpochDays(), updatedAt = now(), id = list.id)
-                record(list.id)
+                writes.record(list.id)
             }
         }
 
     override suspend fun save(checklist: StandaloneChecklist): Outcome<String> =
-        database.write(dispatchers) { put(checklist, now()) }
+        database.write(dispatchers) { writes.put(checklist, now()) }
 
     override suspend fun saveItem(item: StandaloneChecklistItem): Outcome<String> =
-        database.write(dispatchers) { putItem(item, now()) }
+        database.write(dispatchers) { writes.putItem(item, now()) }
 
     override suspend fun setItemDone(itemId: String, done: Boolean): Outcome<Unit> =
         database.write(dispatchers) {
@@ -101,7 +99,7 @@ internal class SqlStandaloneChecklistRepository(
                     row.position == position && row.parent_id == place.parentId && row.section == place.section
                 if (!same) {
                     items.place(position, place.parentId, place.section, now(), place.id)
-                    recordItem(place.id)
+                    writes.recordItem(place.id)
                 }
             }
         }
@@ -115,7 +113,7 @@ internal class SqlStandaloneChecklistRepository(
 
     private fun tick(id: String, done: Boolean) {
         items.setDone(done = if (done) 1 else 0, updated_at = now(), id = id)
-        recordItem(id)
+        writes.recordItem(id)
     }
 
     private fun tree(checklistId: String): ChecklistTree =
@@ -130,10 +128,10 @@ internal class SqlStandaloneChecklistRepository(
             val now = now()
             items.selectForChecklist(checklistId).executeAsList().forEach { row ->
                 items.setDeleted(deletedAt = now, updatedAt = now, id = row.id)
-                recordItem(row.id)
+                writes.recordItem(row.id)
             }
             checklists.setDeleted(deletedAt = now, updatedAt = now, id = checklistId)
-            record(checklistId)
+            writes.record(checklistId)
         }
 
     override suspend fun deleteItem(itemId: String): Outcome<Unit> =
@@ -142,80 +140,11 @@ internal class SqlStandaloneChecklistRepository(
             // The sub-items stay, one level up.
             items.selectForChecklist(row.checklist_id).executeAsList().filter { it.parent_id == itemId }.forEach {
                 items.place(it.position, row.parent_id, it.section, now(), it.id)
-                recordItem(it.id)
+                writes.recordItem(it.id)
             }
             items.setDeleted(deletedAt = now(), updatedAt = now(), id = itemId)
-            recordItem(itemId)
+            writes.recordItem(itemId)
         }
-
-    private fun put(checklist: StandaloneChecklist, now: Long): String {
-        val existing = checklist.id.takeIf { it.isNotBlank() }?.let { checklists.selectById(it).executeAsOneOrNull() }
-        val id = existing?.id ?: ids.newId()
-        if (existing == null) {
-            checklists.insert(id = id, title = checklist.title, created_at = now, updated_at = now)
-        } else {
-            checklists.update(title = checklist.title, updated_at = now, id = id)
-        }
-        // Written in the same transaction, before the row is queued, so the version stays the one just bumped.
-        checklists.setDetails(
-            context = checklist.context,
-            notes = checklist.notes,
-            resetEvery = checklist.resetEvery.name,
-            id = id,
-        )
-        record(id)
-        return id
-    }
-
-    private fun putItem(item: StandaloneChecklistItem, now: Long): String {
-        val existing = item.id.takeIf { it.isNotBlank() }?.let { items.selectById(it).executeAsOneOrNull() }
-        val id = existing?.id ?: ids.newId()
-        if (existing == null) {
-            items.insert(
-                id = id,
-                checklist_id = item.checklistId,
-                title = item.title,
-                position =
-                    item.position.toLong().takeIf { it > 0 }
-                        ?: (items.maxPosition(item.checklistId).executeAsOne() + 1),
-                created_at = now,
-                updated_at = now,
-                parent_id = item.parentId,
-                section = item.section,
-            )
-        } else {
-            items.update(title = item.title, updated_at = now, id = id)
-        }
-        recordItem(id)
-        return id
-    }
-
-    private fun record(id: String) {
-        val row = checklists.selectById(id).executeAsOne()
-        outbox.record(ENTITY, row.id, row.version, SyncOperation.UPSERT, "", 1L)
-    }
-
-    private fun recordItem(id: String) {
-        val row = items.selectById(id).executeAsOne()
-        outbox.record(ENTITY_ITEM, row.id, row.version, SyncOperation.UPSERT, "", 1L)
-    }
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
 }
-
-/** Factory: creates a [StandaloneChecklistRepository] backed by SQLDelight. */
-fun standaloneChecklistRepository(
-    database: MyRoutinesDatabase,
-    outbox: SyncOutbox,
-    ids: IdGenerator,
-    dispatchers: AppDispatchers,
-    clock: Clock,
-): StandaloneChecklistRepository =
-    SqlStandaloneChecklistRepository(database, outbox, ids, dispatchers, clock)
-
-/** First day of the period [today] belongs to: today itself, or the Monday of its week. */
-internal fun periodStartDay(today: LocalDate, reset: ChecklistReset): Long =
-    when (reset) {
-        ChecklistReset.WEEKLY -> today.toEpochDays() - (today.dayOfWeek.ordinal)
-        else -> today.toEpochDays()
-    }

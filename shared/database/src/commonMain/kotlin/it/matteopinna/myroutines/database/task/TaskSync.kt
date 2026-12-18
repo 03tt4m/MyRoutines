@@ -4,7 +4,6 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.Task
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
@@ -157,52 +156,3 @@ class TaskSync(
             )
     }
 }
-
-@Serializable
-internal data class TaskPayload(
-    val id: String,
-    val parentId: String?,
-    val title: String,
-    val notes: String,
-    val state: String,
-    val priority: Long,
-    val asap: Boolean,
-    val dueDate: String?,
-    val hardDeadline: Boolean,
-    val plannedDate: String?,
-    val estimateMinutes: Long?,
-    val position: Long,
-    val sourceInboxId: String?,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val completedAt: Long?,
-    val deletedAt: Long?,
-    val version: Long,
-    val projectId: String?,
-    val categoryId: String?,
-    val tier: String,
-    val recurrenceId: String? = null,
-    val occurrenceDate: String? = null,
-    val originalDueDate: String? = null,
-    val context: String? = null,
-    val energy: String? = null,
-    val milestoneId: String? = null,
-    val startDate: String? = null,
-    val preferredDate: String? = null,
-    val estimateMinMinutes: Long? = null,
-    val estimateMaxMinutes: Long? = null,
-    val opportunistic: Boolean = false,
-    val difficulty: Long? = null,
-    val earliestDate: String? = null,
-    val remainingMinutes: Long? = null,
-    val remainingBaselineMinutes: Long? = null,
-    val templateId: String? = null,
-    val completionRule: String = "",
-    val size: String = "NORMAL",
-    val plannedMinute: Long? = null,
-    val dueMinute: Long? = null,
-    val originEvent: String? = null,
-    val canAnticipate: Boolean = false,
-    val seriesBase: String = "",
-    val needsReview: Boolean = false,
-)

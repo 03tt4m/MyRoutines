@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-18 10:30 (Europe/Rome), Claude: verifica dei documenti contro il codice e le scelte di Matteo; `main` con #370 (correzioni della revisione del codice, QA §140).
+Aggiornato: 2026-12-18 11:05 (Europe/Rome), Claude: divisione dei file Kotlin sopra le 200 righe; `main` con #370.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -20,7 +20,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
-- **Claude:** PR di sola documentazione dal branch `claude/project-thread-r0a78q` (allineamento di STATO, PIANO, ADR, manuale e mappa al codice); il merge aspetta l'ok di Matteo.
+- **Claude:** PR di sola divisione dei file Kotlin sopra le 200 righe, dal branch `claude/project-thread-r0a78q`; il merge aspetta l'ok di Matteo. `detekt` segnala 2 rilievi già presenti su `main` (`SyncRows`, `SyncCoordinator.runOnce`), da correggere a parte.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo

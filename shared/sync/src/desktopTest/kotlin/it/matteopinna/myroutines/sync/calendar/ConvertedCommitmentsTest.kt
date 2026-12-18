@@ -9,10 +9,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-private const val OWNER = "calendar-owner@example.com"
-private const val EVENT = "commitment-1"
-private const val TASK = "task-1"
-
 class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
     private val commitments = ConvertedCommitments(database, outbox, clock, SystemZoneProvider)
 
@@ -38,13 +34,13 @@ class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
         convert(day = "2026-11-30", minute = 600)
         commitments.apply()
 
-        database.taskQueries.setPlannedDate(null, clock.millis, TASK)
+        database.taskQueries.setPlannedDate(null, clock.millis, COMMITMENT_TASK)
         commitments.apply()
 
         assertEquals(GoogleCalendarSync.PENDING_DELETE, event().pending)
         assertNull(
             database.taskQueries
-                .selectById(TASK)
+                .selectById(COMMITMENT_TASK)
                 .executeAsOne()
                 .origin_event,
         )
@@ -54,7 +50,7 @@ class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
     fun aDeletedTaskRemovesTheEvent() {
         convert(day = "2026-11-30", minute = 600)
 
-        database.taskQueries.setDeleted(clock.millis, clock.millis, TASK)
+        database.taskQueries.setDeleted(clock.millis, clock.millis, COMMITMENT_TASK)
         commitments.apply()
 
         assertEquals(GoogleCalendarSync.PENDING_DELETE, event().pending)
@@ -69,7 +65,7 @@ class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
         assertNull(event().pending)
         assertNotNull(
             database.taskQueries
-                .selectById(TASK)
+                .selectById(COMMITMENT_TASK)
                 .executeAsOne()
                 .origin_event,
         )
@@ -98,7 +94,7 @@ class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
         )
         commitments.apply()
 
-        val task = database.taskQueries.selectById(TASK).executeAsOne()
+        val task = database.taskQueries.selectById(COMMITMENT_TASK).executeAsOne()
         assertEquals("Dentista (sposta)", task.title)
         assertEquals(15L * 60, task.planned_minute)
         assertNull(event().pending)
@@ -122,7 +118,7 @@ class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
             clock.millis,
             "e1",
         )
-        database.taskQueries.planAt("2026-11-28", 11 * 60L, clock.millis, TASK)
+        database.taskQueries.planAt("2026-11-28", 11 * 60L, clock.millis, COMMITMENT_TASK)
 
         commitments.apply()
 
@@ -136,69 +132,10 @@ class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
         commitments.apply()
         assertNull(event().pending)
 
-        database.googleCopyQueries.upsertCopy("task:$TASK", OWNER, "g|earlier", clock.millis)
+        database.googleCopyQueries.upsertCopy("task:$COMMITMENT_TASK", COMMITMENT_OWNER, "g|earlier", clock.millis)
         commitments.apply()
         assertEquals(GoogleCalendarSync.PENDING_UPDATE, event().pending)
     }
 
     private fun event() = queries.selectAllEventsForTest().executeAsList().single()
-
-    private fun millis(local: String) =
-        LocalDateTime.parse(local).toInstant(SystemZoneProvider.current()).toEpochMilliseconds()
-
-    private fun convert(day: String, minute: Int, writable: Boolean = true, guests: Int = 0) {
-        val role = if (writable) "owner" else "reader"
-        queries.insertCalendar("cal", OWNER, "Mio", 0, role, 1, 1, if (writable) 1 else 0, clock.millis, clock.millis)
-        val start = millis("2026-11-28T10:00")
-        queries.insertEvent(
-            "e1",
-            "cal",
-            EVENT,
-            "etag",
-            "Dentista",
-            "",
-            "",
-            start,
-            start + 3_600_000,
-            null,
-            null,
-            "Europe/Rome",
-            1,
-            null,
-            guests.toLong(),
-            1,
-            null,
-            null,
-            clock.millis,
-            clock.millis,
-        )
-        database.taskQueries.insert(
-            TASK,
-            null,
-            "Dentista",
-            "",
-            "TODO",
-            0,
-            0,
-            null,
-            0,
-            day,
-            60,
-            0,
-            null,
-            clock.millis,
-            clock.millis,
-            null,
-            null,
-            "TARGET",
-            null,
-            null,
-        )
-        database.taskQueries.setKind("TIMED", minute.toLong(), null, 0, TASK)
-        database.taskQueries.setOrigin(
-            ProjectCalendarEventReference.google(OWNER, EVENT).encode(),
-            clock.millis,
-            TASK,
-        )
-    }
 }

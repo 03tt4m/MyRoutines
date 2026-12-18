@@ -41,31 +41,6 @@ import kotlin.time.Clock
 private const val STOP_TIMEOUT_MS = 5_000L
 private val FIRST_DAY = LocalDate(2020, 1, 1)
 
-data class StatisticsUiState(
-    val period: Period,
-    val today: LocalDate,
-    val report: Report,
-    val activities: List<ActivityRecord>,
-    val path: DrillPath,
-    val slices: List<Slice>,
-    val insights: List<Insight>,
-    val settings: InsightSettings,
-    val layout: SectionLayout<StatisticsSection>,
-    val countOnce: Boolean = false,
-    val points: Points? = null,
-) {
-    /** Moving past today would only show empty periods. */
-    val canGoForward: Boolean get() = period.end < today
-}
-
-private data class Computed(
-    val period: Period,
-    val today: LocalDate,
-    val report: Report,
-    val activities: List<ActivityRecord>,
-    val countOnce: Boolean,
-)
-
 /** Statistics (spec §10): one period at a time, compared with the one before, everything computed locally. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatisticsViewModel(
