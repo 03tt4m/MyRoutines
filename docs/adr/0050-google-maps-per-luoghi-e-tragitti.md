@@ -1,6 +1,6 @@
 # ADR 0050: Google Maps per luoghi e tragitti
 
-Stato: scelto da Matteo (2026-12-10, "GMaps come primario e OpenStreet come secondario"); proposto (2026-12-10, Claude) per i dettagli. Diventa accettato con il suo ok al merge. Estende l'ADR 0041.
+Stato: scelto da Matteo (2026-12-10, "GMaps come primario e OpenStreet come secondario"); proposto (2026-12-10, Claude) per i dettagli. Accettato con il merge di Matteo (#325). Estende l'ADR 0041.
 
 - Ricerca per indirizzo o nome commerciale: Places API (New), Text Search, una richiesta per ogni pressione di Cerca, solo i campi nome e componenti dell'indirizzo (fascia Pro, 5.000 gratis al mese).
 - Tempi: Routes API, Compute Routes senza traffico (fascia Essentials, 10.000 gratis al mese), con gli indirizzi come testo.

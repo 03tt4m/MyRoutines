@@ -1,6 +1,6 @@
 # 0055. Spunta sulle volte delle serie, Annulla sulle serie, Vicino a su richiesta
 
-Data: 2026-12-11. Stato: proposta (richiesta di Matteo; accettata con il merge).
+Data: 2026-12-11. Stato: accettata (richiesta di Matteo; accettata con il merge #345).
 
 ## Decisione
 

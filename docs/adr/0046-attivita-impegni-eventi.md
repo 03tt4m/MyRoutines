@@ -1,6 +1,6 @@
 # ADR 0046: attività, impegni ed eventi
 
-Stato: accettato (2026-12-08, Matteo). Implementata la prima parte (dati, editor, Tasks e copia su Calendar); il resto è in [PIANO.md](../PIANO.md). Nasce dalla richiesta di Matteo del 2026-12-08 ("Ridefiniamo le regole su attività, eventi e promemoria") e dalle sue risposte sul glossario. Sostituisce la sezione "Quali liste e quali attività" dell'[ADR 0016](0016-google-tasks-bidirezionale.md) e precisa l'[ADR 0008](0008-google-calendar.md) e l'[ADR 0045](0045-livelli-di-automazione-del-planner.md).
+Stato: accettato (2026-12-08, Matteo). Implementata la prima parte (dati, editor, Tasks e copia su Calendar); il resto è in [PIANO.md](../PIANO.md). Nasce dalla richiesta di Matteo del 2026-12-08 ("Ridefiniamo le regole su attività, eventi e promemoria") e dalle sue risposte sul glossario. Sostituisce la sezione "Quali liste e quali attività" dell'[ADR 0016](0016-google-tasks.md) e precisa l'[ADR 0008](0008-google-calendar.md) e l'[ADR 0045](0045-livelli-di-automazione-del-planner.md).
 
 > Aggiornamento 2026-12-10 (richiesta di Matteo): vanno su Calendar solo le attività con durata sopra i 15 minuti; le rapide e le normali restano su Google Tasks.
 

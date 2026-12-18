@@ -4,7 +4,7 @@ Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-07, 
 
 ## Merge per campo
 
-L'[ADR 0021](0021-sync-tra-versioni.md) aveva scartato le date per colonna: cambiavano il formato nel cloud e tutte le tabelle. Si fa invece un merge a tre vie, solo sul dispositivo:
+L'[ADR 0021](0021-sync-versioni-diverse.md) aveva scartato le date per colonna: cambiavano il formato nel cloud e tutte le tabelle. Si fa invece un merge a tre vie, solo sul dispositivo:
 
 - `sync_base` (locale, fuori da sync e backup) tiene l'ultima copia di una riga che il cloud ha di sicuro.
 - Se una riga è stata modificata qui (non ancora inviata) e altrove, ogni colonna va a chi l'ha cambiata. Se l'hanno cambiata entrambi, vince la regola di prima (data, versione, dispositivo) e la versione persa resta nei conflitti.

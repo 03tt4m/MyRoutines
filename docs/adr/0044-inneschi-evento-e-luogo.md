@@ -1,6 +1,6 @@
 # ADR 0044: inneschi da evento del calendario e da luogo
 
-Stato: proposto (2026-12-07, Claude). Estende l'[ADR 0023](0023-automazioni-escalation.md).
+Stato: accettato (2026-12-07, unito su `main` da Matteo con la #252); proposto (2026-12-07, Claude). Estende l'[ADR 0023](0023-automazioni-escalation.md).
 
 ## Decisione
 

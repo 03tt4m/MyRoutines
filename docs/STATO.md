@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-18 10:09 (Europe/Rome), Claude: `main` con #369 (Calendario e Inbox, QA §139 da fare). In PR dal branch `claude/project-thread-r0a78q`: correzioni della revisione del codice (eventi e attività non doppi su Google, modifica rifiutata che non blocca la coda, turno di scrittura, promemoria, orari fuori scala); in attesa dell'ok di Matteo al merge, poi QA §140.
+Aggiornato: 2026-12-18 10:30 (Europe/Rome), Claude: verifica dei documenti contro il codice e le scelte di Matteo; `main` con #370 (correzioni della revisione del codice, QA §140).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,42 +13,19 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #364 (`44549f33`), con sync Google failover e fix per gli eventi che terminano a mezzanotte.
-- **Database:** versione 65 (`64.sqm`).
-- **Ultima pre-release:** `0.13.3-alpha.3` (`v0.13.3-alpha.3`, 2026-12-12), con APK, MSI e portable ZIP. Vedi [release](https://github.com/03tt4m/MyRoutines/releases/tag/v0.13.3-alpha.3).
-- **Fase:** preparazione `0.13.3-alpha.4`; beta da valutare dopo QA §132 con backup e due dispositivi.
+- **`main`:** PR fino alla #370 (`692e15b7`, 2026-12-18).
+- **Database:** versione 65 (ultima migrazione `64.sqm`).
+- **Ultima pre-release:** `0.13.3-alpha.5` (`v0.13.3-alpha.5`, 2026-12-15), con APK, MSI e portable ZIP. Vedi [release](https://github.com/03tt4m/MyRoutines/releases/tag/v0.13.3-alpha.5). Dopo di lei sono in `main` #367-#370 (frammenti in `changelog.d/`, non ancora in `CHANGELOG.md`).
+- **Fase:** pre-release alpha; beta da valutare dopo QA §132 con backup e due dispositivi.
 
 ## In corso
 
-- **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
-
-- **Claude:** PR dal branch `claude/project-thread-r0a78q` (correzioni della revisione del codice); il merge aspetta l'ok di Matteo.
+- **Claude:** PR di sola documentazione dal branch `claude/project-thread-r0a78q` (allineamento di STATO, PIANO, ADR, manuale e mappa al codice); il merge aspetta l'ok di Matteo.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Ok al merge della PR di Calendario e Inbox, poi QA §139.
-- QA §137 (doppioni) e §138 (completate), già in `main`.
-- QA §133 (#365, unita). Se ricapita che la fine non segue l'inizio, dire in quale schermata.
-- Fare QA §132 sulla `0.13.3-alpha.3` con backup, account Google reale e tutti i dispositivi aggiornati a database 65; verificare ordine cloud-Google, failover, esclusione e doppioni Tasks prima della beta.
-- Fare QA §130 e §131 con account Google reale e due dispositivi aggiornati; verificare a schermo i testi nelle celle piccole del Calendario.
-- PR senza «Crea in anticipo» e con ripetizioni di solo giorno come evento ricorrente: ok al merge, poi QA §129.
-- PR serie con ora e domanda alla creazione: ok al merge, poi QA §128.
-- PR liste dei progetti, scadute e Togli dal calendario: ok al merge, poi QA §127.
-- PR delle attività programmate come evento (ADR 0056): ok al merge, poi QA §125 e §126.
-- PR della correzione del doppione sulla prima volta di una serie: ok al merge, poi QA §125.
-- Provare la 0.13.0-alpha.1 (include #345, ADR 0055): QA §122, §123 e §124.
-- Dopo la #342: un backup, aggiornare PC e telefono insieme e QA §121.
-- Serie in Google Calendar (#341, unita): QA §120.
-- Prima di aggiornare alla 0.12.0-alpha.5, un backup (database 62). Provare anche QA §108-§111.
-- Luoghi da Google Calendar (#340, unita; database 63): un backup e QA §119. Provare anche QA §118.
-- Provare la 0.12.0-alpha.5: QA §112-§117.
-- Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
-- Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
-- Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
-- Pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042).
-- Creare la chiave openrouteservice (manuale, Tempo di tragitto).
-- Prove della revoca ([QA-manuale.md](QA-manuale.md) §10): le regole `firebase/firestore.rules` sono pubblicate (detto da Matteo il 2026-12-07).
-- Posticipata su sua indicazione (2026-12-06): B3 parte 2 (IA nel Planner). Le prove manuali ([QA-manuale.md](QA-manuale.md)) iniziano ora.
-- Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3).
+- **Prove manuali ([QA-manuale.md](QA-manuale.md)).** Quasi tutte le caselle dal §36 al §140 non hanno ancora un esito; le più recenti sono §137-§140 (doppioni, completate, Calendario e Inbox, sync dopo la revisione). Prima delle prove un backup. Prove che richiedono un account Google reale e più dispositivi aggiornati a database 65: §130-§132 (programmazione tra Calendar e Tasks, dispositivi di copia, coda cloud e failover; verificare anche ordine cloud-Google, esclusione e doppioni Tasks prima della beta) e §133 (se la fine non segue l'inizio, dire in quale schermata).
+- **Account e servizi (a suo carico):** pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042; serve anche per il segnale immediato, QA §9 e §35); abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3); creare la chiave openrouteservice (manuale, Tempo di tragitto).
+- **Scorciatoie dall'icona:** se non vanno, dire cosa succede toccandole.
 - Il resto delle cose a suo carico è in fondo a [PIANO.md](PIANO.md).

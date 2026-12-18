@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-12-07. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-18 (ultima sezione §140). Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Dal 2026-12-07 Matteo inizia le prove. Le PR non le aspettano.
 

@@ -1,6 +1,6 @@
 # 0056. Attività programmate: evento su Google Calendar, ritorno su Tasks
 
-Data: 2026-12-11. Stato: proposta (decisione di Matteo; accettata con il merge). Sostituisce la parte dell'ADR 0048 per cui le attività brevi restano su Google Tasks.
+Data: 2026-12-11. Stato: accettata (decisione di Matteo; accettata con il merge #348). Sostituisce la parte dell'ADR 0048 per cui le attività brevi restano su Google Tasks.
 
 ## Regola
 

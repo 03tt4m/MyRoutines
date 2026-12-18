@@ -1,6 +1,6 @@
 # ADR 0045: livelli di automazione del Planner
 
-Stato: proposto (2026-12-07, Claude). Estende l'[ADR 0017](0017-planner-ai-automation.md), parte senza IA.
+Stato: accettato (2026-12-07, unito su `main` da Matteo con la #253); proposto (2026-12-07, Claude). Estende l'[ADR 0017](0017-planner-ai-automation.md), parte senza IA.
 
 ## Decisione
 

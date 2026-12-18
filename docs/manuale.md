@@ -1,6 +1,6 @@
 # Manuale d'uso di MyRoutines
 
-Versione descritta: 0.2.0-alpha.2, più le funzioni già integrate su `main` e non ancora rilasciate (le trovi in `changelog.d/`). Piattaforme: Android 15 o successivo, Windows 10 o successivo.
+Versione descritta: 0.13.3-alpha.5, più le funzioni già integrate su `main` e non ancora rilasciate (le trovi in `changelog.d/`). Piattaforme: Android 15 o successivo, Windows 10 o successivo.
 
 Il manuale segue l'app: prima l'installazione e la struttura della navigazione, poi le sezioni nello stesso ordine del menu, infine le funzioni che stanno fuori dalle sezioni (widget Android, scorciatoie Windows). I percorsi si leggono così: Impostazioni > Promemoria e notifiche vuol dire aprire Impostazioni e cercare la sezione Promemoria e notifiche.
 
@@ -852,7 +852,7 @@ Percorso: Impostazioni > Account e sincronizzazione.
 - Se il cloud rifiuta una singola modifica (contenuto non valido o troppo grande), le altre partono lo stesso. In Account e sincronizzazione compare quante ne sono state messe da parte; «Sincronizza ora» le riprova. Modificare di nuovo l'elemento sostituisce la versione messa da parte.
 - Al primo accesso i dati già presenti si uniscono a quelli del cloud, senza cancellare niente.
 - Se lo stesso elemento cambia su due dispositivi vince la modifica più recente. L'altra finisce in Versioni messe da parte, da dove puoi ripristinarla.
-- Viaggiano attività, progetti, routine, eventi, obiettivi, timer, promemoria e le le impostazioni: aspetto, Home, Planner (orari, riposo e orari senza proposte compresi), Calendario, copia su Google, promemoria (ora, rinvio, ore di silenzio), attività. Restano su ogni dispositivo ciò che riguarda quella macchina: lingua, blocco dell'app, impostazioni di Windows, volume e suoni del timer, promemoria attivi, la notifica È ora di partire, gli account collegati, la vista scelta in Calendario e in Attività, gli eventi Google tolti solo dall'app, il centro notifiche e lo storico degli stati delle attività. Se una stessa impostazione è diversa su due dispositivi, vale l'ultima cambiata.
+- Viaggiano attività, progetti, routine, eventi, obiettivi, timer, promemoria e le impostazioni: aspetto, Home, Planner (orari, riposo e orari senza proposte compresi), Calendario, copia su Google, promemoria (ora, rinvio, ore di silenzio), attività. Restano su ogni dispositivo ciò che riguarda quella macchina: lingua, blocco dell'app, impostazioni di Windows, volume e suoni del timer, promemoria attivi, la notifica È ora di partire, gli account collegati, la vista scelta in Calendario e in Attività, gli eventi Google tolti solo dall'app, il centro notifiche e lo storico degli stati delle attività. Se una stessa impostazione è diversa su due dispositivi, vale l'ultima cambiata.
 - Il cloud è un progetto Firebase gratuito (piano Spark). Se la quota giornaliera finisce, la sincronizzazione si ferma fino alla mezzanotte del Pacifico (le 9 del mattino in Italia) e riprende da sola; intanto tutto funziona in locale.
 - I dati nel cloud sono protetti dall'accesso Google: ogni account vede solo i suoi. Non sono cifrati end-to-end.
 - Android: l'accesso funziona con l'APK delle release. Gli APK di prova costruiti dalla CI hanno una firma diversa e Google li rifiuta.
