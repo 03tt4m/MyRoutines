@@ -21,6 +21,7 @@ La nuova regola richiesta tratta la presenza di una data o di un'ora come progra
 ### Fine della giornata e scadenze
 
 - Dal giorno successivo a quello programmato, un'attività aperta torna disponibile in Google Tasks. L'evento non completato resta in Calendar come storico; non si aggiunge una spunta.
+- Eccezione (2026-12-18, scelta di Matteo): l'evento di giornata intera di un'attività ancora aperta, la cui scadenza esplicita è lo stesso giorno programmato, viene tolto da Calendar dal giorno dopo. Su Google Calendar le attività di Tasks con scadenza compaiono già da sole nello stesso giorno: tenerli entrambi mostrava la stessa cosa due volte. Gli eventi con ora restano come storico (Tasks non porta l'ora), così come quelli completati e quelli con scadenza in un altro giorno. Implementata in `source()` di `TaskCopies.kt`: la copia non c'è più e il normale ciclo di riconciliazione la cancella.
 - La data inviata come scadenza a Google Tasks è solo la scadenza esplicita (`due_date`), manuale o importata. Il giorno programmato non diventa automaticamente una scadenza.
 - Se non esiste una scadenza esplicita, l'attività tornata in Tasks non ha una data. Se la scadenza esplicita è passata e l'attività non è programmata per una data successiva, resta in Tasks come scaduta con la scadenza originale.
 - Importando un task da Google Tasks si conserva la sua data come scadenza e l'attività viene segnata da programmare. Google Tasks non fornisce un orario.

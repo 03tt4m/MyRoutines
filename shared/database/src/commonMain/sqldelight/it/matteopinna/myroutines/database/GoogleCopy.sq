@@ -77,7 +77,7 @@ GROUP BY r.id;
 
 -- Tasks with a planned day (ADR 0057), and any task whose live copy is left to remove.
 selectTaskCopyCandidates:
-SELECT t.id, t.title, t.notes, t.state, t.size, t.planned_date, t.planned_minute, t.deleted_at,
+SELECT t.id, t.title, t.notes, t.state, t.size, t.planned_date, t.planned_minute, t.due_date, t.deleted_at,
     coalesce(t.estimate_minutes, t.estimate_min_minutes) AS duration_minutes,
     t.project_id, t.category_id, p.category_id AS project_category_id, pl.title AS place_title,
     c.calendar_id AS copy_calendar_id, c.content_hash AS copy_hash

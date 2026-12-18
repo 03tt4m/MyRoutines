@@ -9,7 +9,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 **Segnalazione di Matteo del 2026-12-18** (scorciatoie Windows, luoghi, sovrapposizioni, scadenze).
 
 - [x] (2026-12-18, Claude) Scorciatoie globali Windows modificabili, nome di Google Maps ai luoghi nuovi, unione dei luoghi di Google senza indirizzo, luoghi per Paese, Provincia e Comune con ricerca, «Approva sovrapposizione», attività pianificata con ora fuori dalla riga «tutto il giorno» (QA §141).
-- [ ] Attività non completata di ieri su Google Calendar che compare due volte (evento di giornata intera + scadenza di Google Tasks). **Aspetta la scelta di Matteo:** (1) consigliata: togliere l'evento di giornata intera quando l'attività torna su Tasks con la scadenza nello stesso giorno (lo storico resta nell'app; gli eventi con orario restano); (2) tenere l'evento e mandare l'attività su Tasks senza scadenza quando coincide col giorno programmato (contraddice ADR 0056 sulla scadenza); (3) lasciare tutto e rendere l'evento storico riconoscibile. Con la scelta 1 si modifica `TaskPlacement` e si aggiorna l'ADR 0057.
+- [x] (2026-12-18, Claude) Attività non completata di ieri su Google Calendar che compariva due volte (evento di giornata intera + scadenza di Tasks): scelta di Matteo, l'evento di giornata intera sparisce il giorno dopo quando la scadenza è lo stesso giorno (ADR 0057, QA §142).
 
 **Richiesta di Matteo del 2026-12-18** (correggere tutto ciò che la revisione del codice ha trovato, una PR).
 

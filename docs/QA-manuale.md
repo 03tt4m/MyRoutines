@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-12-18 (ultima sezione §141). Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-18 (ultima sezione §142). Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Dal 2026-12-07 Matteo inizia le prove. Le PR non le aspettano.
 
@@ -1380,3 +1380,9 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Luoghi > Da Google Calendar, senza indirizzo: Unisci a un luogo, cercare e scegliere un luogo salvato: il testo sparisce dall'elenco e l'evento mostra il nome di quel luogo.
 - [ ] Planner, o Calendario con Avvisi sugli spostamenti, con un'attività sopra un tragitto: Approva sovrapposizione fa sparire l'avviso, compare «Sovrapposizione approvata» e Annulla lo riporta; l'avviso non torna ricaricando l'app e non compare su un altro giorno. Sull'altro dispositivo, dopo la sincronizzazione, è approvato anche lì.
 - [ ] Un'attività con scadenza oggi e senza orario: nel Calendario è nella riga «tutto il giorno». Pianificarla oggi alle 10: la riga «tutto il giorno» sparisce e resta il blocco alle 10 (con scadenza rigida, segno ⚠ come prima). Toglierle l'orario: torna nella riga «tutto il giorno». Pianificata in un giorno prima della scadenza: blocco con ora nel suo giorno e scadenza nel giorno di scadenza.
+
+## 142. Attività non completata e scadenza doppia su Google Calendar (2026-12-18)
+
+- [ ] Attività con scadenza e giorno programmato oggi, senza ora (evento di giornata intera su Google Calendar), non completata: il giorno dopo, dopo la sincronizzazione, su Google Calendar resta solo la scadenza di Tasks; l'evento di giornata intera non c'è più.
+- [ ] Come sopra ma con l'ora: l'evento resta nel passato come storico. Con scadenza in un altro giorno, o già completata, l'evento di giornata intera resta.
+- [ ] Riprogrammare l'attività a un giorno futuro: torna evento su Calendar.

@@ -1,0 +1,1 @@
+- Un'attività non completata con scadenza nel giorno in cui era programmata a giornata intera non compare più due volte su Google Calendar: l'evento di giornata intera sparisce il giorno dopo e resta la scadenza di Google Tasks.
