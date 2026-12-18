@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectTaskCopyCandidates
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -28,7 +29,7 @@ internal class TaskCopyPass(
             .executeAsList()
             .filterNot { it.id in series.claimed || it.isPastOfSeries(today.toString()) }
             .forEach { row ->
-                report = planned(report, row, choices)
+                report = planned(report, row, choices, today)
             }
         return report
     }
@@ -41,8 +42,9 @@ internal class TaskCopyPass(
         report: CopyReport,
         row: SelectTaskCopyCandidates,
         choices: TaskCopyChoices,
+        today: LocalDate,
     ): CopyReport {
-        val source = row.copySource(choices)
+        val source = row.copySource(choices, today)
         val categories = source?.categoryIds.orEmpty()
         val destination =
             CategoryCalendars.destination(
@@ -62,8 +64,8 @@ internal class TaskCopyPass(
         return reconcile(report, row, copy, destination, choices)
     }
 
-    private fun SelectTaskCopyCandidates.copySource(choices: TaskCopyChoices): CopySource? =
-        source(zones)
+    private fun SelectTaskCopyCandidates.copySource(choices: TaskCopyChoices, today: LocalDate): CopySource? =
+        source(zones, today)
             ?.let { it.copy(location = choices.addresses.resolve(it.location)) }
             ?.takeIf(choices.rules::shouldCopy)
 

@@ -17,12 +17,17 @@ private const val TASKS_UP_TO_MINUTES = 15L
 private const val QUICK_MINUTES = 5L
 private val droppedStates = setOf("CANCELLED", "ARCHIVED")
 
-/** Null when the task has no planned day or should not be copied to Calendar. */
-internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
+/**
+ * Null when the task has no planned day or should not be copied to Calendar. A whole-day copy of a task left
+ * open, whose deadline is that same day, is not kept as history: Google Tasks already shows the deadline, and
+ * both on the same day would be one thing twice (ADR 0057). Copies with a time stay.
+ */
+internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider, today: LocalDate): CopySource? {
     val day = planned_date?.let(LocalDate::parse)
     val minute = planned_minute
     if (deleted_at != null || state in droppedStates) return null
     if (day == null) return null
+    if (isDuplicateOfDeadline(day, today)) return null
     val minutes = duration_minutes?.takeIf { it > 0 } ?: if (size == "QUICK") QUICK_MINUTES else TASKS_UP_TO_MINUTES
     val end = minute?.plus(minutes)
     return CopySource(
@@ -45,6 +50,9 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
         categoryIds = setOfNotNull(category_id, project_category_id),
     )
 }
+
+private fun SelectTaskCopyCandidates.isDuplicateOfDeadline(day: LocalDate, today: LocalDate): Boolean =
+    planned_minute == null && day < today && state != "COMPLETED" && due_date == planned_date
 
 /** True for the link of a commitment turned into a task: not a copy of the app's, its event stays. */
 internal fun MyRoutinesDatabase.isConvertedCommitment(key: String): Boolean =
