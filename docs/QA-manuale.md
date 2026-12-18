@@ -1360,3 +1360,11 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Modifica e poi Salva o Annulla tornano al Calendario; salvando una serie compare la domanda e poi Annulla.
 - [ ] Lo stesso da "Apri attività" nella pagina di un evento: si torna all'evento con quello che si stava scrivendo.
 - [ ] Inbox, Trasforma in Attività (anche dalla proposta): si apre la pagina di modifica; Salva tiene le aggiunte, Annulla lascia l'attività com'era.
+
+## 140. Sync, Google e promemoria dopo la revisione (2026-12-18)
+
+- [ ] Con due dispositivi e Google Calendar collegato, creare un evento mentre la rete cade a metà invio (modalità aereo subito dopo Salva): al ritorno della rete su Google c'è un solo evento.
+- [ ] Come sopra con un'attività senza scadenza e Google Tasks: una sola attività su Google.
+- [ ] Spegnere la rete a metà di una sincronizzazione Google su un dispositivo e controllare, al ritorno, che l'altro dispositivo riprenda senza doppioni.
+- [ ] Se il cloud rifiuta una modifica (difficile da provocare a mano): compare l'avviso in Account e sincronizzazione e le altre modifiche arrivano; «Sincronizza ora» la riprova.
+- [ ] Promemoria: dopo un errore (per esempio memoria piena) i promemoria arrivano comunque dopo pochi minuti.

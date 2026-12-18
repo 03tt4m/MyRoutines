@@ -37,6 +37,7 @@ internal class GoogleTasksSync(
         val lists = queries.selectLists().executeAsList().filter { it.id in enabled }
         val changes = lists.associate { list -> list.id to api.tasks(list.id, list.updated_min).associateBy { it.id } }
         val tally = TasksTally()
+        upload.reconcile(changes.values.flatMap { it.values })
         // Taken before a move gives a task a new id: what was linked is not new in this pass.
         val linked = store.links().map { it.google_id }.toSet()
         // Parents first: a subtask follows what happened to its parent.

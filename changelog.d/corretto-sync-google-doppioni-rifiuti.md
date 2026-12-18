@@ -1,0 +1,6 @@
+- Un evento creato in MyRoutines non finisce più due volte su Google Calendar se la connessione cade mentre viene inviato.
+- Un'attività senza scadenza non finisce più due volte su Google Tasks se la connessione cade durante l'invio.
+- Se il cloud rifiuta una singola modifica, le altre partono lo stesso e in Account e sincronizzazione compare un avviso; «Sincronizza ora» riprova quella messa da parte.
+- Un dispositivo che perde il collegamento mentre scrive su Google Calendar o Tasks smette di scrivere, così non lavora insieme a un altro.
+- I promemoria che non si riescono a registrare vengono riprovati dopo pochi minuti invece di andare persi.
+- Un orario non valido arrivato dalla sincronizzazione non chiude più la schermata.

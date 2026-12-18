@@ -17,6 +17,7 @@
     <string name="sync_never">Non ancora sincronizzato</string>
     <string name="sync_last">Ultima sincronizzazione: %1$s</string>
     <string name="sync_pending">Modifiche da inviare: %1$d</string>
+    <string name="sync_rejected">Il cloud ha rifiutato %1$d modifiche e le ha messe da parte, così le altre proseguono. Premi Sincronizza ora per riprovare.</string>
     <string name="sync_all_sent">Tutte le modifiche sono nel cloud</string>
     <string name="sync_wifi_only">Sincronizza in background solo con Wi-Fi</string>
     <string name="sync_wifi_only_hint">Spento, i lavori in background usano anche i dati mobili. La sync manuale e quella all'apertura funzionano sempre. Vale solo su questo dispositivo.</string>

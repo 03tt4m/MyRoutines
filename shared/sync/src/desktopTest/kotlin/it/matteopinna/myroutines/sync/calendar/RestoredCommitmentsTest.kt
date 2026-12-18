@@ -41,7 +41,7 @@ class RestoredCommitmentsTest : GoogleCalendarSyncFixture() {
                     .executeAsList()
                     .size,
             )
-            assertNotNull(google.event("g1"))
+            assertNotNull(google.event(NewEventIds.forRow("t1")))
         }
 
     @Test

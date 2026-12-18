@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.sync.calendar
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.Google_trash
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.sync.calendar.NewEventIds.withId
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -39,8 +40,8 @@ internal class RestoredCommitments(
         val confirmed = buildJsonObject { put("status", "confirmed") }
         val revived = api.patch(row.calendar_google_id, row.google_id, null, confirmed, row.guests > 0)
         if (revived == null) {
-            val body = row.fields().toGoogleBody(zones)
-            api.insert(row.calendar_google_id, body, notifyGuests = false)
+            val newId = NewEventIds.forRow(row.id)
+            api.upsert(row.calendar_google_id, newId, row.fields().toGoogleBody(zones).withId(newId))
         }
         database.googleCalendarQueries
             .selectCalendars()

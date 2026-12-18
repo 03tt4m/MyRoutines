@@ -70,6 +70,8 @@ class SyncRows internal constructor(
     fun markSent(outboxIds: List<Long>, sent: List<SyncRow> = emptyList()) {
         database.transaction {
             outboxIds.forEach { database.syncOutboxQueries.deleteById(it) }
+            // What was set aside for these rows is superseded by the copy that has just gone through.
+            sent.forEach { database.syncOutboxQueries.deleteRejectedForEntity(it.table, it.id) }
             sent.forEach(bases::save)
         }
     }
@@ -78,13 +80,35 @@ class SyncRows internal constructor(
         database.transaction { outboxIds.forEach { database.syncOutboxQueries.markFailed(error, it) } }
     }
 
-    fun pendingCount(): Long = database.syncOutboxQueries.countPending().executeAsOne()
+    /** Changes that can be sent now: the ones the cloud refused and set aside do not count. */
+    fun pendingCount(): Long = database.syncOutboxQueries.countSendable().executeAsOne()
 
     fun observePendingCount(): Flow<Long> =
+        database.syncOutboxQueries
+            .countSendable()
+            .asFlow()
+            .mapToOne(dispatchers.io)
+
+    /** Everything not yet in the cloud, the changes set aside included. */
+    fun observeUnsentCount(): Flow<Long> =
         database.syncOutboxQueries
             .countPending()
             .asFlow()
             .mapToOne(dispatchers.io)
+
+    fun observeRejectedCount(): Flow<Long> =
+        database.syncOutboxQueries
+            .countRejected()
+            .asFlow()
+            .mapToOne(dispatchers.io)
+
+    /** The cloud refused these even alone: they stay out of the queue, and out of the way of the others. */
+    fun markRejected(outboxIds: List<Long>, error: String) {
+        database.transaction { outboxIds.forEach { database.syncOutboxQueries.markRejected(error, it) } }
+    }
+
+    /** A manual sync tries the changes set aside once more. */
+    fun retryRejected() = database.syncOutboxQueries.retryRejected()
 
     /**
      * Applies downloaded rows in one transaction, so a failure changes nothing. Returns what happened;

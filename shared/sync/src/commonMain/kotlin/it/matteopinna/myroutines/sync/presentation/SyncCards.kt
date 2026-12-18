@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.sync.SyncConflict
 import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.Hint
@@ -69,7 +70,7 @@ internal fun SyncAccountCard(
                     stringResource(Res.string.sync_signed_in_as, account.email),
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                StatusLines(status, pending)
+                StatusLines(status, pending, viewModel.rejected.collectAsStateWithLifecycle().value)
                 ActionRow(
                     running = status.running,
                     onSync = viewModel::syncNow,

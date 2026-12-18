@@ -9,7 +9,28 @@ internal class TasksUpload(
     private val api: GoogleTasksApi,
     private val store: GoogleTaskStore,
     private val placement: TaskPlacement,
+    private val marker: TaskInsertMarker,
 ) {
+    /**
+     * A task whose request was cut short may be on Google without a link: it is linked here, before the import
+     * brings it back as a new task and before it is sent a second time.
+     */
+    suspend fun reconcile(remoteTasks: List<RemoteTask>) {
+        val entry = marker.pending() ?: return
+        marker.clear()
+        if (store.link(entry.taskId) != null) return
+        val wanted = entry.snapshot
+        val found =
+            remoteTasks.firstOrNull { remote ->
+                !remote.deleted &&
+                    store.linkByGoogleId(remote.id) == null &&
+                    remote.fields.title.trim() == wanted.title.trim() &&
+                    remote.fields.notes.trim() == wanted.notes.trim() &&
+                    remote.fields.due == wanted.due
+            } ?: return
+        store.saveLink(entry.taskId, entry.listId, found.id, wanted)
+    }
+
     suspend fun run(present: Set<String>, tally: TasksTally) = run(present, emptyList(), tally)
 
     suspend fun run(present: Set<String>, remoteTasks: List<RemoteTask>, tally: TasksTally) {
@@ -34,8 +55,10 @@ internal class TasksUpload(
                     ?: fallback()?.takeIf { unlisted }?.let { Place(it, null) }
                     ?: return@forEach
             val fields = placement.snapshot(task)
+            marker.start(TaskInsertMarker.Entry(task.id, place.listId, fields))
             val created = api.insert(place.listId, fields, place.parentGoogleId)
             store.saveLink(task.id, place.listId, created.id, fields)
+            marker.clear()
             tally.sent++
         }
     }

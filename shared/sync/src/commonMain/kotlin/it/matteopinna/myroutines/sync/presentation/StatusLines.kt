@@ -49,6 +49,7 @@ import it.matteopinna.myroutines.sync.resources.sync_problem_offline
 import it.matteopinna.myroutines.sync.resources.sync_problem_quota
 import it.matteopinna.myroutines.sync.resources.sync_problem_reset
 import it.matteopinna.myroutines.sync.resources.sync_problem_server
+import it.matteopinna.myroutines.sync.resources.sync_rejected
 import it.matteopinna.myroutines.sync.resources.sync_restore
 import it.matteopinna.myroutines.sync.resources.sync_running
 import it.matteopinna.myroutines.sync.resources.sync_sign_out
@@ -58,7 +59,7 @@ import it.matteopinna.myroutines.sync.resources.sync_wifi_only_hint
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun StatusLines(status: SyncStatus, pending: Long) {
+internal fun StatusLines(status: SyncStatus, pending: Long, rejected: Long = 0) {
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
@@ -80,6 +81,7 @@ internal fun StatusLines(status: SyncStatus, pending: Long) {
                 stringResource(Res.string.sync_all_sent)
             },
         )
+        if (rejected > 0) Problem(stringResource(Res.string.sync_rejected, rejected.toInt()))
         when (status.problem) {
             SyncProblem.OFFLINE -> {
                 Problem(stringResource(Res.string.sync_problem_offline))

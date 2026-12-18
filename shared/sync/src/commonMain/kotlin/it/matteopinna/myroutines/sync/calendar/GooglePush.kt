@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.sync.calendar
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectGooglePending
+import it.matteopinna.myroutines.sync.calendar.NewEventIds.withId
 import it.matteopinna.myroutines.sync.remote.CloudException
 
 private enum class PushResult { DONE, CONFLICT }
@@ -43,10 +44,18 @@ internal class GooglePush(
 
     private suspend fun create(row: SelectGooglePending): PushResult {
         val notify = row.guests > 0
-        val created = api.insert(row.calendar_google_id, row.fields().toGoogleBody(zones), notify)
+        val newId = row.google_id ?: NewEventIds.forRow(row.id)
+        val body = row.fields().toGoogleBody(zones).withId(newId)
+        val created = api.upsert(row.calendar_google_id, newId, body, notify)
         val event = created.toRemoteEvent()
+        val googleId = event?.googleId ?: created.string("id")
+        // A download may have brought the event back before the answer was known: it is this same event.
+        googleId
+            ?.let { queries.selectByGoogleId(row.calendar_id, it).executeAsOneOrNull() }
+            ?.takeIf { it.id != row.id }
+            ?.let { queries.deleteEvent(it.id) }
         queries.markPushed(
-            event?.googleId ?: created.string("id"),
+            googleId,
             event?.etag,
             event?.link,
             row.updated_at,

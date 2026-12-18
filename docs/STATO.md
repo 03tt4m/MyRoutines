@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-17 18:20 (Europe/Rome), Claude: `main` con #368 (completate per periodo). In PR dal branch `claude/project-thread-r0a78q`: eliminare le attività dal Calendario, restare nel Calendario dopo i dettagli, modifica aperta dopo la conversione dall'Inbox; in attesa dell'ok di Matteo al merge, poi QA §139.
+Aggiornato: 2026-12-18 10:09 (Europe/Rome), Claude: `main` con #369 (Calendario e Inbox, QA §139 da fare). In PR dal branch `claude/project-thread-r0a78q`: correzioni della revisione del codice (eventi e attività non doppi su Google, modifica rifiutata che non blocca la coda, turno di scrittura, promemoria, orari fuori scala); in attesa dell'ok di Matteo al merge, poi QA §140.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -22,7 +22,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
-- **Claude:** PR dal branch `claude/project-thread-r0a78q` (Calendario e Inbox); il merge aspetta l'ok di Matteo.
+- **Claude:** PR dal branch `claude/project-thread-r0a78q` (correzioni della revisione del codice); il merge aspetta l'ok di Matteo.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo

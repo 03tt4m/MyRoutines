@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
 import it.matteopinna.myroutines.core.id.UuidV7Generator
 import it.matteopinna.myroutines.core.task.SeriesContent
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.timeOfMinute
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -67,7 +68,7 @@ internal object SeriesEvents {
     /** How Google names one occurrence: the series id and the original start in UTC. */
     fun instanceId(key: String, date: LocalDate, minute: Int, zone: TimeZone): String {
         if (minute == ALL_DAY_MINUTE) return "${googleId(key)}_${date.toString().replace("-", "")}"
-        val time = LocalTime(minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR)
+        val time = timeOfMinute(minute)
         return "${googleId(key)}_${stamp(LocalDateTime(date, time), zone)}"
     }
 
