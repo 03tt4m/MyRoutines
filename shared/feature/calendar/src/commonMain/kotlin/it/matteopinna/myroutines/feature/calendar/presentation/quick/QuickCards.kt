@@ -8,13 +8,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.minuteOfDay
+import it.matteopinna.myroutines.core.time.timeOfMinute
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.presentation.GridPreview
 import it.matteopinna.myroutines.feature.calendar.presentation.toPreview
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 
 private const val HOUR = 60
 private const val TRIP_MINUTES = 30
@@ -176,7 +176,7 @@ internal class QuickCards(
     private fun moreOfNew(draft: QuickDraft) {
         if (draft.type == QuickType.TASK) {
             val at = draft.minute ?: 0
-            val start = LocalDateTime(draft.day ?: return, LocalTime(at / HOUR, at % HOUR))
+            val start = LocalDateTime(draft.day ?: return, timeOfMinute(at))
             viewModel.save(QuickTarget.New(start, draft.minutes), draft, onOpenTask())
         } else {
             val calendar = draft.calendarId.takeIf { draft.type == QuickType.EVENT }

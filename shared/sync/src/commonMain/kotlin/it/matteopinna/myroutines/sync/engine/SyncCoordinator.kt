@@ -128,6 +128,7 @@ class SyncCoordinator(
         return mutex.withLock {
             _status.update { it.copy(running = true) }
             try {
+                if (manual) rows.retryRejected()
                 val report = engine.run()
                 // Publish and merge app state before allowing the Google writers to reconcile it.
                 if (manual || report.uploaded > 0 || report.downloaded > 0) refreshGoogle()

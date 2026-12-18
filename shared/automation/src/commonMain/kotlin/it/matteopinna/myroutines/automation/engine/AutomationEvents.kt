@@ -6,11 +6,11 @@ import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
 import it.matteopinna.myroutines.core.rule.EventStart
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.timeOfMinute
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -94,7 +94,7 @@ internal class AutomationEvents(
     private fun timesBetween(rule: AutomationRule, from: Instant, to: Instant): List<Instant> {
         val minute = rule.trigger.minute ?: return emptyList()
         val zone = zones.current()
-        val time = LocalTime(minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR)
+        val time = timeOfMinute(minute)
         var day: LocalDate = from.toLocalDateTime(zone).date
         val last = to.toLocalDateTime(zone).date
         val found = mutableListOf<Instant>()

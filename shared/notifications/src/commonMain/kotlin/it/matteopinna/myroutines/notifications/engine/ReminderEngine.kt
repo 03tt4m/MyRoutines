@@ -113,7 +113,9 @@ class ReminderEngine internal constructor(
             val (delivered, nextSnooze) =
                 (written as? Outcome.Success)?.value
                     ?: (emptyList<NotificationEntry>() to null)
-            settings.setLastCheck(now)
+            // Only a stored pass moves the mark: after a failed write the same reminders are due again next time.
+            val stored = written is Outcome.Success
+            if (stored) settings.setLastCheck(now)
             val nextReminder = due.firstOrNull { it.dueAt > now }?.dueAt
             val nextDigest = preferences.overdueMinute?.let { digest.nextAt(now, it, zone) }
             Tick(
@@ -125,6 +127,7 @@ class ReminderEngine internal constructor(
                         nextSnooze,
                         nextDigest,
                         now + HORIZON,
+                        (now + RETRY).takeUnless { stored },
                     ) + passes.mapNotNull { it.nextAt }
                 ).min(),
                 stale.ids,
@@ -224,6 +227,7 @@ class ReminderEngine internal constructor(
     private companion object {
         val LOOKBACK = 1.days
         val HORIZON = 1.days
+        val RETRY = 5.minutes
         val RETENTION = 60.days
 
         /** A reminder left unanswered this long is not checked any more: it is old news. */

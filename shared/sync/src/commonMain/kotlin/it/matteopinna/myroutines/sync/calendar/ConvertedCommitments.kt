@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.timeOfMinute
 import it.matteopinna.myroutines.database.Google_copy
 import it.matteopinna.myroutines.database.Google_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -11,7 +12,6 @@ import it.matteopinna.myroutines.database.calendar.recordGoogleCopy
 import it.matteopinna.myroutines.database.task.TaskSync
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -118,7 +118,7 @@ internal class ConvertedCommitments(
 
     private fun fromTask(task: Task, event: Google_event, day: LocalDate, minute: Int): FromTask {
         val start =
-            LocalDateTime(day, LocalTime(minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR))
+            LocalDateTime(day, timeOfMinute(minute))
                 .toInstant(zones.current())
                 .toEpochMilliseconds()
         val usual = if (task.size == "QUICK") QUICK_MINUTES else NORMAL_MINUTES

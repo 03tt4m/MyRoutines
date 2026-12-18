@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -57,12 +58,16 @@ class ReminderSupervisor(
                 if (tick.delivered.isNotEmpty()) poster.post(tick.delivered)
                 poster.scheduleWake(tick.nextAt)
                 tick.nextAt
-            }.onFailure { logger.error("ReminderSupervisor", "Reminder pass failed", it) }
-                .getOrNull()
+            }.getOrElse { error ->
+                logger.error("ReminderSupervisor", "Reminder pass failed", error)
+                // Without a next alarm a failed pass would end the reminders until the app is opened again.
+                (clock.now() + RETRY).also { retryAt -> runCatching { poster.scheduleWake(retryAt) } }
+            }
         }
 
     private companion object {
         val DEBOUNCE = 300.milliseconds
         val MIN_WAIT = 1.seconds
+        val RETRY = 5.minutes
     }
 }

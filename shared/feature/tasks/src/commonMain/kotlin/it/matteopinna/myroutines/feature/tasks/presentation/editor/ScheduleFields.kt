@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import it.matteopinna.myroutines.core.time.timeOfMinute
 import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
@@ -122,7 +123,7 @@ private fun DurationPart(
 @Composable
 internal fun TimeRow(label: String, minute: Int?, onMinute: (Int?) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val time = minute?.let { LocalTime(it / MINUTES_PER_HOUR, it % MINUTES_PER_HOUR) }
+    val time = minute?.let { timeOfMinute(it) }
     LabeledRow(label) {
         TextButton(onClick = { picking = true }) {
             Text(time?.toString() ?: stringResource(Res.string.editor_no_time))

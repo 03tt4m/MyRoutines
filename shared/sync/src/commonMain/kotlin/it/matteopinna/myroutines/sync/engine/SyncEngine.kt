@@ -38,6 +38,7 @@ class SyncEngine(
     private val clock: Clock,
     private val signal: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
 ) {
+    private val upload = SyncUpload(rows, cloud, dispatchers)
     private var lastDeviceUpdate: Long? = null
 
     suspend fun run(): SyncReport {
@@ -63,7 +64,7 @@ class SyncEngine(
             }
         }
 
-        val uploaded = upload(account.uid, token)
+        val uploaded = upload.run(account.uid, token)
         io { rows.markSuccess() }
         registerDevice(account.uid, token)
         return SyncReport(download.changes.size, report.applied, uploaded, report.conflicts)
@@ -86,10 +87,10 @@ class SyncEngine(
     private suspend fun deleteRows(uid: String, token: String) {
         var cursor: CloudCursor? = null
         repeat(MAX_PAGES) {
-            val page = cloud.pull(uid, token, cursor, BATCH_SIZE)
+            val page = cloud.pull(uid, token, cursor, SyncUpload.BATCH_SIZE)
             cloud.delete(uid, token, page.changes.map { it.row }.filter { it.table != CloudResetMarker.TABLE })
             if (page.next != null) cursor = page.next
-            if (page.changes.size < BATCH_SIZE) return
+            if (page.changes.size < SyncUpload.BATCH_SIZE) return
         }
     }
 
@@ -158,23 +159,6 @@ class SyncEngine(
         return Download(changes, cursor)
     }
 
-    private suspend fun upload(uid: String, token: String): Int {
-        var uploaded = 0
-        repeat(MAX_BATCHES) {
-            val batch = io { rows.pending(BATCH_SIZE.toLong()) }
-            if (batch.outboxIds.isEmpty()) return uploaded
-            try {
-                cloud.push(uid, token, rows.deviceId(), rows.schemaVersion, batch.rows)
-            } catch (error: CloudException.Server) {
-                io { rows.markFailed(batch.outboxIds, error.message.orEmpty()) }
-                throw error
-            }
-            io { rows.markSent(batch.outboxIds, batch.rows) }
-            uploaded += batch.rows.size
-        }
-        return uploaded
-    }
-
     private suspend fun registerDevice(uid: String, token: String) {
         val now = clock.now().toEpochMilliseconds()
         if (lastDeviceUpdate?.let { now - it < DEVICE_REFRESH_MS } == true) return
@@ -197,9 +181,6 @@ class SyncEngine(
         const val PAGE_SIZE = 300
         const val MAX_PAGES = 200
 
-        // Firestore accepts 500 writes per commit; smaller batches keep a failed request cheap to retry.
-        const val BATCH_SIZE = 200
-        const val MAX_BATCHES = 50
         const val DEVICE_REFRESH_MS = 6 * 60 * 60 * 1000L
     }
 }

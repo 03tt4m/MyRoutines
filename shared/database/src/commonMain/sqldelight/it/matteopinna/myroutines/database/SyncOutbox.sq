@@ -32,11 +32,28 @@ DELETE FROM sync_outbox WHERE id = ?;
 deleteAll:
 DELETE FROM sync_outbox;
 
+-- A change the cloud refused after being sent alone is set aside (FAILED with attempts at 100): it no longer blocks the
+-- queue behind it, and a manual sync tries it again.
 selectSendable:
-SELECT * FROM sync_outbox WHERE state IN ('PENDING', 'FAILED') ORDER BY priority DESC, id LIMIT ?;
+SELECT * FROM sync_outbox WHERE state = 'PENDING' OR (state = 'FAILED' AND attempts < 100) ORDER BY priority DESC, id LIMIT ?;
+
+countSendable:
+SELECT count(*) FROM sync_outbox WHERE state = 'PENDING' OR (state = 'FAILED' AND attempts < 100);
+
+countRejected:
+SELECT count(*) FROM sync_outbox WHERE state = 'FAILED' AND attempts >= 100;
 
 markFailed:
 UPDATE sync_outbox SET state = 'FAILED', attempts = attempts + 1, last_error = ? WHERE id = ?;
+
+markRejected:
+UPDATE sync_outbox SET state = 'FAILED', attempts = 100, last_error = ? WHERE id = ?;
+
+retryRejected:
+UPDATE sync_outbox SET state = 'PENDING', attempts = 0 WHERE state = 'FAILED' AND attempts >= 100;
+
+deleteRejectedForEntity:
+DELETE FROM sync_outbox WHERE entity_type = ? AND entity_id = ? AND state = 'FAILED' AND attempts >= 100;
 
 deleteForEntity:
 DELETE FROM sync_outbox WHERE entity_type = ? AND entity_id = ?;

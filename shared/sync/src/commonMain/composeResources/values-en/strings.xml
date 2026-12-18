@@ -17,6 +17,7 @@
     <string name="sync_never">Not synced yet</string>
     <string name="sync_last">Last sync: %1$s</string>
     <string name="sync_pending">Changes to send: %1$d</string>
+    <string name="sync_rejected">The cloud refused %1$d changes and they were set aside so the others can continue. Press Sync now to try again.</string>
     <string name="sync_all_sent">All changes are in the cloud</string>
     <string name="sync_wifi_only">Sync in the background only on Wi-Fi</string>
     <string name="sync_wifi_only_hint">When off, background jobs also use mobile data. Manual sync and sync on opening always work. Applies to this device only.</string>

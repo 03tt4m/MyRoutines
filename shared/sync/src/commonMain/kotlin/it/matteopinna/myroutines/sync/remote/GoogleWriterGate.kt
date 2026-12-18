@@ -91,6 +91,7 @@ internal class GoogleWriterGate(
     suspend fun <T> whileOwned(claim: Claim.Distributed, logger: Logger, block: suspend () -> T): T =
         coroutineScope {
             val work = async { block() }
+            var renewedAt = clock.now().toEpochMilliseconds()
             val renewal =
                 launch {
                     while (isActive) {
@@ -100,10 +101,16 @@ internal class GoogleWriterGate(
                                 work.cancel(WriterLeaseLost())
                                 return@launch
                             }
+                            renewedAt = clock.now().toEpochMilliseconds()
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {
                             logger.warn(TAG, "Google writer lease renewal failed: ${error.message}")
+                            // Past this point another device may already hold the lease: stop writing, retry later.
+                            if (clock.now().toEpochMilliseconds() - renewedAt >= LEASE_SAFE_MS) {
+                                work.cancel(WriterLeaseLost())
+                                return@launch
+                            }
                         }
                     }
                 }
@@ -132,6 +139,7 @@ internal class GoogleWriterGate(
     companion object {
         private const val LEASE_MS = 2 * 60 * 1000L
         private const val LEASE_RENEWAL_MS = 30_000L
+        private const val LEASE_SAFE_MS = LEASE_MS - LEASE_RENEWAL_MS
         private const val TAG = "GoogleWriter"
         const val CALENDAR = "calendar"
         const val TASKS = "tasks"

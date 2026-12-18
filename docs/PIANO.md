@@ -1,10 +1,14 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-13 01:22 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-18 10:09 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
+
+**Richiesta di Matteo del 2026-12-18** (correggere tutto ciò che la revisione del codice ha trovato, una PR).
+
+- [x] (2026-12-18, Claude) Id Google deciso prima dell'invio, modifica rifiutata messa da parte, turno di scrittura interrotto se non si rinnova, attività Tasks senza scadenza non doppie, promemoria riprovati, orari fuori scala (QA §140). Resta aperto: la scadenza del turno di scrittura si confronta con l'orologio del dispositivo (usare l'ora del server); la nota di Tasks è locale al dispositivo scrittore.
 
 **Richiesta di Matteo del 2026-12-17** (attività svolte).
 
@@ -24,7 +28,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 - [ ] Routine: cambiare l'orario indicativo sposta anche le volte passate nel Calendario (`RoutineCalendarItems` usa l'orario attuale); le esecuzioni fatte in giorni fuori programma non compaiono. La copia Google di una routine che cambia regola riscrive anche il passato (una sola serie da `ROUTINE_ANCHOR`): andrebbe chiusa la vecchia serie e aperta una nuova.
 - [ ] Eventi MyRoutines: cambiare con Tutti la regola di ripetizione (non toglierla) ricalcola anche le volte passate; Elimina Tutti di una serie iniziata cancella anche il passato. Come Google Calendar, ma contro lo storico: decidere con Matteo se dividere la serie a oggi.
 - [ ] Ritardo automatico (Impostazioni > Attività in ritardo, scelta Automatico): le non fatte passano a oggi e lasciano il giorno originale vuoto; mostrare un segno nel giorno originale.
-- [ ] Orari salvati in minuti trasformati in `LocalTime` senza controllo (`ScheduleFields`, `QuickCards`, `SeriesEvents`, `ConvertedCommitments`, `AutomationEvents`): un valore fuori scala arrivato dalla sync chiude la schermata. Limitarli a 0-1439.
+- [x] (2026-12-18, Claude) Orari salvati in minuti trasformati in `LocalTime` senza controllo (`ScheduleFields`, `QuickCards`, `SeriesEvents`, `ConvertedCommitments`, `AutomationEvents`): un valore fuori scala arrivato dalla sync chiude la schermata. Limitarli a 0-1439.
 - [x] Seconda richiesta del 2026-12-15 (stessa PR #365): Si salta chiude la volta persa a fine giornata e non la ripropone, Resta in ritardo sì, entrambe segnabili dopo dal Calendario; i tragitti prima e dopo un impegno lo seguono quando si sposta o si allunga (in automatico, con Annulla); tipo Tragitto e Tragitto dopo nel riquadro rapido di Calendario e Planner.
 - [ ] Con Si salta, nei giorni in cui l'app non si è aperta la serie non crea le volte intermedie (`SeriesGenerator.latestDue`): quei giorni non lasciano storico. Valutare con Matteo se crearle già chiuse come saltate.
 - [ ] Tragitti collegati: il legame è dedotto da luogo e orario (15 minuti) perché nel database non c'è; un tragitto che si ripete o di Google con serie non si sposta. Se servisse più precisione, salvare il legame.

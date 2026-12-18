@@ -50,11 +50,13 @@ class SyncViewModel(
 ) : ViewModel() {
     val status: StateFlow<SyncStatus> = coordinator.status
     val pending: StateFlow<Long> =
-        rows.observePendingCount().stateIn(
+        rows.observeUnsentCount().stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(STOP_MS),
             0,
         )
+    val rejected: StateFlow<Long> =
+        rows.observeRejectedCount().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), 0)
     val conflicts: StateFlow<List<SyncConflict>> =
         rows.observeConflicts().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
     val messages = MessageQueue()

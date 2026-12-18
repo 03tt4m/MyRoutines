@@ -62,7 +62,7 @@ abstract class GoogleTasksFixture {
             settings,
             TaskLinkSync(database, api, store, writer, placement),
             imports,
-            TasksUpload(database, api, store, placement),
+            TasksUpload(database, api, store, placement, TaskInsertMarker(memory)),
             TasksListMove(database, api, store),
             ProjectLists(database, api, store),
             clock,
