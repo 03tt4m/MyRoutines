@@ -1,6 +1,6 @@
 # ADR 0051: luoghi dagli eventi di Google Calendar
 
-Stato: proposto (2026-12-11, Claude), su richiesta di Matteo dello stesso giorno ("i luoghi inseriti da GCal devono essere convertiti in luoghi nell'app"). Diventa accettato con il suo ok al merge. Estende l'ADR 0050.
+Stato: proposto (2026-12-11, Claude), su richiesta di Matteo dello stesso giorno ("i luoghi inseriti da GCal devono essere convertiti in luoghi nell'app"). Accettato con il merge di Matteo (#340). Estende l'ADR 0050.
 
 - Dopo ogni sincronizzazione del calendario riuscita, l'app guarda il campo luogo degli eventi Google ancora da venire, solo dei calendari scelti e con dettagli completi. Link e testi sotto i 3 caratteri non contano. Un testo che è già un luogo salvato (nome o indirizzo) non si cerca.
 - Il testo si cerca con il servizio dell'ADR 0050. Si accetta un risultato solo se è sicuro: ha via e comune, e il testo nomina quella via o quell'attività senza dubbi sulla sede.

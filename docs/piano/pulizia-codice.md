@@ -438,7 +438,7 @@ Per aggiornare il piano dopo qualche settimana, con i comandi usati qui:
 
 ## 9. File lunghi e revisione del 2026-12-05
 
-[x] (2026-12-05, Claude, blocchi 1-7) Richiesta di Matteo: nessun file oltre le 200 righe. Al 2026-12-05 nessun file Kotlin supera il limite; mantenerlo nelle prossime task.
+[x] (2026-12-05, Claude, blocchi 1-7) Richiesta di Matteo: nessun file oltre le 200 righe. Al 2026-12-05 nessun file Kotlin supera il limite; mantenerlo nelle prossime task. Al 2026-12-18 sedici file lo superano di nuovo (vedi PIANO.md, "In corso"): da dividere alla prossima modifica.
 
 Rilievi della revisione: corretti il 2026-12-05 il segnale in tempo reale di Calendar, la scelta sugli eventi Google in serie e i payload ridotti in coda di sync. Restano:
 

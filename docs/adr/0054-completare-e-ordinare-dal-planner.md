@@ -1,6 +1,6 @@
 # 0054. Completare dal Planner e dal Calendario, e ordinare le priorità a mano
 
-Data: 2026-12-11. Stato: proposta (richiesta di Matteo; accettata con il merge).
+Data: 2026-12-11. Stato: accettata (richiesta di Matteo; accettata con il merge #343).
 
 ## Contesto
 

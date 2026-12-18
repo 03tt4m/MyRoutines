@@ -11,9 +11,9 @@ MyRoutines gira su Android e Windows, è local-first, funziona offline e non dev
 - Kotlin Multiplatform 2.4.21, con target Android e desktop JVM.
 - Compose Multiplatform 1.12.2 per la UI condivisa. Material3 `1.12.0-alpha03`, la versione abbinata a CMP 1.12 nella documentazione JetBrains.
 - Android Gradle Plugin 9.3.1 con `com.android.kotlin.multiplatform.library` per i moduli condivisi. È l'AGP più recente testato con Kotlin 2.4.2x.
-- Gradle 9.7.0, JDK 21 per la build, bytecode Java 17.
+- Gradle 9.9.3 (wrapper), JDK 21 per la toolchain di compilazione e bytecode Java 17; il daemon Gradle gira su JDK 25 (`gradle/gradle-daemon-jvm.properties`).
 - SQLDelight 2.4.1 su SQLite (dialetto 3.38), driver Android e JDBC.
-- Koin 4.2 per la DI, solo ai bordi: il dominio non chiama il container.
+- Koin 4.2.2 per la DI, solo ai bordi: il dominio non chiama il container.
 - Coroutines e Flow. ViewModel con StateFlow immutabile.
 - Ktor e Kotlin Serialization quando arrivano sync e integrazioni.
 - Spotless con ktlint per lo stile del codice.

@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-18 10:09 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-18 10:30 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -34,7 +34,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 - [ ] Tragitti collegati: il legame è dedotto da luogo e orario (15 minuti) perché nel database non c'è; un tragitto che si ripete o di Google con serie non si sposta. Se servisse più precisione, salvare il legame.
 - [ ] Altri ambiti con coroutine senza gestore degli errori: `FocusShortcuts` è coperto dallo scope dell'app, restano `QuickTiles.onStartListening`, `SyncTriggers`, `ShareActivity`.
 
-**Richiesta di Matteo del 2026-12-13:** preparare la PR di rilascio `0.13.3-alpha.4`, dopo la pubblicazione di `0.13.3-alpha.3`. Il fix per gli eventi che finiscono a mezzanotte è già unito con la #363; il changelog è consolidato e il bump versione è nella PR. **Stato:** [x] (2026-12-13, Codex, #364), in bozza. Revisione e merge di Matteo; il workflow Release resta a Matteo.
+**Richiesta di Matteo del 2026-12-13:** preparare la PR di rilascio `0.13.3-alpha.4`, dopo la pubblicazione di `0.13.3-alpha.3`. Il fix per gli eventi che finiscono a mezzanotte è già unito con la #363; il changelog è consolidato e il bump versione è nella PR. **Stato:** [x] (2026-12-13, Codex, #364 unita); `0.13.3-alpha.4` pubblicata da Matteo il 2026-12-13. Seguita da `0.13.3-alpha.5` (2026-12-15, #366), pubblicata lo stesso giorno.
 
 **Bug segnalato da Matteo il 2026-12-13:** un evento che finisce alle 00:00 del giorno dopo viene mostrato anche in quel giorno nella sezione Oggi. **Stato:** [x] (2026-12-13, Codex, #363); QA manuale su Oggi ancora da fare.
 
@@ -56,28 +56,28 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 **Richiesta di Matteo del 2026-12-11** (Planner e tragitti, modifica rapida, ripetizioni, luoghi, storico, Settimana, checklist, routine, menu): **Stato:** [x] (2026-12-11, Claude, #332 unita). Seguiti (avvisi sugli spostamenti, Annulla sulle serie, calendario rapido): [x] (#333 unita). Partenza, soluzioni agli avvisi, Calendario e Settimana: [x] (#334 unita). Tragitto che spariva alla conferma: [x] (2026-12-11, Claude, #336 unita).
 
-**Richiesta di Matteo del 2026-12-08:** correzioni dalle sue prove sulla 0.9.0-alpha.2 (`docs/20261208_Problematiche_MyRoutines.md`, non ancora nel repository). Prima i bug bloccanti.
+**Richiesta di Matteo del 2026-12-08:** correzioni dalle sue prove sulla 0.9.0-alpha.2 ([docs/20261208_Problematiche_MyRoutines.md](20261208_Problematiche_MyRoutines.md)). Prima i bug bloccanti.
 
 | # | Lavoro | Stato |
 |---|---|---|
-| A0 | Blocco 0: crash categoria, indietro Android, scorciatoie Windows, suoni timer, permessi, scorciatoie dall'icona, trascinamento | [x] (2026-12-08, Claude, branch `claude/project-thread-m6ikyj`), in attesa del merge |
+| A0 | Blocco 0: crash categoria, indietro Android, scorciatoie Windows, suoni timer, permessi, scorciatoie dall'icona, trascinamento | [x] (2026-12-08, Claude, #263-#264) |
 | A0.1 | Conferma di uscita dagli editor con modifiche non salvate (tasto indietro e chiusura) | [x] (2026-12-08, Claude, con A2.1) |
-| A2.1 | Blocco 2: dettaglio separato dalla modifica, Salva e Annulla (punti 31 e 32) | [x] (2026-12-08, Claude, branch `claude/project-thread-u2q09i`), in attesa del merge |
-| A2.2 | Blocco 2: creare tag, progetti e luoghi dal selettore (punto 29) | [x] (2026-12-08, Claude), in attesa del merge |
+| A2.1 | Blocco 2: dettaglio separato dalla modifica, Salva e Annulla (punti 31 e 32) | [x] (2026-12-08, Claude, #268-#269) |
+| A2.2 | Blocco 2: creare tag, progetti e luoghi dal selettore (punto 29) | [x] (2026-12-08, Claude, #265-#269) |
 | A2.3 | Blocco 2: controlli in tempo reale e durate in ore e minuti ovunque (33, 39) | [x] (2026-12-08, Claude); restano in minuti passi delle routine, campi personalizzati di durata, timer e registrazione attività |
 | A2.4 | Blocco 2: ora sulle scadenze, da verificare dove manca dopo il blocco 1 (30) | [x] per le attività (blocco 1); progetti, tappe e obiettivi da valutare con Matteo |
 | A2.5 | Blocco 2: campi su richiesta, tempo stimato e registrato accanto al nome, campi personalizzati per elemento (61, 65, 77) | [x] (2026-12-08, Claude), blocco 2 completo; campi personalizzati sugli eventi non fatti |
-| A2.6 | Blocco 2: zona pericolosa per le cancellazioni definitive, apostrofi con la barra nei testi (114, 69) | [x] (2026-12-08, Claude, in locale in attesa del merge di PR 265) |
+| A2.6 | Blocco 2: zona pericolosa per le cancellazioni definitive, apostrofi con la barra nei testi (114, 69) | [x] (2026-12-08, Claude, #265-#269) |
 | A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [x] (2026-12-08, Claude, scelta di Matteo: vale sempre nella schermata) |
-| A3 | Blocco 3: Planner (disposizione, dettaglio senza uscire, trascinamento, orari senza proposte, colori, livelli, anticipabili, bloccate, quando è stata fatta) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge. Tragitti e controllo dei luoghi nel blocco 7 |
-| A4 | Blocco 4: checklist (livelli, sezioni, trascinamento, svuotamento) e progetti (obiettivi separati, panoramica con sottoprogetti, chiusura, file su Drive) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge |
+| A3 | Blocco 3: Planner (disposizione, dettaglio senza uscire, trascinamento, orari senza proposte, colori, livelli, anticipabili, bloccate, quando è stata fatta) | [x] (2026-12-08, Claude, #290). Tragitti e controllo dei luoghi nel blocco 7 |
+| A4 | Blocco 4: checklist (livelli, sezioni, trascinamento, svuotamento) e progetti (obiettivi separati, panoramica con sottoprogetti, chiusura, file su Drive) | [x] (2026-12-08, Claude, #290) |
 | A4.1 | Collegare una checklist a un progetto (punto 70; le routine si collegano già da Documenti) | [x] fatto (#272) |
 | A5 | Blocco 5: routine (storico, rapide, esecuzione, cambio giorni; punti 25-27, 87, 95) e attività ripetute (78-80) | [x] (#273) |
 | A6 | Blocco 6: obiettivi a condizioni, registra tempo, tutto modificabile, nuovo tag (punti 38, 39, 82-86, 97) | [x] (#274) |
 | A7 | Blocco 7: tragitti automatici, sveglia e partenza, spostamenti con conferma (punti 19, 89, 90, 109) | [x] (#275) |
 | A8 | Blocco 7b: mezzi di viaggio (auto, bici, a piedi, treno, aereo, nave) e attività vicine suggerite nella scheda spostamenti | [x] (#276) |
 | A9 | Blocco 8: modifica delle voci dell'Inbox, Appunti (nuova nota, rimetti in Inbox, trasforma in attività), ricerca su appunti e checklist (punti 21, 22, 40-42). Restano allegati su Drive e note con formattazione, suggerimenti di conversione migliori | [x] (#277) |
-| A10 | Blocco 9, parte 1: suono dei promemoria e del timer scelto nelle impostazioni di sistema, avviso di fine timer che si toglie da solo, indicazione del dispositivo che ha avviato il timer (punti 5, 92, 93). Restano audio ambientale, un solo dispositivo che suona (punto 20), reattività della sync | [x] (2026-12-09, Claude), in attesa del merge |
+| A10 | Blocco 9, parte 1: suono dei promemoria e del timer scelto nelle impostazioni di sistema, avviso di fine timer che si toglie da solo, indicazione del dispositivo che ha avviato il timer (punti 5, 92, 93). Restano audio ambientale, un solo dispositivo che suona (punto 20), reattività della sync | [x] (2026-12-09, Claude, unito) |
 | A11 | Blocco 9, parte 2: un solo dispositivo suona (`ringer_device_id`, "Passa a questo dispositivo", l'altro fa da riserva dopo 30 s), attesa della sincronizzazione dopo una modifica da 5 s a 1 s | [x] (2026-12-09, Claude) |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [x] (2026-12-09, Claude); da provare con un account Google vero (QA-manuale §73) |
 
@@ -88,7 +88,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | C1 | Calendario: anteprima in tempo reale del nuovo evento, crea trascinando, ridimensiona dal bordo, orari passati consentiti | [x] (2026-12-09, Claude), nella PR di C1-C3 |
 | C2 | Colori Google nei due sensi: colorId 1-11 letto e inviato, nomi e categorie dei colori nelle Impostazioni, categoria che colora le copie (colori liberi del sito non esposti dalle API) | [x] (2026-12-09, Claude), nella PR di C1-C3 |
 | C3 | Retroattivo: Calendario e Planner accettano orari passati; il registro manuale del Timer li accettava già | [x] (2026-12-09, Claude), nella PR di C1-C3; resta il modulo "segna fatta con data e ora" per le attività rapide |
-| C4 | Planner: trascinamento delle attività sulla griglia, ri-modifica dopo la conferma, luoghi semi-automatici (raggruppamento proposto, scelta confermata dall'utente) | [ ] |
+| C4 | Planner: trascinamento delle attività sulla griglia, ri-modifica dopo la conferma, luoghi semi-automatici (raggruppamento proposto, scelta confermata dall'utente) | [ ] il trascinamento c'è (`UnplacedTray`, `PriorityDrag`, blocco 3); ri-modifica dopo la conferma e luoghi semi-automatici non verificati nel codice: da chiudere o ridefinire con Matteo |
 | C5 | Grafica fedele ai mockup: controllate a schermo su Windows tutte le schermate (Oggi a schede, Filtri con contatore in Attività, Impostazioni, Calendario, Timer, Routine, Statistiche, Checklist, Luoghi, Notifiche, Progetti, Settimana, Revisione); smartphone e tablet visti con lo stile mobile su finestra ridimensionata (l'emulatore Android non parte: manca l'accelerazione). Resta da vedere sul telefono vero (barre di sistema, tocco) | [x] (2026-12-09, Claude) |
 | C6 | Impostazioni da zero: 7 gruppi (Account e servizi, Aspetto, Pianificazione, Notifiche e suoni, Sicurezza e privacy, Dati, Desktop e Info), Google Calendar e Google Tasks in un'unica sottosezione, Gmail fuori | [x] (2026-12-09, Claude) per la struttura; grafica delle pagine con C5 |
 
@@ -96,13 +96,13 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 | # | Lavoro | Stato |
 |---|---|---|
-| D1 | Editor in pagine separate (Attività, Progetti, Obiettivi, Routine, Checklist, Calendario), creazione essenziale con "Aggiungi altro", tappe in pagina, liste a tutta larghezza | [x] (2026-12-09, Claude), in PR. Restano passi routine e voci checklist in pagina propria |
-| D2 | Luoghi: togliere "Luogo successivo", luoghi codificati anche negli eventi, indirizzo libero o luogo salvato, luogo salvato come indirizzo su Google Calendar | [ ] |
-| D3 | Planner: ore riservate visibili con etichetta, modificabili, anche nel Calendario e lette dal Planner, con luogo; "da dove inizio"; spostamenti subito nel calendario (evento Google, calendario e colore scelti nelle impostazioni) con approvazione; attività proposta nello stesso luogo prima di un impegno | [ ] |
-| D4 | Oggi: Attività completate, linea "adesso", barra "ora", pannello laterale con dettaglio (doppio tocco apre Calendario o Attività) | [ ] |
-| D5 | Calendari Google: barretta sottile del calendario più colore evento; conferma unica prima di eliminare, elimina da app e Google insieme o solo dall'app | [ ] |
-| D6 | Sync: scrittura automatica verso Google Calendar e Tasks, lettura a richiesta e ogni N minuti; verifica import/export attività; attività normali e rapide solo Task (max 15 min), con durata in Google Calendar | [ ] |
-| D7 | Esecuzione Routine e Checklist in pagina dedicata (routine a passi, checklist a elenco) | [ ] |
+| D1 | Editor in pagine separate (Attività, Progetti, Obiettivi, Routine, Checklist, Calendario), creazione essenziale con "Aggiungi altro", tappe in pagina, liste a tutta larghezza | [x] (2026-12-09, Claude, #293). Restano passi routine e voci checklist in pagina propria |
+| D2 | Luoghi: togliere "Luogo successivo", luoghi codificati anche negli eventi, indirizzo libero o luogo salvato, luogo salvato come indirizzo su Google Calendar | [x] (2026-12-09, Claude, #294) |
+| D3 | Planner: ore riservate visibili con etichetta, modificabili, anche nel Calendario e lette dal Planner, con luogo; "da dove inizio"; spostamenti subito nel calendario (evento Google, calendario e colore scelti nelle impostazioni) con approvazione; attività proposta nello stesso luogo prima di un impegno | [x] (2026-12-09, Claude, #298 e #303) |
+| D4 | Oggi: Attività completate, linea "adesso", barra "ora", pannello laterale con dettaglio (doppio tocco apre Calendario o Attività) | [x] (2026-12-09, Claude, #299) |
+| D5 | Calendari Google: barretta sottile del calendario più colore evento; conferma unica prima di eliminare, elimina da app e Google insieme o solo dall'app | [x] (2026-12-09, Claude, #300) |
+| D6 | Sync: scrittura automatica verso Google Calendar e Tasks, lettura a richiesta e ogni N minuti; verifica import/export attività; attività normali e rapide solo Task (max 15 min), con durata in Google Calendar | [x] (2026-12-09, Claude, #301) |
+| D7 | Esecuzione Routine e Checklist in pagina dedicata (routine a passi, checklist a elenco) | [x] (2026-12-09, Claude, #302) |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
 
@@ -111,7 +111,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | M1 | Serie Google: "Questo e i successivi" (ADR 0008) | [x] (2026-12-06, Claude, #216) |
 | M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [x] (2026-12-06, Claude, #217, [ADR 0021](adr/0021-sync-versioni-diverse.md) strada B) |
 | M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [x] (2026-12-06, Claude, #218); il resto in "Più avanti" |
-| M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`): tutti risolti, baseline vuota; in attesa del merge |
+| M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [x] (2026-12-06, Claude, #218-#219): tutti risolti, baseline vuota |
 
 **Richiesta di Matteo del 2026-12-06:** quattro funzioni posticipate, una alla volta e con una PR ciascuna.
 
@@ -119,7 +119,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 |---|---|---|
 | 7 | Attività e routine avanzate ([ADR 0022](adr/0022-attivita-routine-avanzate.md)) | [x] (2026-12-06, Claude, #220) |
 | 4 | Motore Trigger e Azioni con escalation dei promemoria (S12, [ADR 0023](adr/0023-automazioni-escalation.md)) | [x] (2026-12-06, Claude, #221) |
-| 6 | Obiettivi avanzati: insiemi annidati, bonus e massimo, collegamenti con parola, riquadri ([ADR 0025](adr/0025-obiettivi-avanzati.md)) | [x] (2026-12-06, Claude, branch `claude/project-thread-aom4xz`), in attesa del merge |
+| 6 | Obiettivi avanzati: insiemi annidati, bonus e massimo, collegamenti con parola, riquadri ([ADR 0025](adr/0025-obiettivi-avanzati.md)) | [x] (2026-12-06, Claude, #222-#223) |
 | 8 | Inbox: tipi idea, nota, link e riferimento, più i suggerimenti ([ADR 0024](adr/0024-inbox-appunti-suggerimenti.md)) | [x] (2026-12-06, Claude, #222) |
 
 **Richiesta di Matteo del 2026-12-07:** due funzioni posticipate, una alla volta e con una PR ciascuna, nell'ordine.
@@ -129,9 +129,9 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | 9 | Timer a intervalli e progressivi, profili audio ([ADR 0027](adr/0027-timer-intervalli-progressivi.md)) | [x] (2026-12-07, Claude, #227) |
 | 10 | Widget configurabili, scorciatoie Android personalizzate e resto dell'accessibilità ([ADR 0028](adr/0028-widget-scorciatoie-accessibilita.md)) | [x] (2026-12-07, Claude, #228) |
 | 11 | Mini finestra Windows completa e file di testo verso l'Inbox | [x] (2026-12-07, Claude, #229) |
-| 12 | File non di testo verso l'Inbox, su Google Drive ([ADR 0029](adr/0029-file-allegati-inbox.md)) | [x] (2026-12-07, Claude, branch `claude/project-thread-6vkeyz`), in attesa del merge |
+| 12 | File non di testo verso l'Inbox, su Google Drive ([ADR 0029](adr/0029-file-allegati-inbox.md)) | [x] (2026-12-07, Claude, #229-#230) |
 
-**In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
+**In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06). Controllo del 2026-12-18: 16 file Kotlin superano di nuovo le 200 righe (da 202 a 261, otto sono test: `wc -l` sui file di `git ls-files '*.kt'`); la regola vale a ogni modifica (REGOLE §3), quindi vanno divisi alla prossima modifica, oppure in una PR di sola divisione se Matteo la chiede.
 
 Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incrementale approvata da Matteo il 2026-12-04 (analisi del codice dello stesso giorno, tra i file di progetto, fuori dal repository): nessuna riscrittura, comportamento invariato, test prima e dopo.
 
@@ -193,10 +193,10 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/47.sqm`: il database è alla versione 48. Una nuova migrazione si chiama `48.sqm` e porta il database a 49.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 14`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 6`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/64.sqm`: il database è alla versione 65. Una nuova migrazione si chiama `65.sqm` e porta il database a 66.
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 15`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 6`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 9`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
-- Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
+- Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:automation`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
 - Il fuso dell'utente si chiede a `ZoneProvider` (`shared/core/.../core/time`), senza valori predefiniti: i binding Koin usano `get()` espliciti e un default nasconderebbe l'errore. Nei composable: `koinInject<ZoneProvider>()`.
 - Git tratta come binario un file di testo salvato in UTF-16: un "Bin" nel diff di un `.md` o `.kt` è un errore di codifica.
@@ -314,14 +314,14 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 ## Più avanti
 
 - Decisioni di Matteo del 2026-12-07: le prove con TalkBack e Narrator non servono (unico utente). Tutti i punti rimandati qui sotto vanno fatti, una PR per blocco.
-- Privacy Center (S11): fatto (2026-12-07, Claude). Da decidere con Matteo la cancellazione dei dati nel cloud dall'app; la cifratura locale è scartata per ora.
+- Privacy Center (S11): fatto (2026-12-07, Claude). Da decidere con Matteo la cancellazione dei dati nel cloud dall'app; la cifratura locale è scartata (decisione di Matteo, 2026-12-07: database in chiaro, nessun PIN proprio, solo la protezione del dispositivo).
 - Decisioni di Matteo del 2026-12-01: Duplica con nuove date (S6, fatto il 2026-12-07, Claude), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
 - Spec §6: tutto fatto, suono ambientale compreso il 2026-12-07 (ADR 0035; audio personale e volume fatti il 2026-12-07, Claude, ADR 0033). Spec §12: aree disattivabili, file delle impostazioni, precedenza per progetto e punti fatti (2026-12-07, Claude, ADR 0039).
 - Spec §8: tragitto con openrouteservice fatto (2026-12-07, Claude, ADR 0041); Matteo deve creare la sua chiave.
 - Spec §9: collegamenti per modelli e tappe condizionali fatti (2026-12-07, Claude, ADR 0037).
 - Spec §3: occorrenze in anticipo per le serie dal completamento fatte (2026-12-07, Claude). Fatti anche (2026-12-07, Claude, ADR 0043): nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
 - Spec §4: varianti personalizzate e criteri per quantità, risultato o composti fatti (2026-12-07, Claude, ADR 0036).
-- Sync: merge per campo e revoca sui segnali fatti (2026-12-07, Claude, ADR 0042); Matteo deve pubblicare `firebase/database.rules.json`. Cifratura end-to-end da valutare.
+- Sync: merge per campo e revoca sui segnali fatti (2026-12-07, Claude, ADR 0042); Matteo deve pubblicare `firebase/database.rules.json`. La cifratura end-to-end è scartata (decisione di Matteo, 2026-12-07).
 
 - Spec §5: scelta delle colonne CSV e sovrapposizioni nelle Statistiche fatte (2026-12-07, Claude, ADR 0038).
 

@@ -1,6 +1,6 @@
 # 0053. Le impostazioni viaggiano tra i dispositivi, salvo quelle della macchina
 
-Data: 2026-12-11. Stato: proposta (richiesta di Matteo: le impostazioni si sincronizzano; accettata con il merge, che conferma anche le esclusioni).
+Data: 2026-12-11. Stato: accettata (richiesta di Matteo: le impostazioni si sincronizzano; accettata con il merge #342, che conferma anche le esclusioni).
 
 ## Contesto
 
