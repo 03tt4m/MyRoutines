@@ -313,6 +313,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## Più avanti
 
+- Ricerca di errori (richiesta di Matteo del 2026-12-18): una sessione di sola analisi con il modello più potente, che produce un rapporto e non corregge codice. Istruzioni in [piano/ricerca-errori.md](piano/ricerca-errori.md). Dopo il rapporto, Matteo sceglie cosa correggere e ogni correzione diventa un punto qui.
 - Decisioni di Matteo del 2026-12-07: le prove con TalkBack e Narrator non servono (unico utente). Tutti i punti rimandati qui sotto vanno fatti, una PR per blocco.
 - Privacy Center (S11): fatto (2026-12-07, Claude). Da decidere con Matteo la cancellazione dei dati nel cloud dall'app; la cifratura locale è scartata (decisione di Matteo, 2026-12-07: database in chiaro, nessun PIN proprio, solo la protezione del dispositivo).
 - Decisioni di Matteo del 2026-12-01: Duplica con nuove date (S6, fatto il 2026-12-07, Claude), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
