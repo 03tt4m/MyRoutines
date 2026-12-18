@@ -20,6 +20,9 @@ interface WindowsIntegration {
 
     /** Keys typed in the main window, whatever has the focus. */
     val keys: WindowKeys
+
+    /** Releases (true) or registers again (false) the global shortcuts while a new one is recorded. */
+    fun setShortcutsPaused(paused: Boolean) = Unit
 }
 
 /**

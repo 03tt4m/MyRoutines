@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.lock.AppLockRepository
 import it.matteopinna.myroutines.core.storage.SettingDefinition
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.feature.analytics.data.StoreStatisticsLayout
+import it.matteopinna.myroutines.feature.calendar.data.ApprovedOverlaps
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.GoogleAttendance
 import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
@@ -86,6 +87,7 @@ internal object SettingKeys {
     val statisticsOverlap = SettingDefinition(StoreStatisticsLayout.COUNT_ONCE, SettingScope.SHARED)
     val taskSavedViews = SettingDefinition(SavedViewStore.KEY, SettingScope.SHARED)
     val calendarConflictConfirmation = SettingDefinition(ConflictConfirmationSettings.KEY, SettingScope.SHARED)
+    val approvedOverlaps = SettingDefinition(ApprovedOverlaps.KEY, SettingScope.SHARED)
     val googleAttendance = SettingDefinition(GoogleAttendance.KEY, SettingScope.SHARED)
     val projectLabels = SettingDefinition(ProjectLabels.KEY, SettingScope.SHARED)
 
@@ -143,6 +145,7 @@ internal object SettingKeys {
             projectParentCompletion,
             taskSavedViews,
             calendarConflictConfirmation,
+            approvedOverlaps,
             googleAttendance,
             projectLabels,
         ) + googleCopy + googleTasks

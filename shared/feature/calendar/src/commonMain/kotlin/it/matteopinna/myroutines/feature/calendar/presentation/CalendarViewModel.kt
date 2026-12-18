@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.feature.calendar.data.ApprovedOverlaps
 import it.matteopinna.myroutines.feature.calendar.data.TripNotice
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
@@ -19,6 +20,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.OverlapApprovals
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.tripNoticesFor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -75,31 +77,23 @@ class CalendarViewModel(
 
     private val zone: TimeZone get() = zones.current()
 
+    private val overlaps = OverlapApprovals(ApprovedOverlaps(settings), queue, viewModelScope, clock, zones)
+
+    internal fun approveOverlap(day: LocalDate, notice: TripNotice) = overlaps.approve(day, notice)
+
     private val now: Flow<LocalDateTime> = minuteTicks(clock, zones)
 
     private val days: Flow<List<LocalDate>> =
         combine(view.filterNotNull(), anchor) { view, anchor -> visibleDays(view, anchor) }.distinctUntilChanged()
 
-    private val items: Flow<List<CalendarItem>> =
-        days.flatMapLatest { days ->
-            val from = days.first()
-            val to = days.last()
-            val currentZone = zone
-            combine(
-                events.observeBetween(from.minus(1, DateTimeUnit.DAY), to.plus(1, DateTimeUnit.DAY)).map { list ->
-                    list.flatMap { it.toItems(from, to, currentZone) }
-                },
-                feed.observe(from, to, currentZone),
-                reserved.items(days),
-            ) { own, others, reserved ->
-                (own + others + reserved).sortedWith(compareBy({ !it.allDay }, { it.start }, { it.title }))
-            }
-        }
+    private val items: Flow<List<CalendarItem>> = shownItems(days, events, feed, reserved) { zone }
 
     /** What on screen leaves no time to get around. */
     internal val tripNotices: StateFlow<Map<LocalDate, List<TripNotice>>> =
-        tripNoticesFor(days, items, planner, places, now)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
+        overlaps
+            .hiding(tripNoticesFor(days, items, planner, places, now)) { all, approved ->
+                all.mapValues { (day, list) -> overlaps.hide(day, list, approved) }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
     /** Google commitments from today on, in order, for the list (ADR 0046). */
     val commitments: StateFlow<List<CalendarItem>> =

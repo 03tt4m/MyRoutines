@@ -1,0 +1,1 @@
+- Negli avvisi del Planner e del Calendario sulle sovrapposizioni c'è «Approva sovrapposizione»: l'avviso sparisce per quel giorno, con Annulla.

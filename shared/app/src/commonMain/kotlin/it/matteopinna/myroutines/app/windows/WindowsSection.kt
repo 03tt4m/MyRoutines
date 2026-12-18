@@ -68,7 +68,7 @@ internal fun WindowsSection(
         verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
     ) {
         if (showShortcuts) {
-            ShortcutsEditor(current.shortcuts, states, rejected, viewModel)
+            ShortcutsEditor(current.shortcuts, states, rejected, viewModel, integration)
         }
         if (showStartup) {
             ChoiceRow(
@@ -131,6 +131,7 @@ private fun ShortcutsEditor(
     states: Map<ShortcutAction, ShortcutState>,
     rejected: ShortcutChange?,
     viewModel: WindowsSettingsViewModel,
+    integration: WindowsIntegration,
 ) {
     var recording by remember { mutableStateOf<ShortcutAction?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
@@ -145,11 +146,16 @@ private fun ShortcutsEditor(
                 action = action,
                 chord = bindings.chordFor(action),
                 state = states[action],
-                recording = recording == action,
-                onStartRecording = {
+                onChange = {
                     viewModel.onRecordingStarted()
                     recording = action
                 },
+            )
+        }
+        recording?.let { action ->
+            ShortcutRecorderDialog(
+                action = action,
+                integration = integration,
                 onRecorded = { chord ->
                     viewModel.onShortcutRecorded(action, chord)
                     recording = null

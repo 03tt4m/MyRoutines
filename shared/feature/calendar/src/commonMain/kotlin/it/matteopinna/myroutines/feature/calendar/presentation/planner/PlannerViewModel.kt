@@ -12,7 +12,9 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.data.ApprovedOverlaps
 import it.matteopinna.myroutines.feature.calendar.data.AutoTrips
+import it.matteopinna.myroutines.feature.calendar.data.TripNotice
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -65,6 +67,7 @@ class PlannerViewModel(
     places: PlaceRepository? = null,
     taskSeries: TaskSeries? = null,
     autoTrips: AutoTrips? = null,
+    approvedOverlaps: ApprovedOverlaps? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -77,41 +80,27 @@ class PlannerViewModel(
     private val replanDismissed = MutableStateFlow(false)
     private val revision = MutableStateFlow(0)
     private val zone: TimeZone get() = zones.current()
+    private val overlaps = OverlapApprovals(approvedOverlaps, queue, viewModelScope, clock, zones)
     private val inputs = PlannerInputs(events, feed, google, source, clock, zones, goals, routines, places)
     private val weights: Flow<ScoreWeights> = source.observeWeights()
 
     // Asking again reads everything anew, the clock included.
     val state: StateFlow<PlannerUiState?> =
         revision
-            .flatMapLatest { asked -> built().map { it.copy(revision = asked) } }
-            .combine(
+            .flatMapLatest { asked ->
+                plannerStates(day, inputs, excluded, weights) { zone }.map { it.copy(revision = asked) }
+            }.combine(
                 replanDismissed,
             ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+            .let { built ->
+                overlaps.hiding(built) { state, approved ->
+                    state.copy(tripAlerts = overlaps.hide(state.day, state.tripAlerts, approved))
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    private fun built(): Flow<PlannerUiState> =
-        combine(
-            combine(
-                day,
-                inputs.dayData(day),
-                inputs.candidates,
-                excluded,
-                inputs.now,
-            ) { selected, data, candidates, off, time ->
-                BuildParams(selected, data, candidates, off, time)
-            },
-            weights,
-        ) { params, weights ->
-            buildPlannerState(
-                params.day,
-                params.data,
-                params.candidates,
-                weights,
-                params.excludedIds,
-                params.now,
-                zone,
-            )
-        }
+    fun approveOverlap(notice: TripNotice) {
+        state.value?.let { overlaps.approve(it.day, notice) }
+    }
 
     /** Works the plan out again, as after any change, and brings back what was put aside. */
     fun refresh() {

@@ -94,4 +94,26 @@ class HotkeysTest {
                     .toSet(),
             )
         }
+
+    @Test
+    fun pausingReleasesEveryShortcutAndResumingRegistersThemAgain() =
+        runTest(UnconfinedTestDispatcher()) {
+            val backend = FakeBackend()
+            val manager = manager(backend)
+            val bindings = MutableStateFlow(ShortcutBindings())
+            manager.start(bindings)
+
+            manager.setPaused(true)
+            assertEquals(0, backend.registered.size)
+
+            // A change made while recording is kept for later, not registered under the recorder.
+            val custom = KeyChord(ctrl = true, alt = true, key = "Y")
+            bindings.value =
+                (ShortcutBindings().assign(ShortcutAction.TODAY, custom) as ShortcutChange.Applied).bindings
+            assertEquals(0, backend.registered.size)
+
+            manager.setPaused(false)
+            assertEquals(ShortcutAction.entries.size, backend.registered.size)
+            assertEquals(custom, backend.registered[ShortcutAction.TODAY.ordinal])
+        }
 }

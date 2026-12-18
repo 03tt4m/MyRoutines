@@ -54,6 +54,8 @@ internal fun startShortcuts(
             override val shortcutStates: StateFlow<Map<ShortcutAction, ShortcutState>> = hotkeys.states
             override val sync: SyncQuickAction = quickSync
             override val keys = WindowKeys()
+
+            override fun setShortcutsPaused(paused: Boolean) = hotkeys.setPaused(paused)
         }
     return DesktopShortcuts(hotkeys, shortcutCommands, integration)
 }

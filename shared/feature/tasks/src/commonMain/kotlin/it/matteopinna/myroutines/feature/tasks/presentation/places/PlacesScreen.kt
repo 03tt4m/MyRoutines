@@ -61,6 +61,7 @@ fun PlacesScreen(
     var title by rememberSaveable { mutableStateOf("") }
     var address by rememberSaveable(stateSaver = AddressSaver) { mutableStateOf(PostalAddress()) }
     var deleting by remember { mutableStateOf<Place?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
     // A place saved before addresses were required: its address is looked up from here.
     var completing by remember { mutableStateOf<Place?>(null) }
     val search = koinInject<PlaceSearch>()
@@ -85,7 +86,7 @@ fun PlacesScreen(
             if (waiting.isNotEmpty()) item { GoogleWaiting(waiting, viewModel) }
             if (places.isNotEmpty()) {
                 item {
-                    RowsCard(places) { place ->
+                    PlacesTree(places, query, onQuery = { query = it }) { place ->
                         PlaceItem(
                             place = place,
                             onEdit = {

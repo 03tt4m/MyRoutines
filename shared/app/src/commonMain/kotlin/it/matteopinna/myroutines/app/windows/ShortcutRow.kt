@@ -1,34 +1,19 @@
 package it.matteopinna.myroutines.app.windows
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.windows_shortcut_capture
 import it.matteopinna.myroutines.app.resources.windows_shortcut_focus
 import it.matteopinna.myroutines.app.resources.windows_shortcut_palette
 import it.matteopinna.myroutines.app.resources.windows_shortcut_planner
-import it.matteopinna.myroutines.app.resources.windows_shortcut_press
 import it.matteopinna.myroutines.app.resources.windows_shortcut_taken
 import it.matteopinna.myroutines.app.resources.windows_shortcut_timer
 import it.matteopinna.myroutines.app.resources.windows_shortcut_today
@@ -43,13 +28,8 @@ internal fun ShortcutRow(
     action: ShortcutAction,
     chord: KeyChord,
     state: ShortcutState?,
-    recording: Boolean,
-    onStartRecording: () -> Unit,
-    onRecorded: (KeyChord) -> Unit,
-    onCancel: () -> Unit,
+    onChange: () -> Unit,
 ) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(recording) { if (recording) focus.requestFocus() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
@@ -64,42 +44,7 @@ internal fun ShortcutRow(
                 }
             if (problem != null) FeedbackText(stringResource(problem))
         }
-        OutlinedButton(
-            onClick = if (recording) onCancel else onStartRecording,
-            modifier =
-                Modifier
-                    .focusRequester(focus)
-                    .onFocusChanged { if (!it.isFocused && recording) onCancel() }
-                    .focusable()
-                    .onPreviewKeyEvent { event ->
-                        if (!recording) return@onPreviewKeyEvent false
-                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent true
-                        if (event.key == Key.Escape) {
-                            onCancel()
-                        } else {
-                            event.key.toChordKey()?.let { key ->
-                                onRecorded(
-                                    KeyChord(
-                                        ctrl = event.isCtrlPressed,
-                                        alt = event.isAltPressed,
-                                        shift = event.isShiftPressed,
-                                        win = event.isMetaPressed,
-                                        key = key,
-                                    ),
-                                )
-                            }
-                        }
-                        true
-                    },
-        ) {
-            Text(
-                if (recording) {
-                    stringResource(Res.string.windows_shortcut_press)
-                } else {
-                    chord.format()
-                },
-            )
-        }
+        OutlinedButton(onClick = onChange) { Text(chord.format()) }
     }
 }
 

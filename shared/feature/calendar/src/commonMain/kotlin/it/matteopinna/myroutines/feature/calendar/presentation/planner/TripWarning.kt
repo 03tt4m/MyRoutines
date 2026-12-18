@@ -28,6 +28,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.TripAlert
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.planner_overlap_approve
 import it.matteopinna.myroutines.feature.calendar.resources.planner_trip_insert
 import it.matteopinna.myroutines.feature.calendar.resources.planner_trip_move
 import it.matteopinna.myroutines.feature.calendar.resources.planner_trip_no_time
@@ -54,6 +55,7 @@ internal fun TripWarning(
     notice: TripNotice,
     onMove: ((CalendarItem, Int) -> Unit)? = null,
     onInsert: (() -> Unit)? = null,
+    onApprove: (() -> Unit)? = null,
 ) {
     Column {
         Warning(alertText(notice.alert), AppTheme.semanticColors.warning)
@@ -67,6 +69,9 @@ internal fun TripWarning(
             }
             if (onInsert != null) {
                 TextButton(onClick = onInsert) { Text(stringResource(Res.string.planner_trip_insert)) }
+            }
+            if (onApprove != null) {
+                TextButton(onClick = onApprove) { Text(stringResource(Res.string.planner_overlap_approve)) }
             }
         }
     }
@@ -100,6 +105,7 @@ internal fun TripNoticeBar(
     notices: Map<LocalDate, List<TripNotice>>,
     today: LocalDate,
     onMove: (CalendarItem, Int) -> Unit,
+    onApprove: (LocalDate, TripNotice) -> Unit,
 ) {
     val count = notices.values.sumOf { it.size }
     if (count == 0) return
@@ -117,7 +123,7 @@ internal fun TripNoticeBar(
         Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
             notices.entries.sortedBy { it.key }.filter { it.value.isNotEmpty() }.forEach { (day, list) ->
                 Text(shortDateLabel(day, today))
-                list.forEach { TripWarning(it, onMove) }
+                list.forEach { notice -> TripWarning(notice, onMove, onApprove = { onApprove(day, notice) }) }
             }
         }
     }

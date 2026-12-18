@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-12-18 (ultima sezione §140). Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-18 (ultima sezione §141). Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Dal 2026-12-07 Matteo inizia le prove. Le PR non le aspettano.
 
@@ -1368,3 +1368,15 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Spegnere la rete a metà di una sincronizzazione Google su un dispositivo e controllare, al ritorno, che l'altro dispositivo riprenda senza doppioni.
 - [ ] Se il cloud rifiuta una modifica (difficile da provocare a mano): compare l'avviso in Account e sincronizzazione e le altre modifiche arrivano; «Sincronizza ora» la riprova.
 - [ ] Promemoria: dopo un errore (per esempio memoria piena) i promemoria arrivano comunque dopo pochi minuti.
+
+## 141. Scorciatoie Windows, luoghi, sovrapposizioni e scadenze (2026-12-18)
+
+- [ ] W: Impostazioni > Windows > Scorciatoie globali, toccare la combinazione di una azione: si apre «Nuova scorciatoia» e resta aperta; premere una combinazione nuova (per esempio Ctrl+Alt+Y) la salva e la mostra nell'elenco.
+- [ ] W: nella stessa finestra premere la combinazione che l'azione ha già, o una di un'altra azione (per esempio Ctrl+Alt+K), e anche Ctrl+N o Ctrl+K: non succede niente dietro (nessuna finestra Annota o Cerca si apre), la finestra la riceve; con una già usata da un'altra azione compare l'avviso.
+- [ ] W: Esc e Annulla chiudono senza cambiare; senza Ctrl, Alt o Win compare l'avviso che serve almeno uno. Dopo la chiusura le scorciatoie globali tornano a funzionare (provare quella nuova da un'altra app).
+- [ ] Luoghi: cercare con Google Maps un'attività (per esempio una palestra): scegliendola il nome diventa quello di Maps e si può cambiare prima di salvare; scegliendo solo un indirizzo il nome scritto resta.
+- [ ] Aggiungere un luogo dal menu Luogo di un'attività: stessa cosa, il nome di Maps compare nella casella e si salva con Salva luogo.
+- [ ] Luoghi: l'elenco è diviso in Paese, Provincia e Comune (con il numero di luoghi per comune); un luogo senza indirizzo sta in fondo sotto «Non indicato». La casella Cerca filtra per nome e per indirizzo, anche con maiuscole diverse; senza risultati compare «Nessun luogo corrisponde».
+- [ ] Luoghi > Da Google Calendar, senza indirizzo: Unisci a un luogo, cercare e scegliere un luogo salvato: il testo sparisce dall'elenco e l'evento mostra il nome di quel luogo.
+- [ ] Planner, o Calendario con Avvisi sugli spostamenti, con un'attività sopra un tragitto: Approva sovrapposizione fa sparire l'avviso, compare «Sovrapposizione approvata» e Annulla lo riporta; l'avviso non torna ricaricando l'app e non compare su un altro giorno. Sull'altro dispositivo, dopo la sincronizzazione, è approvato anche lì.
+- [ ] Un'attività con scadenza oggi e senza orario: nel Calendario è nella riga «tutto il giorno». Pianificarla oggi alle 10: la riga «tutto il giorno» sparisce e resta il blocco alle 10 (con scadenza rigida, segno ⚠ come prima). Toglierle l'orario: torna nella riga «tutto il giorno». Pianificata in un giorno prima della scadenza: blocco con ora nel suo giorno e scadenza nel giorno di scadenza.

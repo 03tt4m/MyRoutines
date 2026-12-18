@@ -508,6 +508,8 @@
     <string name="planner_trip_over_way">%1$s occupa il tempo per andare a %2$s.</string>
     <string name="planner_trip_move">Sposta %1$s alle %2$s</string>
     <string name="planner_trip_insert">Inserisci il tragitto</string>
+    <string name="planner_overlap_approve">Approva sovrapposizione</string>
+    <string name="planner_overlap_approved">Sovrapposizione approvata.</string>
     <string name="trip_notices_show">Avvisi sugli spostamenti: %1$d</string>
     <string name="trip_notices_hide">Nascondi gli avvisi (%1$d)</string>
     <string name="leave_title">È ora di partire: %1$s</string>

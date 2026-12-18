@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.travel.businessName
 import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -46,9 +47,8 @@ internal fun PlaceForm(
 ) {
     FormCard {
         PlaceSearchBox { hit ->
-            // A business gives its name to a new place; a plain address does not.
-            val business = hit.street.isBlank() || !hit.name.startsWith(hit.street)
-            if (title.isBlank() && business) onTitle(hit.name)
+            // A business gives its name, the one of Google Maps, to the place; the box stays free to change it.
+            hit.businessName()?.let(onTitle)
             onAddress(hit.toAddress())
         }
         PlaceBox(Res.string.places_name, title, Modifier.fillMaxWidth(), onTitle)

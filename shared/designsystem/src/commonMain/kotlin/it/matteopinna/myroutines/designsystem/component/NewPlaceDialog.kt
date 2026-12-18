@@ -27,6 +27,7 @@ import it.matteopinna.myroutines.core.travel.PlaceSearch
 import it.matteopinna.myroutines.core.travel.PlaceSearchResult
 import it.matteopinna.myroutines.core.travel.PlaceSource
 import it.matteopinna.myroutines.core.travel.addressLine
+import it.matteopinna.myroutines.core.travel.businessName
 import it.matteopinna.myroutines.designsystem.resources.Res
 import it.matteopinna.myroutines.designsystem.resources.dialog_cancel
 import it.matteopinna.myroutines.designsystem.resources.place_address
@@ -50,6 +51,8 @@ fun NewPlaceDialog(
     onDismiss: () -> Unit,
     // False when a lone result must still be chosen by the user.
     takeSingleResult: Boolean = true,
+    // True for a new place: it takes the name Google Maps gives to the business, which the user can still change.
+    nameFromMaps: Boolean = false,
     onSave: (title: String, address: String) -> Unit,
 ) {
     var title by remember { mutableStateOf(name) }
@@ -67,7 +70,7 @@ fun NewPlaceDialog(
         busy = false
         val single = result?.hits?.singleOrNull()?.takeIf { takeSingleResult }
         if (single != null) {
-            onSave(title.trim(), single.addressLine())
+            onSave(chosenName(title, single, nameFromMaps), single.addressLine())
             return
         }
         found = result?.takeIf { it.hits.isNotEmpty() }
@@ -94,7 +97,18 @@ fun NewPlaceDialog(
                     Text(stringResource(Res.string.place_search))
                 }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                found?.let { result -> Hits(result) { onSave(title.trim(), it.addressLine()) } }
+                found?.let { result ->
+                    Hits(result) { hit ->
+                        if (nameFromMaps) {
+                            // Filled in, not saved: the name stays the user's to change.
+                            title = chosenName(title, hit, true)
+                            address = hit.addressLine()
+                            found = null
+                        } else {
+                            onSave(title.trim(), hit.addressLine())
+                        }
+                    }
+                }
                 if (missing) Hint(stringResource(Res.string.place_not_found))
                 if (!busy) {
                     OutlinedTextField(
@@ -115,6 +129,10 @@ fun NewPlaceDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.dialog_cancel)) } },
     )
 }
+
+/** The name for a place found on Maps: the one Maps gives to a business when [fromMaps], else what was typed. */
+private fun chosenName(typed: String, hit: PlaceHit, fromMaps: Boolean): String =
+    if (fromMaps) hit.businessName() ?: typed.trim() else typed.trim()
 
 /** Opens [NewPlaceDialog] for a place that has no address yet. */
 @Composable
