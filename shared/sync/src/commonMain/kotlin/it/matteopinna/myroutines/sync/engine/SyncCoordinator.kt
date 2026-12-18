@@ -130,9 +130,7 @@ class SyncCoordinator(
             try {
                 if (manual) rows.retryRejected()
                 val report = engine.run()
-                // Publish and merge app state before allowing the Google writers to reconcile it.
-                if (manual || report.uploaded > 0 || report.downloaded > 0) refreshGoogle()
-                if (report.uploaded > 0 && realtime.enabled) signalOtherDevices()
+                afterPass(report, manual)
                 failures = 0
                 retryJob?.cancel()
                 _status.update {
@@ -155,6 +153,12 @@ class SyncCoordinator(
                 fail(error)
             }
         }
+    }
+
+    /** Publish and merge app state before allowing the Google writers to reconcile it. */
+    private suspend fun afterPass(report: SyncReport, manual: Boolean) {
+        if (manual || report.uploaded > 0 || report.downloaded > 0) refreshGoogle()
+        if (report.uploaded > 0 && realtime.enabled) signalOtherDevices()
     }
 
     private suspend fun signalOtherDevices() {

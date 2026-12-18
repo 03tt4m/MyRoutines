@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-18 11:05 (Europe/Rome), Claude: divisione dei file Kotlin sopra le 200 righe; `main` con #370.
+Aggiornato: 2026-12-18 11:20 (Europe/Rome), Claude: correzione dei due rilievi detekt; `main` con #372.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,14 +13,14 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #370 (`692e15b7`, 2026-12-18).
+- **`main`:** PR fino alla #372 (`ba20cfd3`, 2026-12-18).
 - **Database:** versione 65 (ultima migrazione `64.sqm`).
 - **Ultima pre-release:** `0.13.3-alpha.5` (`v0.13.3-alpha.5`, 2026-12-15), con APK, MSI e portable ZIP. Vedi [release](https://github.com/03tt4m/MyRoutines/releases/tag/v0.13.3-alpha.5). Dopo di lei sono in `main` #367-#370 (frammenti in `changelog.d/`, non ancora in `CHANGELOG.md`).
 - **Fase:** pre-release alpha; beta da valutare dopo QA §132 con backup e due dispositivi.
 
 ## In corso
 
-- **Claude:** PR di sola divisione dei file Kotlin sopra le 200 righe, dal branch `claude/project-thread-r0a78q`; il merge aspetta l'ok di Matteo. `detekt` segnala 2 rilievi già presenti su `main` (`SyncRows`, `SyncCoordinator.runOnce`), da correggere a parte.
+- **Claude:** PR con la correzione dei due rilievi detekt (`SyncRows`, `SyncCoordinator.runOnce`), dal branch `claude/project-thread-r0a78q`; il merge aspetta l'ok di Matteo.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
