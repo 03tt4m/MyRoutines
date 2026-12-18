@@ -8,17 +8,14 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.domain.AutoReminderSource
-import it.matteopinna.myroutines.notifications.domain.AutoRules
 import it.matteopinna.myroutines.notifications.domain.DueReminder
 import it.matteopinna.myroutines.notifications.domain.NotificationEntry
 import it.matteopinna.myroutines.notifications.domain.OverdueSource
 import it.matteopinna.myroutines.notifications.domain.QuietHoursRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
-import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.domain.covers
-import it.matteopinna.myroutines.notifications.domain.schedule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -26,9 +23,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -58,6 +52,10 @@ class ReminderEngine internal constructor(
 ) {
     private val lock = Mutex()
     private val digest = OverdueDigest(overdue)
+    private val planner = ReminderPlanner(reminders, sources, autoSources, settings, zones)
+
+    private suspend fun plan(from: Instant, to: Instant, defaultMinute: Int): List<DueReminder> =
+        planner.plan(from, to, defaultMinute)
 
     /** Anything that can move a reminder: the reminders, the items, quiet hours, settings, snoozes. */
     fun observeInputs(): Flow<Unit> =
@@ -72,7 +70,7 @@ class ReminderEngine internal constructor(
             *autoSources.map { it.observeChanges() }.toTypedArray(),
         )
 
-    fun source(type: ReminderTargetType): ReminderSource? = sources.firstOrNull { it.type == type }
+    fun source(type: ReminderTargetType): ReminderSource? = planner.source(type)
 
     suspend fun tick(): Tick =
         lock.withLock {
@@ -185,44 +183,6 @@ class ReminderEngine internal constructor(
                 .map { chain -> chain.maxBy { it.repetition } }
                 .filter { it.repetition == 0 || !center.isAnswered(it.chain) }
         }
-
-    private suspend fun plan(from: Instant, to: Instant, defaultMinute: Int): List<DueReminder> {
-        val zone = zones.current()
-        val all = reminders.observeAll().first()
-        // A repetition rings after its reminder: anchors that old still matter.
-        val longestChain = all.maxOfOrNull { it.spec.repeat?.let { r -> r.everyMinutes * r.times } ?: 0 } ?: 0
-        val firstDay = (from - longestChain.minutes).toLocalDateTime(zone).date.minus(1, DateTimeUnit.DAY)
-        // A reminder rings up to a week before its anchor: look that far ahead for anchors.
-        val lastDay =
-            (to + ReminderSpec.MAX_OFFSET_MINUTES.minutes)
-                .toLocalDateTime(zone)
-                .date
-                .plus(1, DateTimeUnit.DAY)
-        val handSet = all.mapTo(mutableSetOf()) { it.target.id }
-        val rules = settings.autoRules()
-        val auto =
-            if (rules.isEmpty()) {
-                emptyList()
-            } else {
-                autoSources
-                    .flatMap {
-                        it.candidates(
-                            firstDay,
-                            lastDay,
-                        )
-                    }.filter { rules[it.group].orEmpty().isNotEmpty() }
-            }
-        val own =
-            all.groupBy { it.target.type }.mapValues { (type, list) ->
-                source(type)?.occurrences(list.mapTo(mutableSetOf()) { it.target.id }, firstDay, lastDay).orEmpty()
-            }
-        val occurrences =
-            (own.keys + auto.map { it.type }).associateWith { type ->
-                own[type].orEmpty() + auto.filter { it.type == type }.map { it.occurrence }
-            }
-        val automatic = AutoRules.remindersFor(rules, auto, handSet)
-        return schedule(all + automatic, occurrences, defaultMinute).filter { it.dueAt >= from && it.dueAt <= to }
-    }
 
     private companion object {
         val LOOKBACK = 1.days

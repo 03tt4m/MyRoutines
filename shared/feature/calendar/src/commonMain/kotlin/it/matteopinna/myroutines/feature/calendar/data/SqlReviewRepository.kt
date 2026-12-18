@@ -9,7 +9,6 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.work.expectedMinutes
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.Plan_review
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.task.TaskSync
@@ -19,7 +18,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
 import it.matteopinna.myroutines.feature.calendar.domain.review.LoggedActivity
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
-import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewState
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewTask
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -28,7 +26,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
@@ -178,29 +175,3 @@ internal class SqlReviewRepository(
         val json = Json { encodeDefaults = true }
     }
 }
-
-private fun Plan_review.toDomain() =
-    PlanReview(
-        kind = ReviewKind.valueOf(kind),
-        periodStart = LocalDate.parse(period_start),
-        state = ReviewState.entries.firstOrNull { it.name == state } ?: ReviewState.DONE,
-        rating = rating?.toInt(),
-        note = note,
-    )
-
-@Serializable
-private data class PlanReviewPayload(
-    val id: String,
-    val kind: String,
-    val periodStart: String,
-    val state: String,
-    val rating: Long?,
-    val note: String,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-)
-
-private fun Plan_review.toPayload() =
-    PlanReviewPayload(id, kind, period_start, state, rating, note, created_at, updated_at, deleted_at, version)
