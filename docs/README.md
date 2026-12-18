@@ -31,4 +31,4 @@ Nella radice: `CHANGELOG.md` (storico delle release, aggiornato a ogni release) 
 
 La specifica v0.2 e gli altri documenti rimossi si ritrovano nella storia di Git (vedi la PR di riordino della documentazione).
 
-Direttive di esecuzione delle funzioni ancora da fare: cartella `piano/`, richiamata da [PIANO.md](PIANO.md). Il file di una funzione conclusa si rimuove.
+Direttive di esecuzione delle funzioni ancora da fare: cartella `piano/`, richiamata da [PIANO.md](PIANO.md). Il file di una funzione conclusa si rimuove. [piano/ricerca-errori.md](piano/ricerca-errori.md) è la direttiva per la ricerca di bug e contrasti, da dare a una sessione di sola analisi.
