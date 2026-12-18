@@ -1,7 +1,5 @@
 package it.matteopinna.myroutines.database.sync
 
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.db.SqlDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
@@ -29,7 +27,7 @@ class SyncRows internal constructor(
     private val dispatchers: AppDispatchers,
     sharedSettings: () -> SharedSettings,
     reconcilers: () -> List<SyncReconciler> = { emptyList() },
-) {
+) : SyncQueueStatus by SqlSyncQueueStatus(database, dispatchers) {
     private val tables = SqliteTables(driver)
     private val rows = SyncTableRows(tables, outbox, clock, sharedSettings)
     private val deviceId: String by lazy { deviceIdentity.deviceId() }
@@ -80,35 +78,10 @@ class SyncRows internal constructor(
         database.transaction { outboxIds.forEach { database.syncOutboxQueries.markFailed(error, it) } }
     }
 
-    /** Changes that can be sent now: the ones the cloud refused and set aside do not count. */
-    fun pendingCount(): Long = database.syncOutboxQueries.countSendable().executeAsOne()
-
-    fun observePendingCount(): Flow<Long> =
-        database.syncOutboxQueries
-            .countSendable()
-            .asFlow()
-            .mapToOne(dispatchers.io)
-
-    /** Everything not yet in the cloud, the changes set aside included. */
-    fun observeUnsentCount(): Flow<Long> =
-        database.syncOutboxQueries
-            .countPending()
-            .asFlow()
-            .mapToOne(dispatchers.io)
-
-    fun observeRejectedCount(): Flow<Long> =
-        database.syncOutboxQueries
-            .countRejected()
-            .asFlow()
-            .mapToOne(dispatchers.io)
-
     /** The cloud refused these even alone: they stay out of the queue, and out of the way of the others. */
     fun markRejected(outboxIds: List<Long>, error: String) {
         database.transaction { outboxIds.forEach { database.syncOutboxQueries.markRejected(error, it) } }
     }
-
-    /** A manual sync tries the changes set aside once more. */
-    fun retryRejected() = database.syncOutboxQueries.retryRejected()
 
     /**
      * Applies downloaded rows in one transaction, so a failure changes nothing. Returns what happened;
