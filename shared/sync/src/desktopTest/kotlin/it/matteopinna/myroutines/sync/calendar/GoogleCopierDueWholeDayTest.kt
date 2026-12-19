@@ -77,4 +77,24 @@ class GoogleCopierDueWholeDayTest : GoogleCopierFixture() {
 
             assertEquals(1, liveCopiesAfterTheDay())
         }
+
+    @Test
+    fun completingItLaterOnTasksDoesNotBringTheCopyBack() =
+        runTest {
+            dueTask("2026-11-30", null)
+            assertEquals(0, liveCopiesAfterTheDay())
+            val before = google.log.size
+
+            database.taskQueries.updateState("COMPLETED", clock.millis, clock.millis, eventId)
+            copier.run()
+
+            assertEquals(
+                0,
+                database.googleCopyQueries
+                    .selectLiveCopies()
+                    .executeAsList()
+                    .size,
+            )
+            assertEquals(before, google.log.size)
+        }
 }

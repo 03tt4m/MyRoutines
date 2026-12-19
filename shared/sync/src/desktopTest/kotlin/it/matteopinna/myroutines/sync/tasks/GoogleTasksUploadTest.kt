@@ -51,6 +51,23 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
         }
 
     @Test
+    fun aTaskBackOnTasksAndThenCompletedStaysAmongTheCompletedOfTasks() =
+        runTest {
+            ready()
+            task("late", estimate = 5)
+            fix("late", "2026-11-20")
+            onCalendar("late")
+            pass()
+            val sent = google.live("inbox").single()
+
+            database.taskQueries.updateState("COMPLETED", clock.millis, clock.millis, "late")
+            pass()
+
+            assertEquals(listOf(sent), google.live("inbox"))
+            assertEquals("completed", google.field(sent, "status"))
+        }
+
+    @Test
     fun withoutAUsableListNothingLeaves() =
         runTest {
             ready(defaultList = false)

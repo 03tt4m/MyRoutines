@@ -51,8 +51,10 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider, today: LocalDa
     )
 }
 
+/** Completed later, on Tasks, it does not bring back the copy already taken off (E-A3-3). */
 private fun SelectTaskCopyCandidates.isDuplicateOfDeadline(day: LocalDate, today: LocalDate): Boolean =
-    planned_minute == null && day < today && state != "COMPLETED" && due_date == planned_date
+    planned_minute == null && day < today && due_date == planned_date &&
+        (state != "COMPLETED" || copy_calendar_id == null)
 
 /** True for the link of a commitment turned into a task: not a copy of the app's, its event stays. */
 internal fun MyRoutinesDatabase.isConvertedCommitment(key: String): Boolean =
