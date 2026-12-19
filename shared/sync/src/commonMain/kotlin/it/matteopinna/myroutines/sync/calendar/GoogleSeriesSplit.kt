@@ -11,8 +11,9 @@ import kotlinx.serialization.json.buildJsonObject
 
 /**
  * "This and following events": the series is cut at the occurrence, as Google documents it. A new series with the
- * wanted version starts there, the old one ends just before. The new series has an id derived from the pending
- * change, so a pass interrupted half way is repeated without making a second one (ADR 0008).
+ * wanted version starts there, the old one ends just before. The new series has an id derived from the event and
+ * the occurrence where it is cut, not from the time of the change: a pass interrupted half way, even after a
+ * further edit, is repeated on the same new series instead of making a second one (ADR 0008, E-A2-2).
  */
 internal class GoogleSeriesSplit(
     private val database: MyRoutinesDatabase,
@@ -69,7 +70,9 @@ internal class GoogleSeriesSplit(
 
     /** Google ids use the letters a to v and digits. */
     private fun SelectGooglePending.followingId(): String =
-        id.lowercase().filter { it in '0'..'9' || it in 'a'..'v' } + "f" + updated_at
+        googleIdPart(id) + "f" + googleIdPart(google_id ?: updated_at.toString())
+
+    private fun googleIdPart(text: String): String = text.lowercase().filter { it in '0'..'9' || it in 'a'..'v' }
 }
 
 internal fun JsonObject.isCancelled(): Boolean = string("status") == "cancelled"
