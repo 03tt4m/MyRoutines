@@ -20,6 +20,8 @@ kotlin {
         }
         getByName("desktopTest").dependencies {
             implementation(libs.sqldelight.sqlite.driver)
+            // The alert texts are resources: reading them needs the native part of Compose (E-A8-2 test).
+            implementation(compose.desktop.currentOs)
         }
     }
 }

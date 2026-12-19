@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
@@ -24,10 +25,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 data class TimerAlert(
     val title: String,
@@ -43,33 +46,55 @@ class DesktopTimerSurface(
     private val volume: TimerVolume,
     private val outbox: SyncOutbox,
     private val timer: TimerRepository,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : TimerSurface {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val activeState = MutableStateFlow<TimerSession?>(null)
     private val alertEvents =
         MutableSharedFlow<TimerAlert>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    private var pendingAlert: Job? = null
+
+    /** One wait for each alert to come, by session and moment. */
+    private val waits = mutableMapOf<Pair<String, Instant>, Wait>()
+
+    private class Wait(
+        val due: Instant,
+        val job: Job,
+    )
 
     val active: StateFlow<TimerSession?> = activeState
     val alerts: SharedFlow<TimerAlert> = alertEvents
 
+    /**
+     * The waits of a session that ended stay: a timer that ends by itself closes at the very moment of its alert,
+     * and each wait asks then whether it still has to sound (E-A8-2, E-A8-3). A wait whose moment has come is never
+     * cancelled.
+     */
     override suspend fun show(session: TimerSession?) {
         activeState.value = session
-        pendingAlert?.cancel()
+        val now = clock.now()
+        waits.values.removeAll { !it.job.isActive }
         if (session == null) return
-        val points = session.alertPoints(clock.now())
-        if (points.isEmpty()) return
+        waits
+            .filterKeys { it.first == session.id }
+            .filterValues { it.due > now }
+            .forEach { (key, wait) ->
+                wait.job.cancel()
+                waits.remove(key)
+            }
         val minutes = session.target?.inWholeMinutes ?: 0L
         // The device that does not sound the alerts only backs the other one up, a little later.
         val backup = if (session.ringsOn(outbox.deviceId())) Duration.ZERO else BACKUP_DELAY
-        pendingAlert =
-            scope.launch {
-                for (point in points) {
-                    val wait = point.at + backup - clock.now()
+        session.alertPoints(now).filter { (session.id to it.at) !in waits }.forEach { point ->
+            val due = point.at + backup
+            val job =
+                scope.launch {
+                    val wait = due - clock.now()
                     if (wait.isPositive()) delay(wait)
-                    ring(session, point, minutes)
+                    withContext(NonCancellable) {
+                        if (timer.isAlertDue(session.id, point.at)) ring(session, point, minutes)
+                    }
                 }
-            }
+            waits[session.id to point.at] = Wait(due, job)
+        }
     }
 
     /** A change of phase of a plan alerts but stays out of the notification center: only the end goes there. */

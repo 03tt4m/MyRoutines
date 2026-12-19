@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerRequest
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import it.matteopinna.myroutines.feature.timer.domain.alertStillDue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -150,10 +151,20 @@ internal class SqlTimerRepository(
 
     override suspend fun markAlerted(id: String, at: Instant): Outcome<Unit> =
         writing {
-            val row = sessions.selectById(id).executeAsOneOrNull() ?: return@writing
-            if (row.state == STATE_ENDED) return@writing
+            // An ended session too: a timer that ends by itself is already closed when its alert sounds (E-A8-3).
+            sessions.selectById(id).executeAsOneOrNull() ?: return@writing
             sessions.markAlerted(at.toEpochMilliseconds(), clock.now().toEpochMilliseconds(), id)
             rows.recordSession(id)
+        }
+
+    override suspend fun isAlertDue(id: String, at: Instant): Boolean =
+        withContext(dispatchers.io) {
+            val row = sessions.selectById(id).executeAsOneOrNull() ?: return@withContext true
+            alertStillDue(
+                row.ended_at?.let(Instant::fromEpochMilliseconds),
+                row.alerted_at?.let(Instant::fromEpochMilliseconds),
+                at,
+            )
         }
 
     override suspend fun settle(now: Instant): Outcome<Unit> = writing { phases.settle(now) }
