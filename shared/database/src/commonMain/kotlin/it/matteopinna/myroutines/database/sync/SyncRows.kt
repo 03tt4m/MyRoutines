@@ -39,6 +39,9 @@ class SyncRows internal constructor(
     private val conflicts = SyncConflictStore(database, driver, rows, clock, dispatchers)
     private val progress = SyncProgressStore(database, clock)
 
+    /** A full download kept page by page, so a pass cut short goes on from there (E-A1-4). */
+    val staged = StagedDownload(database)
+
     fun deviceId(): String = deviceId
 
     val schemaVersion: Long get() = rows.schemaVersion
@@ -129,6 +132,7 @@ class SyncRows internal constructor(
     fun forget() {
         bases.clear()
         progress.forget()
+        staged.clear()
     }
 
     /** Set by a restore from backup: the restored rows must all be uploaded again. */

@@ -1,0 +1,36 @@
+-- A full download in progress (E-A1-4): the pages read so far and where to go on, so a pass cut short by the
+-- quota or the network resumes there instead of starting again. Device-local.
+CREATE TABLE sync_download (
+    singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+    account_id TEXT NOT NULL,
+    schema_version INTEGER NOT NULL,
+    cursor_time TEXT,
+    cursor_name TEXT
+);
+
+CREATE TABLE sync_download_page (
+    position INTEGER NOT NULL PRIMARY KEY,
+    changes TEXT NOT NULL
+);
+
+select:
+SELECT * FROM sync_download WHERE singleton = 1;
+
+start:
+INSERT OR REPLACE INTO sync_download(singleton, account_id, schema_version, cursor_time, cursor_name)
+VALUES (1, ?, ?, NULL, NULL);
+
+saveCursor:
+UPDATE sync_download SET cursor_time = ?, cursor_name = ? WHERE singleton = 1;
+
+addPage:
+INSERT INTO sync_download_page(changes) VALUES (?);
+
+selectPages:
+SELECT changes FROM sync_download_page ORDER BY position;
+
+clearPages:
+DELETE FROM sync_download_page;
+
+clear:
+DELETE FROM sync_download;
