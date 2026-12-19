@@ -137,10 +137,19 @@ internal class SyncMerger(
                 MergeResult.UNCHANGED
             }
 
-            // The cloud holds an older copy and nothing is queued: upload ours again so devices converge.
+            // The cloud holds an older copy and nothing is queued: upload ours again so devices converge. An older
+            // copy that is not the one this device last saw is another device's edit, uploaded while this one was
+            // writing: kept aside so it is not lost (E-A1-3).
             else -> {
                 rows.record(local)
-                MergeResult.UNCHANGED
+                val base = bases.read(remote.table, remote.id)
+                if (change.deviceId != deviceId() && base != null && !sameData(base, remote.row)) {
+                    val reason = ConflictReason.CONCURRENT_EDIT
+                    conflicts.save(remote.table, remote.id, ConflictSide.REMOTE, reason, remote, local)
+                    MergeResult.CONFLICT_KEPT
+                } else {
+                    MergeResult.UNCHANGED
+                }
             }
         }
 
