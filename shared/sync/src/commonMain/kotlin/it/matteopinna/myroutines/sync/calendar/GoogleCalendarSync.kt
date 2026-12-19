@@ -44,7 +44,7 @@ internal class GoogleCalendarSync(
                 .selectCalendars()
                 .executeAsList()
                 .filter { it.selected == 1L }
-                .sumOf { download.run(it) }
+                .sumOf { download.run(it, distributedWriter) }
         return CalendarReport(downloaded, uploaded, conflicts, copies.copied + copies.removed, copies.refused)
     }
 

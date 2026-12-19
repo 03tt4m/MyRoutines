@@ -41,10 +41,11 @@ internal class PlanWriter(
     }
 }
 
-/** Whether the blocks already in the calendar are the ones of this plan. */
+/** Whether the blocks already in the calendar are the ones of this plan: a doubled block is not (E-A9-1). */
 internal fun DayPlan.isStoredAs(replaceable: List<CalendarEvent>): Boolean {
-    val stored = replaceable.mapNotNullTo(mutableSetOf()) { it.blockKey() }
-    return stored == blocks.mapTo(mutableSetOf()) { Triple(it.scored.candidate.id, it.startMinute, it.endMinute) }
+    val order = compareBy<Triple<String, Int, Int>>({ it.second }, { it.first }, { it.third })
+    val stored = replaceable.mapNotNull { it.blockKey() }.sortedWith(order)
+    return stored == blocks.map { Triple(it.scored.candidate.id, it.startMinute, it.endMinute) }.sortedWith(order)
 }
 
 private fun CalendarEvent.blockKey(): Triple<String, Int, Int>? {

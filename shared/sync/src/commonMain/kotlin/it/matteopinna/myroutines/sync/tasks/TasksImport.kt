@@ -154,7 +154,9 @@ class TasksImport internal constructor(
         }
         return tasks
             .firstOrNull { task ->
-                taskIdentityKey(task.title, task.due_date) == key && store.link(task.id) == null
+                taskIdentityKey(task.title, task.due_date) == key && store.link(task.id) == null &&
+                    task.parent_id?.let { store.link(it)?.google_id } == remote.parentId &&
+                    (task.parent_id == null) == (remote.parentId == null)
             }?.id
     }
 

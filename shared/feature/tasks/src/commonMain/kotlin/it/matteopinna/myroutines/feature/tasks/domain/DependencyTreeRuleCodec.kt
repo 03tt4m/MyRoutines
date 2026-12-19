@@ -79,7 +79,10 @@ private fun RuleOperator.toDependencyOperator(): DependencyOperator =
 internal object DependencyTreeRuleCodec {
     fun encode(node: DependencyNode?): String = RuleNodeCodec.encode(node?.toRuleNode())
 
-    fun decode(raw: String?): DependencyNode? = RuleNodeCodec.decode(raw)?.toDependencyNode()
+    /** A tree that is not a dependency tree reads as none, never as an error in the lists that show it. */
+    fun decode(
+        raw: String?,
+    ): DependencyNode? = RuleNodeCodec.decode(raw)?.let { runCatching { it.toDependencyNode() }.getOrNull() }
 }
 
 private fun DependencyOperator.toRuleOperator(): RuleOperator =

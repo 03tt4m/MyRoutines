@@ -53,6 +53,8 @@ Subito dopo, tutte provate con un test: E-A4-1 (un backup non UTF-8 manda in cra
 
 Ogni domanda ha l'opzione consigliata; la voce collegata spiega il contesto.
 
+**Scelte di Matteo (2026-12-19, nel thread del progetto):** opzione consigliata per tutte e quindici. Per la 9 vale l'opzione (a): testo e colore tornano come impostazione facoltativa, spenta all'inizio. Per la 14: Tasks API e scope sono abilitati (fatto il 2026-12-06) e Tasks sembra funzionare; la voce esce dalle cose in sospeso e la prova pratica resta in QA-manuale.
+
 1. **Cestino automatico e sync (E-A1-2)**: la pulizia automatica dei 30 giorni parte solo dopo una sync riuscita? Consiglio: sì.
 2. **Lista di un progetto cancellata su Google (E-A3-4)**: le attività collegate tornano su Google in una lista ricreata, o vanno nel Cestino? Consiglio: ricreare la lista e reinviarle.
 3. **Copia spostata su Google in un altro calendario (E-A2-5)**: l'app segue lo spostamento o lo tratta come cancellazione? Consiglio: segue lo spostamento.

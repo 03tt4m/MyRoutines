@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class GoogleSeriesSplitTest : GoogleSeriesSplitFixture() {
     @Test
@@ -96,6 +97,25 @@ class GoogleSeriesSplitTest : GoogleSeriesSplitFixture() {
             assertEquals(1, report.uploaded)
             assertEquals(listOf("RRULE:FREQ=WEEKLY;UNTIL=20261107T075959Z"), recurrence("m"))
             assertEquals(listOf("RRULE:FREQ=WEEKLY"), recurrence(newId))
+        }
+
+    @Test
+    fun aSecondEditBeforeTheRetryDoesNotLeaveTwoNewSeries() =
+        runTest {
+            weekly("RRULE:FREQ=WEEKLY")
+            val newId = changeFollowing("m_2", title = "Nuovo")
+            google.failPatches = 500
+            assertFailsWith<CloudException> { sync.run() }
+            google.failPatches = null
+            clock.millis += HOUR
+
+            assertEquals(newId, changeFollowing("m_2", title = "Nuovo 2"))
+            sync.run()
+            sync.run()
+
+            assertEquals("Nuovo 2", title(newId))
+            assertEquals(listOf("RRULE:FREQ=WEEKLY;UNTIL=20261107T075959Z"), recurrence("m"))
+            assertTrue(queries.selectAllEventsForTest().executeAsList().none { it.title == "Nuovo" })
         }
 
     @Test

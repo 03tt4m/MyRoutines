@@ -17,10 +17,13 @@ internal class EventRows(
 ) {
     val events = database.calendarEventQueries
 
-    /** Inserts (blank id) or updates, and queues the change for sync. Returns the id. */
-    fun put(event: CalendarEvent, now: Long): String {
+    /**
+     * Inserts (blank or unknown id) or updates, and queues the change for sync. A new row takes [idIfNew] when
+     * given, a fresh id otherwise. Returns the id.
+     */
+    fun put(event: CalendarEvent, now: Long, idIfNew: String? = null): String {
         val existing = event.id.takeIf { it.isNotBlank() }?.let { events.selectById(it).executeAsOneOrNull() }
-        val id = existing?.id ?: ids.newId()
+        val id = existing?.id ?: idIfNew ?: ids.newId()
         val title = event.title.trim()
         val recurrence = event.recurrence
         val days = if (recurrence.frequency == Frequency.WEEKLY) recurrence.days.toBits().toLong() else 0L

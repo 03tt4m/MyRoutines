@@ -48,7 +48,8 @@ open class GoogleSeriesSplitFixture : GoogleCalendarSyncFixture() {
             row.time_zone,
             row.id,
         )
-        return row.id.filter { it in '0'..'9' || it in 'a'..'v' } + "f" + now
+        val part = { text: String -> text.lowercase().filter { it in '0'..'9' || it in 'a'..'v' } }
+        return part(row.id) + "f" + part(row.google_id ?: now.toString())
     }
 
     internal fun recurrence(id: String): List<String> =

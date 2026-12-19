@@ -10,6 +10,8 @@ import it.matteopinna.myroutines.designsystem.theme.TextSize
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.data.TaskMaintenance
 import it.matteopinna.myroutines.sync.drive.DriveBackups
+import it.matteopinna.myroutines.sync.engine.SyncCoordinator
+import it.matteopinna.myroutines.sync.engine.awaitCloudChecked
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -58,6 +60,7 @@ class AppViewModel(
     private val taskMaintenance: TaskMaintenance,
     private val trash: Trash,
     private val driveBackups: DriveBackups,
+    private val sync: SyncCoordinator,
 ) : ViewModel(),
     SettingsActions {
     init {
@@ -68,8 +71,12 @@ class AppViewModel(
         }
         // New occurrences of repeating tasks and late deadlines, now and after each midnight.
         viewModelScope.launch { taskMaintenance.runDaily() }
-        // What has been in the Trash longer than the retention is deleted for good (ADR 0014).
-        viewModelScope.launch { trash.purgeExpired() }
+        // What has been in the Trash longer than the retention is deleted for good (ADR 0014), once the cloud
+        // has been read: another device may have restored it meanwhile.
+        viewModelScope.launch {
+            sync.awaitCloudChecked()
+            trash.purgeExpired()
+        }
     }
 
     /** Null until the stored values are read: the start page depends on them. */

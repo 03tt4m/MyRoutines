@@ -17,7 +17,8 @@ import kotlin.time.Instant
 
 /**
  * Deleting on Google the copy of a task takes the task off the plan: no day and no time, not deleted (ADR 0057).
- * Only the copying device acts: it is the one that removes copies itself, so its links are up to date.
+ * Only the device that writes the copies acts, the series included: the holder of the writer lease, which has
+ * just read the cloud, or the elected copier without a shared lease. Its links are up to date (E-A2-1, E-A2-3).
  */
 internal class TaskCopyDeletions(
     private val database: MyRoutinesDatabase,
@@ -30,14 +31,16 @@ internal class TaskCopyDeletions(
     private val tasks = TaskSync(database, outbox, clock)
 
     /** Reads the raw events of an incremental download of [calendarId]. */
-    suspend fun apply(calendarId: String, events: List<JsonObject>) {
+    suspend fun apply(calendarId: String, events: List<JsonObject>, distributedWriter: Boolean = false) {
         val cancelled = events.filter { it.string("status") == "cancelled" }
-        val storedSeries = database.segments()
-        val masters = mutableMapOf<String, JsonObject?>()
-        cancelled.forEach { unplanOccurrence(calendarId, it, storedSeries, masters) }
         val gone = cancelled.mapNotNull { it.string("id") }.toSet()
         if (gone.isEmpty()) return
-        val copier = presence.isCopier(clock.now().toEpochMilliseconds())
+        val copier = distributedWriter || presence.isCopier(clock.now().toEpochMilliseconds())
+        if (copier) {
+            val storedSeries = database.segments()
+            val masters = mutableMapOf<String, JsonObject?>()
+            cancelled.forEach { unplanOccurrence(calendarId, it, storedSeries, masters) }
+        }
         database.transaction {
             database.googleCopyQueries
                 .selectLiveCopies()

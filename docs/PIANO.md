@@ -318,7 +318,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## Più avanti
 
-- Ricerca di errori (richiesta di Matteo del 2026-12-18): una sessione di sola analisi con il modello più potente, che produce un rapporto e non corregge codice. Istruzioni in [piano/ricerca-errori.md](piano/ricerca-errori.md). Dopo il rapporto, Matteo sceglie cosa correggere e ogni correzione diventa un punto qui.
+- Correzioni del [rapporto errori](rapporto-errori.md) (scelte di Matteo del 2026-12-19: opzioni consigliate, 9a): S1 in PR (E-A1-1, E-A1-2, E-A3-2, E-A9-2, E-A2-2, E-A2-1, E-A2-3, E-A3-1, E-A9-1); poi S2 nell'ordine della sezione «Ordine delle correzioni», con la 9(a) (testo «Attività: » e colore su Google Calendar, facoltativi e spenti all'inizio). Fuori: il gemello per solo titolo senza scadenza (punto 2 di E-A3-1), in contrasto con l'ADR 0059.
 - Decisioni di Matteo del 2026-12-07: le prove con TalkBack e Narrator non servono (unico utente). Tutti i punti rimandati qui sotto vanno fatti, una PR per blocco.
 - Privacy Center (S11): fatto (2026-12-07, Claude). Da decidere con Matteo la cancellazione dei dati nel cloud dall'app; la cifratura locale è scartata (decisione di Matteo, 2026-12-07: database in chiaro, nessun PIN proprio, solo la protezione del dispositivo).
 - Decisioni di Matteo del 2026-12-01: Duplica con nuove date (S6, fatto il 2026-12-07, Claude), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
@@ -359,7 +359,7 @@ Dalla verifica del codice del 2026-12-07 (da pianificare, non urgenti):
 - Posticipate alla fine dello sviluppo (Matteo, 2026-12-06): prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6, e le funzioni del 2026-12-07 (QA §21-§26).
 - Rivedere le tre scelte sui dati dell'ADR 0016, approvare la parte IA.
 - Backup su Drive: abilitare la Drive API e lo scope `drive.file`, se non già fatto ([setup-account.md](setup-account.md) §3).
-- Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3); inserire la chiave OpenRouter (parte IA).
+- Inserire la chiave OpenRouter (parte IA).
 - Decidere quando lanciare le prossime release.
 
 ## Punti chiusi

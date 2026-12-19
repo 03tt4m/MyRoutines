@@ -11,7 +11,8 @@ import kotlinx.datetime.LocalTime
  * Format: leaf `L<cond>` (optionally `L<cond>#<tag>`), group `G<AND|OR>(<child>;<child>)`, not `N(<child>)`;
  * conditions `S`/`F`/`P`/`E`/`T`/`C`/`H`/`D`/`X` followed by their argument (profiles/places/values
  * comma-separated). The optional `#tag` on a leaf carries generic metadata (the dependency kind) and is
- * ignored by the evaluator.
+ * ignored by the evaluator. Inside values `%`, `,`, `;`, `)` and `#` are written as `%XX`, so text the user
+ * typed cannot close a group; texts saved before this, without those characters, read the same.
  */
 object RuleNodeCodec {
     fun encode(node: RuleNode?): String = node?.let(::encodeNode).orEmpty()
@@ -20,7 +21,7 @@ object RuleNodeCodec {
         raw
             ?.takeIf { it.isNotBlank() }
             ?.let { runCatching { parseNode(it, 0) }.getOrNull() }
-            ?.takeIf { it.second >= 0 }
+            ?.takeIf { it.second == raw.length }
             ?.first
 
     private fun encodeNode(node: RuleNode): String =
@@ -42,23 +43,13 @@ object RuleNodeCodec {
     private fun encodeCondition(condition: RuleCondition): String =
         when (condition) {
             is RuleCondition.StateIs -> "S${condition.entityId}:${condition.state}"
-
-            is RuleCondition.FieldIs -> "F${condition.entityId}:${condition.fieldId}:${condition.values.joinToString(
-                ",",
-            )}"
-
-            is RuleCondition.ProfileIs -> "P" + condition.profiles.joinToString(",")
-
+            is RuleCondition.FieldIs -> "F${condition.entityId}:${condition.fieldId}:${list(condition.values)}"
+            is RuleCondition.ProfileIs -> "P" + list(condition.profiles)
             is RuleCondition.EnergyIs -> "E" + condition.energy.name
-
             is RuleCondition.AfterTime -> "T" + condition.time.toString()
-
             is RuleCondition.Completed -> "C" + condition.entityId
-
-            is RuleCondition.PlaceIs -> "H" + condition.places.joinToString(",")
-
+            is RuleCondition.PlaceIs -> "H" + list(condition.places)
             is RuleCondition.CalendarEventOn -> "D" + condition.day.toString()
-
             is RuleCondition.IsClosed -> "X" + condition.entityId
         }
 
@@ -142,7 +133,40 @@ object RuleNodeCodec {
     private fun values(argument: String): Set<String> =
         argument
             .split(',')
-            .map(String::trim)
+            .map { unescape(it).trim() }
             .filter(String::isNotEmpty)
             .toSet()
+
+    private fun list(values: Set<String>): String = values.joinToString(",") { escape(it) }
+
+    private const val RESERVED = "%,;)#"
+
+    private fun escape(value: String): String =
+        buildString {
+            value.forEach { char ->
+                if (char in RESERVED) append('%').append(char.code.toString(HEX).padStart(2, '0')) else append(char)
+            }
+        }
+
+    private fun unescape(value: String): String {
+        if ('%' !in value) return value
+        val out = StringBuilder()
+        var index = 0
+        while (index < value.length) {
+            val hex = value.substring(minOf(index + 1, value.length), minOf(index + ESCAPE_LENGTH, value.length))
+            if (value[index] == '%' && hex.length == 2 && hex.all(::isHexDigit)) {
+                out.append(hex.toInt(HEX).toChar())
+                index += ESCAPE_LENGTH
+            } else {
+                out.append(value[index])
+                index++
+            }
+        }
+        return out.toString()
+    }
+
+    private fun isHexDigit(char: Char): Boolean = char in '0'..'9' || char in 'a'..'f' || char in 'A'..'F'
+
+    private const val HEX = 16
+    private const val ESCAPE_LENGTH = 3
 }

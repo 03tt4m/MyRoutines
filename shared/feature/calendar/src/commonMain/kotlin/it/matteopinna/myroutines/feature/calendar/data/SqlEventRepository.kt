@@ -112,17 +112,22 @@ internal class SqlEventRepository private constructor(
         blocks: List<CalendarEvent>,
     ): Outcome<Unit> {
         blocks.firstNotNullOfOrNull { it.validate() }?.let { return Outcome.Failure(it) }
+        // The same block written by two devices is one row: its id comes from the day and the block (E-A9-1).
+        val wanted = blocks.associateBy { PlannerBlockIds.of(day, it) }
         return database.write(dispatchers) {
             val now = now()
             events
                 .selectPlannerBlocks(day.toString())
                 .executeAsList()
-                .filter { (it.start_minute ?: 0L) >= fromMinute }
+                .filter { (it.start_minute ?: 0L) >= fromMinute && it.id !in wanted }
                 .forEach { old ->
                     events.setDeleted(deletedAt = now, updatedAt = now, id = old.id)
                     rows.record(old.id)
                 }
-            blocks.forEach { rows.put(it.copy(id = "", origin = EventOrigin.PLANNER), now) }
+            wanted.forEach { (id, block) ->
+                if (events.selectById(id).executeAsOneOrNull()?.deleted_at != null) events.restore(now, id)
+                rows.put(block.copy(id = id, origin = EventOrigin.PLANNER), now, idIfNew = id)
+            }
         }
     }
 
