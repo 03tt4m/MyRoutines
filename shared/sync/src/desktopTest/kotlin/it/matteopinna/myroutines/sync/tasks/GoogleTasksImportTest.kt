@@ -106,6 +106,23 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
         }
 
     @Test
+    fun aGoogleTaskLikeASubtaskWithTheSameDayIsNotLinkedNorDeleted() =
+        runTest {
+            ready()
+            settings.setConfirmImports(true)
+            task("parent", estimate = 30)
+            task("a", title = "Comprare latte", due = "2026-12-11", parent = "parent")
+            val id = google.add("inbox", "Comprare latte", extra = mapOf("due" to "2026-12-11T00:00:00.000Z"))
+
+            pass()
+            pass()
+
+            // Same title and day, but a top-level task on Google: not the subtask's twin (E-A3-2).
+            assertTrue(!google.isDeleted(id))
+            assertTrue(store.link("a")?.google_id != id)
+        }
+
+    @Test
     fun everyListIsUsedAndItsTasksEnterAtOnceWithTheirDay() =
         runTest {
             settings.claim()
