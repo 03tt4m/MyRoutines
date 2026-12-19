@@ -94,9 +94,11 @@ object DayPlanner {
                     { it.candidate.tier.ordinal },
                     { -it.score },
                     { it.candidate.title },
+                    // The id last: the order rows are read in differs between devices (E-A9-4).
+                    { it.candidate.id },
                 ),
             )
-        return urgent.sortedWith(compareBy({ limits[it.candidate.id] }, { -it.score })) +
+        return urgent.sortedWith(compareBy({ limits[it.candidate.id] }, { -it.score }, { it.candidate.id })) +
             chosen.sortedBy { it.rank } + ranked.groupedByPlace()
     }
 
