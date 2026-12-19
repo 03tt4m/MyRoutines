@@ -64,8 +64,21 @@ internal class GoogleTaskStore(
             lists.forEach {
                 if (it.id in known) queries.renameList(it.title, it.id) else queries.insertList(it.id, it.title)
             }
-            (known - lists.map { it.id }.toSet()).forEach { queries.deleteList(it) }
+            val present = lists.map { it.id }.toSet()
+            (known - present).forEach { queries.deleteList(it) }
+            if (present.isNotEmpty()) forgetGoneLists(present)
         }
+    }
+
+    /**
+     * A list deleted on Google (or of another account, after a restore): its tasks are sent again and its project
+     * or category gets a new list (Matteo's choice of 2026-12-19, E-A3-4).
+     */
+    private fun forgetGoneLists(present: Set<String>) {
+        links().filter { it.list_id !in present }.forEach { removeLink(it.id) }
+        bindings()
+            .filter { it.listId !in present && (it.projectId != null || it.categoryId != null || it.isDefault) }
+            .forEach { writeBinding(it.copy(projectId = null, categoryId = null, isDefault = false)) }
     }
 
     fun links(): List<Google_task_link> = queries.selectLinks().executeAsList()
