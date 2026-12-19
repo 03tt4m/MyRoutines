@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 
 /** When to sync (spec §17): at start, after local changes, periodically and on demand, backing off on failures. */
@@ -39,6 +40,9 @@ class SyncCoordinator(
     private val requests = Channel<Boolean>(Channel.CONFLATED)
     private val mutex = Mutex()
     private var failures = 0
+
+    /** Between a failed pass and its retry: automatic requests wait, so a failure cannot loop (ADR 0007). */
+    @Volatile private var backingOff = false
     private var retryJob: Job? = null
     private var started = false
     private val _status = MutableStateFlow(SyncStatus(configured = config.isComplete, account = auth.account.value))
@@ -48,8 +52,6 @@ class SyncCoordinator(
     fun start() {
         if (started || !config.isComplete) return
         started = true
-        // Se c'è una sessione memorizzata, verifica subito che il token sia ancora valido:
-        // così la scadenza è segnalata all'apertura, non solo al primo tentativo di sync.
         scope.verifyStoredSession(auth) {
             _status.update {
                 SyncStatus(
@@ -79,6 +81,7 @@ class SyncCoordinator(
     suspend fun signIn(google: GoogleSignIn): Account {
         val account = auth.signIn(google.idToken())
         failures = 0
+        backingOff = false
         _status.update { it.copy(account = account, problem = null, pausedUntil = null) }
         request(manual = true)
         return account
@@ -105,15 +108,13 @@ class SyncCoordinator(
 
     suspend fun devices(): List<CloudDevice> = engine.devices()
 
-    suspend fun removeDevice(deviceId: String) {
-        mutex.withLock { engine.removeDevice(deviceId) }
-    }
+    suspend fun removeDevice(deviceId: String): Unit = mutex.withLock { engine.removeDevice(deviceId) }
 
     /** True if the device is now blocked at the rules; false if it only left the list (ADR 0026). */
     suspend fun revokeDevice(device: CloudDevice): Boolean = mutex.withLock { engine.revokeDevice(device) }
 
     /**
-     * One pass for a background job (WorkManager). Waits for a pass already running, respects the quota pause.
+     * One pass for a background job (WorkManager). Waits for a pass already running, respects quota pause and backoff.
      * Returns the problem that stopped it, or null when the data is aligned (or there is nothing to do).
      */
     suspend fun syncOnce(): SyncProblem? = runOnce(manual = false)
@@ -125,6 +126,7 @@ class SyncCoordinator(
         }
         val paused = _status.value.pausedUntil
         if (!manual && paused != null && paused > now()) return SyncProblem.QUOTA
+        if (!manual && backingOff) return _status.value.problem
         return mutex.withLock {
             _status.update { it.copy(running = true) }
             try {
@@ -132,6 +134,7 @@ class SyncCoordinator(
                 val report = engine.run()
                 afterPass(report, manual)
                 failures = 0
+                backingOff = false
                 retryJob?.cancel()
                 _status.update {
                     it.copy(
@@ -158,18 +161,8 @@ class SyncCoordinator(
     /** Publish and merge app state before allowing the Google writers to reconcile it. */
     private suspend fun afterPass(report: SyncReport, manual: Boolean) {
         if (manual || report.uploaded > 0 || report.downloaded > 0) refreshGoogle()
-        if (report.uploaded > 0 && realtime.enabled) signalOtherDevices()
-    }
-
-    private suspend fun signalOtherDevices() {
         val uid = auth.account.value?.uid ?: return
-        try {
-            realtime.publish(uid, rows.deviceId())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            logger.warn(TAG, "Realtime sync signal failed: ${error.message}")
-        }
+        if (report.uploaded > 0 && realtime.enabled) realtime.publishQuietly(uid, rows.deviceId(), logger)
     }
 
     private suspend fun fail(error: Exception): SyncProblem {
@@ -188,9 +181,11 @@ class SyncCoordinator(
         failures++
         val wait = retryDelayMs(failures)
         retryJob?.cancel()
+        backingOff = true
         retryJob =
             scope.launch {
                 delay(wait)
+                backingOff = false
                 request()
             }
         return problem

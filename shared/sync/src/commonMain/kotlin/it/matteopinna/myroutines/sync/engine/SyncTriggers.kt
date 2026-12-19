@@ -1,10 +1,12 @@
 package it.matteopinna.myroutines.sync.engine
 
+import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.sync.auth.Account
 import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -64,5 +66,17 @@ internal fun CoroutineScope.verifyStoredSession(
                 onExpired()
             }
         }
+    }
+}
+
+/** Tells the other devices that new data is in the cloud; a failed signal only delays them until their own pass. */
+@Suppress("TooGenericExceptionCaught")
+internal suspend fun RealtimeSyncSignal.publishQuietly(uid: String, deviceId: String, logger: Logger) {
+    try {
+        publish(uid, deviceId)
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        logger.warn("Sync", "Realtime sync signal failed: ${error.message}")
     }
 }
