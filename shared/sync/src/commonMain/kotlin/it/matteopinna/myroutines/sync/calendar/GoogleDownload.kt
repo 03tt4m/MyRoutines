@@ -28,7 +28,7 @@ internal class GoogleDownload(
      * Downloads one calendar. Full when it has no token, the token expired, or the window needs to move
      * forward; incremental otherwise. Returns how many events changed.
      */
-    suspend fun run(calendar: Google_calendar): Int {
+    suspend fun run(calendar: Google_calendar, distributedWriter: Boolean = false): Int {
         val now = clock.now()
         val token = calendar.sync_token
         val windowEnd = calendar.window_end
@@ -36,7 +36,7 @@ internal class GoogleDownload(
         if (fresh) {
             try {
                 val page = api.events(calendar.google_id, token, null, null)
-                taskCopies?.apply(calendar.google_id, page.events)
+                taskCopies?.apply(calendar.google_id, page.events, distributedWriter)
                 return apply(calendar, page, full = false, windowEnd = windowEnd).also { fillSeriesRules(calendar) }
             } catch (_: SyncTokenExpired) {
                 // Fall through to a full download.

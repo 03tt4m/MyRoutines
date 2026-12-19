@@ -46,6 +46,43 @@ class GoogleCopierTaskPlacementTest : GoogleCopierFixture() {
         }
 
     @Test
+    fun theDeviceThatWritesTheCopiesReadsTheirDeletionEvenWhenAnotherIsElected() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 30, minute = 540)
+            enable(CALENDAR)
+            copier.run()
+            // An older device, ready and seen now: the election picks it, not this one.
+            database.googleCopyQueries.upsertDevice("an-older-device", "PC", "Windows", 1L, 0L)
+            database.googleCopyQueries.upsertDevice("an-older-device", "PC", "Windows", 1L, clock.millis)
+            val gone =
+                listOf(
+                    buildJsonObject {
+                        put("id", googleId)
+                        put("status", "cancelled")
+                    },
+                )
+
+            copier.deletions.apply(CALENDAR, gone)
+            assertEquals(
+                540L,
+                database.taskQueries
+                    .selectById(eventId)
+                    .executeAsOne()
+                    .planned_minute,
+            )
+
+            copier.deletions.apply(CALENDAR, gone, distributedWriter = true)
+            assertEquals(
+                null,
+                database.taskQueries
+                    .selectById(eventId)
+                    .executeAsOne()
+                    .planned_minute,
+            )
+        }
+
+    @Test
     fun aCategoryCalendarWinsOverTheDefaultWhileItCanBeWritten() =
         runTest {
             calendar(CALENDAR)

@@ -153,10 +153,10 @@ object RuleNodeCodec {
         val out = StringBuilder()
         var index = 0
         while (index < value.length) {
-            val hex = value.substring(minOf(index + 1, value.length), minOf(index + 3, value.length))
+            val hex = value.substring(minOf(index + 1, value.length), minOf(index + ESCAPE_LENGTH, value.length))
             if (value[index] == '%' && hex.length == 2 && hex.all(::isHexDigit)) {
                 out.append(hex.toInt(HEX).toChar())
-                index += 3
+                index += ESCAPE_LENGTH
             } else {
                 out.append(value[index])
                 index++
@@ -168,4 +168,5 @@ object RuleNodeCodec {
     private fun isHexDigit(char: Char): Boolean = char in '0'..'9' || char in 'a'..'f' || char in 'A'..'F'
 
     private const val HEX = 16
+    private const val ESCAPE_LENGTH = 3
 }
