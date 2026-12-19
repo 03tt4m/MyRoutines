@@ -1386,3 +1386,13 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Attività con scadenza e giorno programmato oggi, senza ora (evento di giornata intera su Google Calendar), non completata: il giorno dopo, dopo la sincronizzazione, su Google Calendar resta solo la scadenza di Tasks; l'evento di giornata intera non c'è più.
 - [ ] Come sopra ma con l'ora: l'evento resta nel passato come storico. Con scadenza in un altro giorno, o già completata, l'evento di giornata intera resta.
 - [ ] Riprogrammare l'attività a un giorno futuro: torna evento su Calendar.
+
+## 143. Correzioni S1 del rapporto errori (2026-12-19)
+
+- [ ] Senza rete, con la sync attiva: modificare qualche attività. In Account e sincronizzazione l'errore resta e la sync non riparte a ogni modifica; «Sincronizza ora» riprova subito. Tornata la rete, entro qualche minuto si sincronizza da sola.
+- [ ] Due dispositivi: ripristinare dal Cestino un progetto su uno, poi aprire l'altro dopo giorni senza averlo usato: il progetto resta ripristinato e non sparisce.
+- [ ] Google Tasks: una sottoattività e un task con lo stesso titolo e la stessa scadenza in liste o genitori diversi: dopo la sincronizzazione restano entrambi.
+- [ ] Dipendenza condizionale su un campo con un valore come «Alta (1)» o «a;b»: si salva, si riapre uguale e la lista delle attività non si chiude.
+- [ ] Google Calendar, «questa e le successive» su una serie senza rete, poi un'altra modifica alla stessa volta, poi la rete: su Google c'è una sola serie nuova, con l'ultimo titolo.
+- [ ] Due dispositivi con la copia su Google: cambiare una serie di attività su uno; sull'altro le volte future restano programmate.
+- [ ] Planner automatico su due dispositivi aperti quasi insieme, uno senza rete: dopo la sincronizzazione ogni blocco c'è una volta sola, nell'app e su Google.
