@@ -53,6 +53,9 @@ class BackupService internal constructor(
                 // Restored rows replace whatever was waiting to sync; the sync must push everything again.
                 database.syncOutboxQueries.deleteAll()
                 database.appSettingQueries.upsert(KEY_FULL_RESYNC, "true", clock.now().toEpochMilliseconds())
+                // Google Tasks too reads everything again, so what changed there since the backup is not lost.
+                database.googleTasksQueries.forgetDownloads()
+                database.googleTasksQueries.deleteAllPending()
             }
             // Raw statements bypass the generated queries, so observers are told here.
             driver.notifyListeners(*restored.toTypedArray(), "sync_outbox", "app_setting")

@@ -59,9 +59,20 @@ class BackupDomainRestoreTest : BackupServiceFixture() {
             driver.execute(null, "DELETE FROM goal_milestone", 0)
             driver.execute(null, "DELETE FROM goal", 0)
 
+            database.googleTasksQueries.insertList("inbox", "Le mie attività")
+            database.googleTasksQueries.setListUpdatedMin("2026-12-05T00:00:00Z", "inbox")
+
             val preview = (service.inspect(bytes) as BackupInspection.Ready).preview
             assertTrue(preview.tables.any { it.table == "goal" && it.rows == 1L })
             assertIs<Outcome.Success<Unit>>(service.restore(preview))
+            // Google Tasks downloads everything again after a restore (E-A3-5).
+            assertEquals(
+                null,
+                database.googleTasksQueries
+                    .selectLists()
+                    .executeAsOne()
+                    .updated_min,
+            )
 
             assertEquals(
                 1,
