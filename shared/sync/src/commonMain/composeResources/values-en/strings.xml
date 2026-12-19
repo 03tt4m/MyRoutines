@@ -68,6 +68,7 @@
     <string name="calendar_disconnect_text">Google events disappear from this device and the app loses access. Nothing changes on Google.</string>
     <string name="calendar_disconnect_pending">Some changes haven't reached Google yet (%1$d): disconnecting loses them.</string>
     <string name="calendar_pending">Changes to send to Google: %1$d</string>
+    <string name="calendar_copies_refused">Events Google Calendar did not accept: %1$d. The reason is in the Diagnostics log.</string>
     <string name="calendar_pending_read_only">Some changes are waiting: the app can no longer edit their calendar.</string>
     <string name="calendar_all_sent">All in line with Google</string>
     <string name="calendar_list">Calendars</string>
@@ -214,6 +215,10 @@
     <string name="copy_travel_same">Same as the copy</string>
     <string name="copy_travel_color">Colour of trips</string>
     <string name="copy_travel_color_calendar">Calendar colour</string>
+    <string name="task_events_prefix">Write «%1$s» before the title</string>
+    <string name="task_events_prefix_value">Task: </string>
+    <string name="task_events_color">Colour of the tasks, when their project has none</string>
+    <string name="task_events_color_none">Like the category or the calendar</string>
     <string name="task_events_title">Scheduled task calendar</string>
     <string name="task_events_hint">Tasks with a date become Calendar events and leave Google Tasks. Choose their default calendar here, with or without a time. You can also use the general destination; a single-item choice takes precedence, then the category choice.</string>
     <string name="task_events_fallback">Use the general calendar</string>

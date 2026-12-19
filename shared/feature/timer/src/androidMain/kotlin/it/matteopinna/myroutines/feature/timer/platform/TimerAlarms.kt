@@ -39,7 +39,7 @@ internal class TimerAlarms(
             return
         }
         val slot = PendingAlarm.slotForNext(last(), now)
-        val intent = alarmIntent(session.copy(events = emptyList()), slot)
+        val intent = alarmIntent(session.copy(events = emptyList()), slot, next.at, delay.isPositive())
         val at = (next.at + delay).toEpochMilliseconds()
         if (alarms.canScheduleExactAlarms()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
@@ -61,7 +61,12 @@ internal class TimerAlarms(
         }
 
     /** The same slot replaces the previous alarm; the other one leaves a due alarm alone. */
-    private fun alarmIntent(session: TimerSession?, slot: Int): PendingIntent {
+    private fun alarmIntent(
+        session: TimerSession?,
+        slot: Int,
+        pointAt: Instant? = null,
+        backup: Boolean = false,
+    ): PendingIntent {
         val intent =
             Intent(context, TimerAlarmReceiver::class.java).apply {
                 if (session != null) {
@@ -70,6 +75,9 @@ internal class TimerAlarms(
                     putExtra(TimerAlarmReceiver.EXTRA_TARGET_MINUTES, session.target?.inWholeMinutes ?: 0L)
                     putExtra(TimerAlarmReceiver.EXTRA_SOUND, session.sound.name)
                     putExtra(TimerAlarmReceiver.EXTRA_ROUNDS, session.plan?.rounds ?: 0)
+                    putExtra(TimerAlarmReceiver.EXTRA_SESSION, session.id)
+                    putExtra(TimerAlarmReceiver.EXTRA_POINT_AT, pointAt?.toEpochMilliseconds() ?: 0L)
+                    putExtra(TimerAlarmReceiver.EXTRA_BACKUP, backup)
                 }
             }
         return PendingIntent.getBroadcast(

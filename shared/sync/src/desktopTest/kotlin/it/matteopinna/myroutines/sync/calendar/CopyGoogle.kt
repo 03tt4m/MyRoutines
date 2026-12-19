@@ -32,6 +32,9 @@ internal class CopyGoogle {
     val events = mutableMapOf<Pair<String, String>, JsonObject>()
     var calls = 0
 
+    /** A status Google answers to every insert instead of writing it, such as 400 for a bad label. */
+    var refuseInserts: Int? = null
+
     /** "METHOD id" of each call, in order. */
     val log = mutableListOf<String>()
 
@@ -50,6 +53,7 @@ internal class CopyGoogle {
                 val status =
                     when (request.method) {
                         HttpMethod.Post -> {
+                            refuseInserts?.let { return@MockEngine respond("{}", HttpStatusCode.fromValue(it)) }
                             val event = Json.parseToJsonElement(body).jsonObject
                             val key = calendar to event["id"]!!.jsonPrimitive.content
                             if (key in events) {

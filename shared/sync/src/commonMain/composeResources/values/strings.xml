@@ -68,6 +68,7 @@
     <string name="calendar_disconnect_text">Gli eventi di Google spariscono da questo dispositivo e l'app perde l'accesso. Su Google non cambia niente.</string>
     <string name="calendar_disconnect_pending">Ci sono modifiche non ancora arrivate su Google (%1$d): scollegando le perdi.</string>
     <string name="calendar_pending">Modifiche da mandare a Google: %1$d</string>
+    <string name="calendar_copies_refused">Eventi non accettati da Google Calendar: %1$d. Il motivo è nel registro di Diagnostica.</string>
     <string name="calendar_pending_read_only">Alcune modifiche aspettano: il loro calendario non è più modificabile dall'app.</string>
     <string name="calendar_all_sent">Tutto allineato con Google</string>
     <string name="calendar_list">Calendari</string>
@@ -214,6 +215,10 @@
     <string name="copy_travel_same">Come la copia</string>
     <string name="copy_travel_color">Colore degli spostamenti</string>
     <string name="copy_travel_color_calendar">Colore del calendario</string>
+    <string name="task_events_prefix">Scrivi «%1$s» prima del titolo</string>
+    <string name="task_events_prefix_value">Attività: </string>
+    <string name="task_events_color">Colore delle attività, se il progetto non ne ha uno</string>
+    <string name="task_events_color_none">Come la categoria o il calendario</string>
     <string name="task_events_title">Calendario attività programmate</string>
     <string name="task_events_hint">Le attività con una data diventano eventi in Calendar e lasciano Google Tasks. Qui scegli il calendario predefinito, con o senza ora. Puoi anche usare la destinazione generale; la scelta per singolo elemento prevale, poi quella della categoria.</string>
     <string name="task_events_fallback">Usa il calendario generale</string>

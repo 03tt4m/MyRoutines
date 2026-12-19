@@ -37,6 +37,10 @@
     <string name="action_open">Apri</string>
     <string name="action_read">Segna come letta</string>
     <string name="mark_all_read">Segna tutte come lette</string>
+    <string name="delete_read_title">Eliminare le notifiche lette?</string>
+    <string name="delete_read_text">Spariscono dal centro e non vanno nel Cestino.</string>
+    <string name="quiet_delete_title">Eliminare questo periodo di silenzio?</string>
+    <string name="quiet_delete_text">Sparisce anche dagli altri dispositivi e non va nel Cestino.</string>
     <string name="delete_read">Elimina le lette</string>
     <string name="snoozed_until">Rinviata a %1$s</string>
     <string name="silent">Senza suono</string>

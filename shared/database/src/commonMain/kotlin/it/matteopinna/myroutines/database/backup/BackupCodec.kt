@@ -41,6 +41,9 @@ internal object BackupCodec {
                 return unreadable
             } catch (_: IllegalArgumentException) {
                 return unreadable
+            } catch (_: CharacterCodingException) {
+                // Not UTF-8: saved in another encoding, or not a text at all (E-A4-1).
+                return unreadable
             }
         return when {
             snapshot.format != BackupSnapshot.FORMAT_ID -> DecodeResult.NotABackup

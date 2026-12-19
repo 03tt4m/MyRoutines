@@ -78,7 +78,7 @@ internal class SeriesInstances(
         val id = SeriesEvents.instanceId(segment.key, date.date, segment.minute, zone)
         val wasChanged = stored?.content_hash?.startsWith(SERIES_MARK + CHANGED) == true
         report =
-            reconciler.tryOn(report) {
+            reconciler.tryOn(report, id) {
                 // The mark first: removing the old event must not look like a deletion made by the user.
                 links.save(TASK_COPY_PREFIX + date.taskId, segment.calendar, wanted.hash)
                 if (stored != null && !marked && stored.calendar_id in writable) {

@@ -25,7 +25,7 @@ internal class CopyReconciler(
 
             copy != null -> {
                 val id = requireNotNull(googleId)
-                tryOn(report) {
+                tryOn(report, key) {
                     if (current != null && current != target && current in writable) {
                         api.delete(current, id, notifyGuests = false)
                     }
@@ -36,7 +36,7 @@ internal class CopyReconciler(
             }
 
             current != null -> {
-                tryOn(report) {
+                tryOn(report, key) {
                     links.remove(key, current, writable)
                     report.copy(removed = report.removed + 1)
                 }
@@ -48,12 +48,12 @@ internal class CopyReconciler(
         }
 
     /** Google refusing one event (400, 403) skips it for this pass; anything else stops the pass. */
-    suspend fun tryOn(report: CopyReport, action: suspend () -> CopyReport): CopyReport =
+    suspend fun tryOn(report: CopyReport, key: String, action: suspend () -> CopyReport): CopyReport =
         try {
             action()
         } catch (error: CloudException.Server) {
             if (error.status != HTTP_BAD_REQUEST && error.status != HTTP_FORBIDDEN) throw error
-            report.copy(refused = report.refused + 1)
+            report.copy(refused = report.refused + 1, refusals = report.refusals + "$key: ${error.status}")
         }
 
     private companion object {

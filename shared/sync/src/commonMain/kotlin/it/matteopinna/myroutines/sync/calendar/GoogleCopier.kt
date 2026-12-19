@@ -149,7 +149,7 @@ internal class GoogleCopier(
             .map { row -> row.id to row.calendar_id }
             .forEach { (id, calendar) ->
                 report =
-                    reconciler.tryOn(report) {
+                    reconciler.tryOn(report, id) {
                         links.remove(id, calendar, writable)
                         report.copy(removed = report.removed + 1)
                     }

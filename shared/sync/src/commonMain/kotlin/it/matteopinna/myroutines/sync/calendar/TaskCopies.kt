@@ -22,7 +22,11 @@ private val droppedStates = setOf("CANCELLED", "ARCHIVED")
  * open, whose deadline is that same day, is not kept as history: Google Tasks already shows the deadline, and
  * both on the same day would be one thing twice (ADR 0057). Copies with a time stay.
  */
-internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider, today: LocalDate): CopySource? {
+internal fun SelectTaskCopyCandidates.source(
+    zones: ZoneProvider,
+    today: LocalDate,
+    events: TaskEvents = TaskEvents(""),
+): CopySource? {
     val day = planned_date?.let(LocalDate::parse)
     val minute = planned_minute
     if (deleted_at != null || state in droppedStates) return null
@@ -32,7 +36,7 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider, today: LocalDa
     val end = minute?.plus(minutes)
     return CopySource(
         id = id,
-        title = if (state == "COMPLETED") DONE_PREFIX + title else title,
+        title = events.titleOf(title, done = state == "COMPLETED"),
         notes = notes,
         location = place_title.orEmpty(),
         kind = "EVENT",
@@ -51,8 +55,10 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider, today: LocalDa
     )
 }
 
+/** Completed later, on Tasks, it does not bring back the copy already taken off (E-A3-3). */
 private fun SelectTaskCopyCandidates.isDuplicateOfDeadline(day: LocalDate, today: LocalDate): Boolean =
-    planned_minute == null && day < today && state != "COMPLETED" && due_date == planned_date
+    planned_minute == null && day < today && due_date == planned_date &&
+        (state != "COMPLETED" || copy_calendar_id == null)
 
 /** True for the link of a commitment turned into a task: not a copy of the app's, its event stays. */
 internal fun MyRoutinesDatabase.isConvertedCommitment(key: String): Boolean =

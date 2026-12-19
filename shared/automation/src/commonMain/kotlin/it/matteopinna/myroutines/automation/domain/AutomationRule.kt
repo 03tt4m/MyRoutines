@@ -50,6 +50,11 @@ data class AutomationRule(
     /** The device that runs the rule; null for rules that only notify, which run everywhere. */
     val deviceId: String? = null,
     val updatedAt: Instant = Instant.fromEpochMilliseconds(0),
+    /**
+     * Written by a newer version with conditions or actions this one does not read: it never runs here, and a
+     * save keeps its stored conditions and actions as they are (E-A7-1).
+     */
+    val unreadable: Boolean = false,
 ) {
     val changesData: Boolean get() = actions.any { it.type.changesData }
 

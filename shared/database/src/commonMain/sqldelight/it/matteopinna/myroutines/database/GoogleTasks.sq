@@ -141,3 +141,7 @@ WHERE id = :id;
 lastChange:
 SELECT (SELECT coalesce(max(updated_at), 0) FROM task) AS tasks,
     (SELECT coalesce(max(updated_at), 0) FROM google_task_binding) AS bindings;
+
+-- After a restore from backup: download every list again, and drop what waited to be accepted (E-A3-5).
+forgetDownloads:
+UPDATE google_task_list SET updated_min = NULL;

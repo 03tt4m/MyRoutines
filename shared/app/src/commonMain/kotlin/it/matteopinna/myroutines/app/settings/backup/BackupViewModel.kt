@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.database.export.ExportFormat
 import it.matteopinna.myroutines.database.export.ExportableTable
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -180,6 +181,13 @@ class BackupViewModel(
         viewModelScope.launch {
             try {
                 block()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (
+                @Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception,
+            ) {
+                // A failure nobody expected shows as a message instead of closing the app (E-A4-1).
+                queue.send(UserMessage(Res.string.backup_failed))
             } finally {
                 mutableState.update { it.copy(busy = false) }
             }

@@ -1,8 +1,6 @@
 package it.matteopinna.myroutines.sync.engine
 
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
-import it.matteopinna.myroutines.database.sync.RemoteChange
-import it.matteopinna.myroutines.database.sync.SyncProgress
 import it.matteopinna.myroutines.database.sync.SyncRow
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.sync.auth.SessionTokens
@@ -39,6 +37,7 @@ class SyncEngine(
     private val signal: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
 ) {
     private val upload = SyncUpload(rows, cloud, dispatchers)
+    private val downloads = SyncDownload(rows, cloud, dispatchers)
     private var lastDeviceUpdate: Long? = null
 
     suspend fun run(): SyncReport {
@@ -50,7 +49,12 @@ class SyncEngine(
 
         // Before the download, so a column this update added is in its row before anything is merged or sent.
         io { rows.extraColumns.adopt() }
-        val download = download(account.uid, token, if (full) null else state)
+        val download =
+            if (full || state == null) {
+                downloads.everything(account.uid, token)
+            } else {
+                downloads.changesSince(account.uid, token, state)
+            }
         io { stopIfReset(download, joined = state != null && state.accountId == account.uid) }
         val seen = if (full) mutableMapOf<String, SyncRow>() else null
         val report = io { rows.apply(download.changes, seen, upgraded) }
@@ -61,6 +65,7 @@ class SyncEngine(
             if (full) {
                 rows.enqueueAll(seen.orEmpty())
                 rows.clearFullResync()
+                downloads.finished()
             }
         }
 
@@ -141,24 +146,6 @@ class SyncEngine(
         return true
     }
 
-    private suspend fun download(uid: String, token: String, state: SyncProgress?): Download {
-        var cursor =
-            state?.let { saved ->
-                val time = saved.cursorTime
-                val name = saved.cursorName
-                if (time != null && name != null) CloudCursor(time, name) else null
-            }
-        val changes = mutableListOf<RemoteChange>()
-        // Everything is read before merging, so a child row never arrives in a batch without its parent.
-        repeat(MAX_PAGES) {
-            val page = cloud.pull(uid, token, cursor, PAGE_SIZE)
-            changes += page.changes
-            if (page.next != null) cursor = page.next
-            if (page.changes.size < PAGE_SIZE) return Download(changes, cursor)
-        }
-        return Download(changes, cursor)
-    }
-
     private suspend fun registerDevice(uid: String, token: String) {
         val now = clock.now().toEpochMilliseconds()
         if (lastDeviceUpdate?.let { now - it < DEVICE_REFRESH_MS } == true) return
@@ -172,13 +159,7 @@ class SyncEngine(
 
     private suspend fun <T> io(block: () -> T): T = withContext(dispatchers.io) { block() }
 
-    private class Download(
-        val changes: List<RemoteChange>,
-        val cursor: CloudCursor?,
-    )
-
     private companion object {
-        const val PAGE_SIZE = 300
         const val MAX_PAGES = 200
 
         const val DEVICE_REFRESH_MS = 6 * 60 * 60 * 1000L

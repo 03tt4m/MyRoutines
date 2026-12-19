@@ -73,7 +73,7 @@ class SqlAutomationRepository internal constructor(
 
     /** Creates the rule when its id is blank. A rule that changes data is tied to this device. */
     suspend fun save(rule: AutomationRule): Outcome<String> {
-        rule.problem()?.let {
+        rule.problem()?.takeUnless { rule.unreadable }?.let {
             return Outcome.Failure(AppError.Validation("rule", it.name, AppError.Validation.Reason.INVALID))
         }
         return database.write(dispatchers) {
@@ -81,6 +81,8 @@ class SqlAutomationRepository internal constructor(
             val device = if (rule.changesData) rule.deviceId ?: outbox.deviceId() else null
             val existing = rule.id.takeIf { it.isNotBlank() }?.let { rules.selectById(it).executeAsOneOrNull() }
             val id = existing?.id ?: ids.newId()
+            // What this version cannot read stays as it was written (E-A7-1).
+            val kept = existing?.takeIf { rule.unreadable }
             if (existing == null) {
                 rules.insert(
                     id,
@@ -105,8 +107,8 @@ class SqlAutomationRepository internal constructor(
                     triggerTarget = rule.trigger.targetId,
                     triggerMinute = rule.trigger.minute?.toLong(),
                     triggerDays = rule.trigger.days.toMask(),
-                    conditions = rule.conditions.storedConditions(),
-                    actions = rule.actions.encode(),
+                    conditions = kept?.conditions ?: rule.conditions.storedConditions(),
+                    actions = kept?.actions ?: rule.actions.encode(),
                     confirm = rule.confirm.toLong(),
                     deviceId = device,
                     updatedAt = now,

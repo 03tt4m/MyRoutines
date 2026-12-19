@@ -24,8 +24,17 @@ internal class TaskPlacement(
                 .toLocalDateTime(zones.current())
                 .date
                 .toString()
-        return task.isClosed() || day >= today
+        if (day >= today) return true
+        // A closed task stays an event, unless it had gone back to Tasks: there it is completed like any task, and
+        // taking it off would delete it from the completed ones (ADR 0057, E-A3-3).
+        return task.isClosed() && !isOnTasks(task.id)
     }
+
+    private fun isOnTasks(taskId: String): Boolean =
+        database.googleTasksQueries
+            .selectLink(taskId)
+            .executeAsOneOrNull()
+            ?.let { it.deleted_at == null } == true
 
     /** Google Tasks receives an explicit deadline, never a day used only for planning. */
     fun snapshot(task: Task): TaskSnapshot = task.snapshot()

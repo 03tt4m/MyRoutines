@@ -45,7 +45,14 @@ internal class GoogleCalendarSync(
                 .executeAsList()
                 .filter { it.selected == 1L }
                 .sumOf { download.run(it, distributedWriter) }
-        return CalendarReport(downloaded, uploaded, conflicts, copies.copied + copies.removed, copies.refused)
+        return CalendarReport(
+            downloaded,
+            uploaded,
+            conflicts,
+            copies.copied + copies.removed,
+            copies.refused,
+            copies.refusals,
+        )
     }
 
     /** The primary calendar's id is the account's address. */

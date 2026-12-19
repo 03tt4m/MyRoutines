@@ -699,6 +699,8 @@
     <string name="places_add">Add place</string>
     <string name="places_save">Save</string>
     <string name="places_edit">Edit</string>
+    <string name="movement_delete_title">Delete this trip?</string>
+    <string name="movement_delete_text">It also goes from your other devices and does not go to the Trash.</string>
     <string name="places_delete">Delete</string>
     <string name="places_delete_title">Delete %1$s?</string>
     <string name="places_delete_text">Tasks that use it stay without that place and travel involving it gets deleted.</string>

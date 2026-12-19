@@ -122,7 +122,7 @@ internal class SeriesSegmentWriter(
     private suspend fun send(segment: Segment, look: SeriesLook, exists: Boolean) {
         if (segment.calendar !in writable) return
         val recurrence = SeriesEvents.recurrence(segment.rule, segment.until, zone, segment.minute == ALL_DAY_MINUTE)
-        call {
+        call(segment.key) {
             val body = look.body(SeriesEvents.uuid(segment.key), segment.start, recurrence)
             val id = SeriesEvents.googleId(segment.key)
             // One call for an event already there; one gone from Google is made again.
@@ -136,7 +136,7 @@ internal class SeriesSegmentWriter(
     /** Gone before it starts; otherwise it stops yesterday and stays as history. */
     private suspend fun retire(segment: Segment) {
         if (segment.start >= today) {
-            call {
+            call(segment.key) {
                 links.remove(segment.key, segment.calendar, writable)
                 report = report.copy(removed = report.removed + 1)
             }
@@ -152,16 +152,16 @@ internal class SeriesSegmentWriter(
             JsonObject(
                 mapOf("recurrence" to SeriesEvents.recurrence(ended.rule, until, zone, ended.minute == ALL_DAY_MINUTE)),
             )
-        call {
+        call(segment.key) {
             api.patch(segment.calendar, SeriesEvents.googleId(segment.key), null, body, notifyGuests = false)
             links.save(ended.key, ended.calendar, ended.hash)
             report = report.copy(copied = report.copied + 1)
         }
     }
 
-    private suspend fun call(action: suspend () -> Unit) {
+    private suspend fun call(key: String, action: suspend () -> Unit) {
         report =
-            reconciler.tryOn(report) {
+            reconciler.tryOn(report, key) {
                 action()
                 report
             }

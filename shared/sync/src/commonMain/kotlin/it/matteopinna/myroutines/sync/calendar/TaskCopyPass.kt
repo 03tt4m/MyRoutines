@@ -56,6 +56,7 @@ internal class TaskCopyPass(
             )
         val color =
             choices.projects.copyColor(destination, source?.projectIds.orEmpty())
+                ?: choices.events.color
                 ?: GoogleColorLabels(settings).colorOf(categories)
         val copy =
             source?.takeIf { destination.isNotBlank() }?.let {
@@ -65,7 +66,7 @@ internal class TaskCopyPass(
     }
 
     private fun SelectTaskCopyCandidates.copySource(choices: TaskCopyChoices, today: LocalDate): CopySource? =
-        source(zones, today)
+        source(zones, today, choices.events)
             ?.let { it.copy(location = choices.addresses.resolve(it.location)) }
             ?.takeIf(choices.rules::shouldCopy)
 

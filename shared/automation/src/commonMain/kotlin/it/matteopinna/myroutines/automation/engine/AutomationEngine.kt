@@ -127,6 +127,7 @@ class AutomationEngine internal constructor(
     private fun skipReason(rule: AutomationRule, now: Instant): String? {
         val today = (now - 1.days).toEpochMilliseconds()
         return when {
+            rule.unreadable -> "regola di una versione più nuova dell'app"
             !rule.conditions.isEmpty && !rule.conditions.matches(context(now)) -> "condizioni non soddisfatte"
             runs.countExecuted(rule.id, today).executeAsOne() >= AutomationRule.MAX_RUNS_PER_DAY -> "limite giornaliero"
             else -> null

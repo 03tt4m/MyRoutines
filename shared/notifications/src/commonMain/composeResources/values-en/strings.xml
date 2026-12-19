@@ -37,6 +37,10 @@
     <string name="action_open">Open</string>
     <string name="action_read">Mark as read</string>
     <string name="mark_all_read">Mark all as read</string>
+    <string name="delete_read_title">Delete the read notifications?</string>
+    <string name="delete_read_text">They leave the centre and do not go to the Trash.</string>
+    <string name="quiet_delete_title">Delete this quiet period?</string>
+    <string name="quiet_delete_text">It also goes from your other devices and does not go to the Trash.</string>
     <string name="delete_read">Delete read</string>
     <string name="snoozed_until">Snoozed until %1$s</string>
     <string name="silent">No sound</string>

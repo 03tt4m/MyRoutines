@@ -79,6 +79,11 @@ class BackupServiceTest : BackupServiceFixture() {
                 ),
             )
             assertEquals(RejectReason.DAMAGED, rejection(service.inspect(good.copyOf(good.size / 2))))
+            // Text that is not UTF-8: saved as UTF-16 by an editor, or a picture (E-A4-1).
+            val utf16 = good.decodeToString().toByteArray(Charsets.UTF_16)
+            assertEquals(RejectReason.NOT_A_BACKUP, rejection(service.inspect(utf16)))
+            val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0xFF.toByte(), 0xC3.toByte())
+            assertEquals(RejectReason.NOT_A_BACKUP, rejection(service.inspect(png)))
         }
 
     @Test

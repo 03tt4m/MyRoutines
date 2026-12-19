@@ -24,6 +24,8 @@ import it.matteopinna.myroutines.notifications.domain.timeOfDay
 import it.matteopinna.myroutines.notifications.resources.Res
 import it.matteopinna.myroutines.notifications.resources.auto_title
 import it.matteopinna.myroutines.notifications.resources.delete
+import it.matteopinna.myroutines.notifications.resources.quiet_delete_text
+import it.matteopinna.myroutines.notifications.resources.quiet_delete_title
 import it.matteopinna.myroutines.notifications.resources.save
 import it.matteopinna.myroutines.notifications.resources.settings_default_time
 import it.matteopinna.myroutines.notifications.resources.settings_overdue
@@ -43,6 +45,7 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
     var pickingDefault by rememberSaveable { mutableStateOf(false) }
     var pickingOverdue by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<QuietPeriod?>(null) }
+    var deleting by remember { mutableStateOf<QuietPeriod?>(null) }
     val spacing = AppTheme.spacing
 
     Column(
@@ -101,11 +104,17 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                     null
                 } else {
                     {
-                        viewModel.delete(period)
+                        deleting = period
                         editing = null
                     }
                 },
         )
+    }
+    deleting?.let { period ->
+        ConfirmDelete(Res.string.quiet_delete_title, Res.string.quiet_delete_text, { deleting = null }) {
+            viewModel.delete(period)
+            deleting = null
+        }
     }
 }
 

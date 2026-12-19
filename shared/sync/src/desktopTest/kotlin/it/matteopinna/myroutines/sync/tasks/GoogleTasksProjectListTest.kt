@@ -23,6 +23,27 @@ class GoogleTasksProjectListTest : GoogleTasksFixture() {
         }
 
     @Test
+    fun aListDeletedOnGoogleIsMadeAgainWithItsTasks() =
+        runTest {
+            ready()
+            project("p")
+            use("work", project = "p")
+            task("mine", title = "dall'app")
+            setProject("mine", "p")
+            pass()
+            val sent = google.live("work").single()
+
+            // The user deletes the list on Google, and Google its tasks with it (E-A3-4).
+            google.lists.remove("work")
+            google.edit(sent, "deleted" to true)
+            pass()
+
+            val list = store.link("mine")!!.list_id
+            assertTrue(list != "work" && list in google.lists)
+            assertEquals(1, google.live(list).size)
+        }
+
+    @Test
     fun givingATaskAProjectMovesItToThatListOnce() =
         runTest {
             ready()

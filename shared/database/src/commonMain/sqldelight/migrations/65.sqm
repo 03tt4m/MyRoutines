@@ -1,0 +1,12 @@
+CREATE TABLE sync_download (
+    singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+    account_id TEXT NOT NULL,
+    schema_version INTEGER NOT NULL,
+    cursor_time TEXT,
+    cursor_name TEXT
+);
+
+CREATE TABLE sync_download_page (
+    position INTEGER NOT NULL PRIMARY KEY,
+    changes TEXT NOT NULL
+);

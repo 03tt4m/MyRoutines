@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.calendar.ItemCalendarChoice
 import it.matteopinna.myroutines.core.calendar.ProjectLabels
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.logging.failureHandler
+import it.matteopinna.myroutines.core.storage.CloudRefresh
 import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.database.backup.BackupService
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
@@ -89,8 +90,14 @@ val syncModule =
                     koin.get<CalendarCoordinator>().syncImmediately()
                     koin.get<TasksCoordinator>().syncImmediately()
                 }
+                coordinator.forgetGoogle = {
+                    koin.get<CalendarCoordinator>().disconnect()
+                    koin.get<TasksCoordinator>().disconnect()
+                    koin.get<DriveBackups>().disconnect()
+                }
             }
         }
+        single<CloudRefresh> { CloudRefresh { get<SyncCoordinator>().syncOnce() } }
         viewModelOf(::SyncViewModel)
 
         single { GoogleCalendarApi(get(), get()) }

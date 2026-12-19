@@ -10,11 +10,15 @@ import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.sync.resources.Res
+import it.matteopinna.myroutines.sync.resources.task_events_color
+import it.matteopinna.myroutines.sync.resources.task_events_color_none
 import it.matteopinna.myroutines.sync.resources.task_events_create
 import it.matteopinna.myroutines.sync.resources.task_events_failed
 import it.matteopinna.myroutines.sync.resources.task_events_fallback
 import it.matteopinna.myroutines.sync.resources.task_events_hint
 import it.matteopinna.myroutines.sync.resources.task_events_new_calendar
+import it.matteopinna.myroutines.sync.resources.task_events_prefix
+import it.matteopinna.myroutines.sync.resources.task_events_prefix_value
 import it.matteopinna.myroutines.sync.resources.task_events_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -36,5 +40,12 @@ internal fun TaskEventsSection(destinations: List<Google_calendar>) {
             }
         }
         if (state.failed) Hint(stringResource(Res.string.task_events_failed))
+        // Off by default: the tasks look like the other events unless the user wants them apart (decision 9a).
+        val prefix = stringResource(Res.string.task_events_prefix_value)
+        CopySwitchRow(stringResource(Res.string.task_events_prefix, prefix), state.prefix.isNotEmpty()) { on ->
+            viewModel.setPrefix(if (on) prefix else "")
+        }
+        Hint(stringResource(Res.string.task_events_color))
+        GoogleColorChips(state.colorId, viewModel::setColor, stringResource(Res.string.task_events_color_none))
     }
 }

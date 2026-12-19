@@ -699,6 +699,8 @@
     <string name="places_add">Añadir lugar</string>
     <string name="places_save">Guardar</string>
     <string name="places_edit">Editar</string>
+    <string name="movement_delete_title">¿Eliminar este desplazamiento?</string>
+    <string name="movement_delete_text">Desaparece también de los otros dispositivos y no va a la Papelera.</string>
     <string name="places_delete">Eliminar</string>
     <string name="places_delete_title">¿Eliminar %1$s?</string>
     <string name="places_delete_text">Las tareas que lo usan se quedan sin ese lugar y se eliminan los desplazamientos que pasan por él.</string>

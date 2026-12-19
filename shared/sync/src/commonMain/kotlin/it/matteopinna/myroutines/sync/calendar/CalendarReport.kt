@@ -8,6 +8,8 @@ data class CalendarReport(
     /** Copies of internal events written to or removed from Google (step 22e). */
     val copied: Int = 0,
     val copyRefused: Int = 0,
+    /** Which copies Google refused (400, 403) and why, as «key: status» (E-A2-4). */
+    val copyRefusals: List<String> = emptyList(),
 )
 
 /** Why a local version was set aside (stored with it in google_event.conflict). */

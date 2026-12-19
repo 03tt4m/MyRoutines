@@ -111,8 +111,12 @@ class SyncDeviceRevocationTest {
             val store = MemoryStore(StoredSession("user-1", "m@example.com", "refresh"))
             val auth = FirebaseAuth(HttpClient(MockEngine { respondOk() }), config, store, clock)
             val coordinator = coordinator(this, auth)
+            var googleForgotten = 0
+            coordinator.forgetGoogle = { googleForgotten++ }
 
             assertEquals(SyncProblem.SIGNED_OUT, coordinator.syncOnce())
+            // Its Google access goes too: Calendar, Tasks and Drive (E-A11-1).
+            assertEquals(1, googleForgotten)
 
             assertNull(store.load())
             assertNull(auth.account.value)

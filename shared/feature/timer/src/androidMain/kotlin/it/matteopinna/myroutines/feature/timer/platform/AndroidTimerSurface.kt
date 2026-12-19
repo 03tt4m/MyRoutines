@@ -56,8 +56,9 @@ class AndroidTimerSurface(
         channels.ensure()
         doNotDisturb.apply(working = session != null && !session.isPaused && !session.kind.isBreak)
         if (session == null) {
+            // The alarm stays: a timer that ends by itself closes as it rings, and a backup alarm must still ask,
+            // 30 seconds later, whether the other device sounded (E-A8-3). The alarm checks that itself.
             notifications.cancel(ONGOING_ID)
-            alarms.cancel()
             return
         }
         // The device that does not sound the alerts only backs the other one up, a little later.
