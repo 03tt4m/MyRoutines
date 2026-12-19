@@ -699,6 +699,8 @@
     <string name="places_add">Aggiungi luogo</string>
     <string name="places_save">Salva</string>
     <string name="places_edit">Modifica</string>
+    <string name="movement_delete_title">Eliminare questo spostamento?</string>
+    <string name="movement_delete_text">Sparisce anche dagli altri dispositivi e non va nel Cestino.</string>
     <string name="places_delete">Elimina</string>
     <string name="places_delete_title">Eliminare %1$s?</string>
     <string name="places_delete_text">Le attività che lo usano restano senza quel luogo e gli spostamenti che lo toccano vengono eliminati.</string>

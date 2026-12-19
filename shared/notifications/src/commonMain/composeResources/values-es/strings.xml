@@ -37,6 +37,10 @@
     <string name="action_open">Abrir</string>
     <string name="action_read">Marcar como leída</string>
     <string name="mark_all_read">Marcar todas como leídas</string>
+    <string name="delete_read_title">¿Eliminar las notificaciones leídas?</string>
+    <string name="delete_read_text">Desaparecen del centro y no van a la Papelera.</string>
+    <string name="quiet_delete_title">¿Eliminar este periodo de silencio?</string>
+    <string name="quiet_delete_text">Desaparece también de los otros dispositivos y no va a la Papelera.</string>
     <string name="delete_read">Eliminar las leídas</string>
     <string name="snoozed_until">Pospuesta a %1$s</string>
     <string name="silent">Sin sonido</string>

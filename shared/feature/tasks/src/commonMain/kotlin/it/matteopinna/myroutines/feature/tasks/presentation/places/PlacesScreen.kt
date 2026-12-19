@@ -34,8 +34,11 @@ import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.ConfirmDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
+import it.matteopinna.myroutines.feature.tasks.resources.movement_delete_text
+import it.matteopinna.myroutines.feature.tasks.resources.movement_delete_title
 import it.matteopinna.myroutines.feature.tasks.resources.movements_section
 import it.matteopinna.myroutines.feature.tasks.resources.places_back
 import it.matteopinna.myroutines.feature.tasks.resources.places_delete
@@ -149,7 +152,16 @@ private fun ConfirmPlaceDelete(place: Place, onDismiss: () -> Unit, onConfirm: (
 
 @Composable
 private fun Movements(movements: List<Movement>, names: Map<String, String>, onDelete: (String) -> Unit) {
-    RowsCard(movements) { movement -> MovementItem(movement, names, onDelete = { onDelete(movement.id) }) }
+    // A trip does not go to the Trash and goes from the other devices too: asked first (E-A13-1).
+    var deleting by remember { mutableStateOf<String?>(null) }
+    RowsCard(movements) { movement -> MovementItem(movement, names, onDelete = { deleting = movement.id }) }
+    deleting?.let { id ->
+        val title = stringResource(Res.string.movement_delete_title)
+        ConfirmDialog(title, stringResource(Res.string.movement_delete_text), { deleting = null }) {
+            onDelete(id)
+            deleting = null
+        }
+    }
 }
 
 @Composable

@@ -22,6 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,8 @@ import it.matteopinna.myroutines.notifications.resources.center_empty
 import it.matteopinna.myroutines.notifications.resources.center_empty_filter
 import it.matteopinna.myroutines.notifications.resources.delete
 import it.matteopinna.myroutines.notifications.resources.delete_read
+import it.matteopinna.myroutines.notifications.resources.delete_read_text
+import it.matteopinna.myroutines.notifications.resources.delete_read_title
 import it.matteopinna.myroutines.notifications.resources.filter_all
 import it.matteopinna.myroutines.notifications.resources.filter_snoozed
 import it.matteopinna.myroutines.notifications.resources.filter_unread
@@ -62,13 +67,14 @@ fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
     ShowMessages(viewModel.messages)
     val today = viewModel.today()
     val zone = viewModel.zone
+    var confirmingDeleteRead by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = AppTheme.spacing.pageHorizontal, vertical = 0.dp),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
-        item { CenterHeader(title, state, viewModel::markAllRead, viewModel::deleteRead) }
+        item { CenterHeader(title, state, viewModel::markAllRead) { confirmingDeleteRead = true } }
         item { CenterFilterRow(state.filter, viewModel::setFilter) }
         if (!state.preferences.enabled) {
             item { Muted(stringResource(Res.string.reminders_disabled), Modifier.padding(top = 8.dp)) }
@@ -108,6 +114,12 @@ fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
             }
         }
         item { Spacer(Modifier.padding(bottom = AppTheme.spacing.sectionGap)) }
+    }
+    if (confirmingDeleteRead) {
+        ConfirmDelete(Res.string.delete_read_title, Res.string.delete_read_text, { confirmingDeleteRead = false }) {
+            viewModel.deleteRead()
+            confirmingDeleteRead = false
+        }
     }
 }
 

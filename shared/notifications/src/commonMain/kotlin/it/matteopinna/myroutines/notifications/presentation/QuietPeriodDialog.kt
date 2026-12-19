@@ -35,6 +35,7 @@ import it.matteopinna.myroutines.notifications.resources.quiet_next_day
 import it.matteopinna.myroutines.notifications.resources.quiet_to
 import it.matteopinna.myroutines.notifications.resources.save
 import kotlinx.datetime.DayOfWeek
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val DAY_LETTERS = listOf("L", "M", "M", "G", "V", "S", "D")
@@ -133,6 +134,18 @@ internal fun QuietPeriodDialog(
             },
         )
     }
+}
+
+/** Asks before something that does not go to the Trash is deleted (E-A13-1). */
+@Composable
+internal fun ConfirmDelete(title: StringResource, text: StringResource, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(text)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.delete)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
 }
 
 @Composable
