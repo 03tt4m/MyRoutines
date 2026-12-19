@@ -90,6 +90,11 @@ val syncModule =
                     koin.get<CalendarCoordinator>().syncImmediately()
                     koin.get<TasksCoordinator>().syncImmediately()
                 }
+                coordinator.forgetGoogle = {
+                    koin.get<CalendarCoordinator>().disconnect()
+                    koin.get<TasksCoordinator>().disconnect()
+                    koin.get<DriveBackups>().disconnect()
+                }
             }
         }
         single<CloudRefresh> { CloudRefresh { get<SyncCoordinator>().syncOnce() } }

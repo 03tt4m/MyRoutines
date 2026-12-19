@@ -78,6 +78,12 @@ class SyncCoordinator(
     /** What else "Sincronizza" asks for at once: Google Calendar and Google Tasks, set where they are built. */
     var refreshGoogle: suspend () -> Unit = {}
 
+    /**
+     * A device revoked from another one also loses its Google access here: Calendar, Tasks and Drive (E-A11-1).
+     * Set where they are built.
+     */
+    var forgetGoogle: suspend () -> Unit = {}
+
     suspend fun signIn(google: GoogleSignIn): Account {
         val account = auth.signIn(google.idToken())
         failures = 0
@@ -171,6 +177,14 @@ class SyncCoordinator(
             // Revoked, or the cloud was emptied, from another device: end the session here. Local data stays.
             auth.signOut()
             rows.forget()
+            if (error is CloudException.AccessDenied) {
+                runCatching { forgetGoogle() }.onFailure {
+                    logger.warn(
+                        TAG,
+                        "Google access not removed: ${it.message}",
+                    )
+                }
+            }
             val shown = if (error is CloudException.WasReset) problem else SyncProblem.SIGNED_OUT
             _status.update { SyncStatus(configured = config.isComplete, problem = shown) }
             return problem

@@ -46,6 +46,7 @@ C. Gli altri aspetti, che le regole da sole non coprono:
 - Il Realtime Database (solo segnali, nessun dato) non controlla l'elenco: un dispositivo revocato potrebbe ancora leggere o scrivere il segnale che dice "scarica". Non porta dati e un dispositivo senza Firestore non scarica nulla.
 - Il blocco richiede che Matteo pubblichi le regole (`docs/setup-account.md` §2.4). L'app non può verificare che lo siano.
 - Le voci in `revoked` restano: sono poche e minuscole. Non c'è un'interfaccia per elencarle; si leggono dalla console.
+- Dal 2026-12-19 (E-A11-1) un dispositivo che scopre di essere stato revocato toglie anche i propri accessi Google a Calendar, Tasks e Drive, la prima volta che prova a sincronizzare. Se resta spento o senza rete non lo scopre: gli accessi Google restano validi finché non si tolgono dall'account Google (Sicurezza > App di terze parti), che è il rimedio per un telefono rubato.
 
 ## Quote Spark
 
