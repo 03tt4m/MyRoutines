@@ -1,15 +1,6 @@
 package it.matteopinna.myroutines.sync.engine
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respondOk
-import it.matteopinna.myroutines.core.logging.LogLevel
-import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.database.sync.SyncRow
-import it.matteopinna.myroutines.sync.auth.FirebaseAuth
-import it.matteopinna.myroutines.sync.auth.SessionStore
-import it.matteopinna.myroutines.sync.auth.StoredSession
-import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.remote.CloudCursor
 import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.CloudPage
@@ -40,29 +31,10 @@ class SyncCoordinatorBackoffTest {
         }
     }
 
-    private object SignedIn : SessionStore {
-        override fun load() = StoredSession("user-1", "m@example.com", "refresh")
-
-        override fun save(session: StoredSession) = Unit
-
-        override fun clear() = Unit
-    }
-
-    private object SilentLogger : Logger {
-        override fun log(level: LogLevel, tag: String, message: String, throwable: Throwable?) = Unit
-    }
-
-    private val config = SyncConfig("project", "key", "web", "", "")
-    private val clock = TestClock()
-
     private fun TestScope.started(cloud: CloudStore): SyncCoordinator {
-        val device = SyncTestDevice("phone", cloud, clock)
+        val device = SyncTestDevice("phone", cloud, TestClock())
         device.createProject("p1", "Tesi")
-        val auth = FirebaseAuth(HttpClient(MockEngine { respondOk() }), config, SignedIn, clock)
-        val engine = SyncEngine(device.rows, FakeTokens(), cloud, device.deviceDescription, device.dispatchers, clock)
-        return SyncCoordinator(engine, auth, device.rows, config, backgroundScope, clock, SilentLogger).also {
-            it.start()
-        }
+        return testCoordinator(device, cloud, backgroundScope).also { it.start() }
     }
 
     @Test
