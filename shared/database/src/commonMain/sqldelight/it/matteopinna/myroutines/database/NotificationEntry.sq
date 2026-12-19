@@ -30,9 +30,11 @@ selectRecent:
 SELECT * FROM notification_entry WHERE deleted_at IS NULL ORDER BY delivered_at DESC LIMIT :limit;
 
 -- Reminders still on screen (not read, answered or removed): the engine takes back those whose item changed.
+-- Only those of a reminder: the late summary and the time to leave have their own keys and stay (E-A8-1).
 selectActiveReminders:
 SELECT * FROM notification_entry
-WHERE deleted_at IS NULL AND kind = 'REMINDER' AND occurrence_key IS NOT NULL AND read_at IS NULL
+WHERE deleted_at IS NULL AND kind = 'REMINDER' AND occurrence_key IS NOT NULL AND reminder_id IS NOT NULL
+    AND read_at IS NULL
     AND completed_at IS NULL AND delivered_at >= :since;
 
 selectById:

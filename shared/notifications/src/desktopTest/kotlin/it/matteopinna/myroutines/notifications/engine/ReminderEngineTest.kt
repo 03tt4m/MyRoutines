@@ -83,7 +83,10 @@ class ReminderEngineTest : ReminderEngineFixture() {
                 }
             settings.setOverdueMinute(10 * 60)
             clock.current = at(10, 1)
-            val summary = engine.tick().delivered.single()
+            val pass = engine.tick()
+            val summary = pass.delivered.single()
+            // It stays in the notification centre: it is not a reminder of an item that changed (E-A8-1).
+            assertTrue(summary.id !in pass.withdrawn)
             assertEquals("5 attività in ritardo", summary.title)
             assertEquals("Bolletta, Mail a Luca, Spesa e altre 2", summary.body)
             assertEquals(LinkTarget.TASK, summary.link)
