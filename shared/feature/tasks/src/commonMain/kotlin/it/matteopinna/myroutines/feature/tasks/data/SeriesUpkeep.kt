@@ -32,11 +32,16 @@ internal class SeriesUpkeep(
 
     /**
      * "Si salta": an occurrence not done by the end of its day is closed as missed, so no later plan proposes it.
-     * It stays in the Calendar on its day and can still be ticked there afterwards.
+     * It stays in the Calendar on its day and can still be ticked there afterwards. Its day is the latest of the
+     * occurrence, the planned day and the deadline: one moved to a later day waits for that day (E-A9-3).
      */
     fun skipMissed(recurrenceId: String, today: LocalDate) {
         val day = today.toString()
-        val missed = store.openOccurrences(recurrenceId).filter { row -> row.occurrence_date?.let { it < day } == true }
+        val missed =
+            store.openOccurrences(recurrenceId).filter { row ->
+                val last = listOfNotNull(row.occurrence_date, row.planned_date, row.due_date).maxOrNull()
+                row.occurrence_date != null && last != null && last < day
+            }
         store.skip(missed, TaskRecurrences.REASON_MISSED)
     }
 

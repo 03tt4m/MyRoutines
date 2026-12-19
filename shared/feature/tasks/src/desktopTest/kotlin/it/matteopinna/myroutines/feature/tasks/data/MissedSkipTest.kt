@@ -33,6 +33,24 @@ class MissedSkipTest : RecurrenceAndDependencyFixture() {
             assertEquals(TaskState.COMPLETED.name, state(id))
         }
 
+    @Test
+    fun anOccurrenceMovedToALaterDayIsSkippedOnlyAfterThatDay() =
+        runTest {
+            val id = create("Spesa")
+            series.setRule(id, RecurrenceRule(RepeatFrequency.WEEKLY, missed = MissedOccurrences.SKIP))
+            now = noonOf(MONDAY)
+            maintenance.run()
+            database.taskQueries.setPlannedDate("2026-11-26", 1L, id)
+
+            now = noonOf(LocalDate(2026, 11, 24))
+            maintenance.run()
+            assertEquals(TaskState.TODO.name, state(id))
+
+            now = noonOf(LocalDate(2026, 11, 27))
+            maintenance.run()
+            assertEquals(TaskState.CANCELLED.name, state(id))
+        }
+
     private fun state(id: String) =
         database.taskQueries
             .selectById(id)
