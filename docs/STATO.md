@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-18 20:07 (Europe/Rome), Claude: rapporto della ricerca degli errori (PR in attesa di ok); `main` con #376.
+Aggiornato: 2026-12-19 02:15 (Europe/Rome), Claude: rapporto della ricerca degli errori con le scelte di Matteo (PR in attesa di ok); `main` con #376.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -25,8 +25,8 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- **Ricerca degli errori:** le 15 decisioni elencate nella sintesi del [rapporto](rapporto-errori.md) e l'ok per partire con le correzioni, una PR per voce, nell'ordine consigliato lì.
+- **Ricerca degli errori:** le 15 decisioni del [rapporto](rapporto-errori.md) sono prese (2026-12-19, opzioni consigliate); serve l'ok al merge della PR del rapporto, poi le correzioni partono una PR per voce nell'ordine consigliato lì.
 - **Prove manuali ([QA-manuale.md](QA-manuale.md)).** Quasi tutte le caselle dal §36 al §142 non hanno ancora un esito; le più recenti sono §137-§142 (doppioni, completate, Calendario e Inbox, sync dopo la revisione, scorciatoie Windows e luoghi). Prima delle prove un backup. Prove che richiedono un account Google reale e più dispositivi aggiornati a database 65: §130-§132 (programmazione tra Calendar e Tasks, dispositivi di copia, coda cloud e failover; verificare anche ordine cloud-Google, esclusione e doppioni Tasks prima della beta) e §133 (se la fine non segue l'inizio, dire in quale schermata).
-- **Account e servizi (a suo carico):** pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042; serve anche per il segnale immediato, QA §9 e §35); abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3); creare la chiave openrouteservice (manuale, Tempo di tragitto).
+- **Account e servizi (a suo carico):** pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042; serve anche per il segnale immediato, QA §9 e §35); creare la chiave openrouteservice (manuale, Tempo di tragitto).
 - **Scorciatoie dall'icona:** se non vanno, dire cosa succede toccandole.
 - Il resto delle cose a suo carico è in fondo a [PIANO.md](PIANO.md).
