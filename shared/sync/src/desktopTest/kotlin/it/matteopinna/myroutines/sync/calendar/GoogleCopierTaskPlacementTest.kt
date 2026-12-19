@@ -122,4 +122,18 @@ class GoogleCopierTaskPlacementTest : GoogleCopierFixture() {
                     .jsonPrimitive.content,
             )
         }
+
+    @Test
+    fun aCopyGoogleRefusesIsCountedWithItsKeyAndStatus() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 30, minute = 540)
+            enable(CALENDAR)
+            google.refuseInserts = 400
+
+            val report = copier.run()
+
+            assertEquals(1, report.refused)
+            assertEquals(listOf("task:$eventId: 400"), report.refusals)
+        }
 }

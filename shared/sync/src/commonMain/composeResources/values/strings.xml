@@ -68,6 +68,7 @@
     <string name="calendar_disconnect_text">Gli eventi di Google spariscono da questo dispositivo e l'app perde l'accesso. Su Google non cambia niente.</string>
     <string name="calendar_disconnect_pending">Ci sono modifiche non ancora arrivate su Google (%1$d): scollegando le perdi.</string>
     <string name="calendar_pending">Modifiche da mandare a Google: %1$d</string>
+    <string name="calendar_copies_refused">Eventi non accettati da Google Calendar: %1$d. Il motivo è nel registro di Diagnostica.</string>
     <string name="calendar_pending_read_only">Alcune modifiche aspettano: il loro calendario non è più modificabile dall'app.</string>
     <string name="calendar_all_sent">Tutto allineato con Google</string>
     <string name="calendar_list">Calendari</string>

@@ -139,6 +139,9 @@ class CalendarCoordinator internal constructor(
                     sync.run(distributedWriter = distributed)
                 }
             recovery.succeeded()
+            if (report.copyRefusals.isNotEmpty()) {
+                logger.warn(TAG, "Google refused ${report.copyRefused} copies: ${report.copyRefusals.joinToString()}")
+            }
             _status.update {
                 it.copy(
                     running = false,

@@ -39,6 +39,7 @@ import it.matteopinna.myroutines.sync.calendar.CalendarStatus
 import it.matteopinna.myroutines.sync.engine.SyncProblem
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.calendar_all_sent
+import it.matteopinna.myroutines.sync.resources.calendar_copies_refused
 import it.matteopinna.myroutines.sync.resources.calendar_disconnect
 import it.matteopinna.myroutines.sync.resources.calendar_expired
 import it.matteopinna.myroutines.sync.resources.calendar_pending
@@ -87,6 +88,11 @@ internal fun StatusLines(status: CalendarStatus, pending: Long, blocked: Long) {
             },
         )
         if (blocked > 0) Problem(stringResource(Res.string.calendar_pending_read_only))
+        status.lastReport
+            ?.copyRefused
+            ?.takeIf {
+                it > 0
+            }?.let { Problem(stringResource(Res.string.calendar_copies_refused, it)) }
         when (status.problem) {
             SyncProblem.OFFLINE -> Problem(stringResource(Res.string.sync_problem_offline))
 

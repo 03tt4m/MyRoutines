@@ -61,7 +61,9 @@ internal data class CopyReport(
     val copied: Int = 0,
     val removed: Int = 0,
     val refused: Int = 0,
+    /** The copies Google refused and why, as «key: status», for the log (E-A2-4). */
+    val refusals: List<String> = emptyList(),
 )
 
 internal operator fun CopyReport.plus(other: CopyReport) =
-    CopyReport(copied + other.copied, removed + other.removed, refused + other.refused)
+    CopyReport(copied + other.copied, removed + other.removed, refused + other.refused, refusals + other.refusals)
