@@ -209,6 +209,10 @@
     <string name="copy_travel_same">El mismo de la copia</string>
     <string name="copy_travel_color">Color de los desplazamientos</string>
     <string name="copy_travel_color_calendar">Color del calendario</string>
+    <string name="task_events_prefix">Escribir «%1$s» antes del título</string>
+    <string name="task_events_prefix_value">Tarea: </string>
+    <string name="task_events_color">Color de las tareas, si su proyecto no tiene uno</string>
+    <string name="task_events_color_none">Como la categoría o el calendario</string>
     <string name="task_events_title">Calendario de tareas programadas</string>
     <string name="task_events_hint">Las tareas con fecha se convierten en eventos de Calendar y salen de Google Tasks. Elige aquí su calendario predeterminado, con o sin hora. También puedes usar el destino general; la elección del elemento prevalece y después la de la categoría.</string>
     <string name="task_events_fallback">Usar el calendario general</string>

@@ -20,6 +20,10 @@ private const val STOP_TIMEOUT_MS = 5_000L
 
 internal data class TaskEventsState(
     val calendarId: String = "",
+    /** Put before the title of the tasks on Calendar; empty while off (decision 9a). */
+    val prefix: String = "",
+    /** Google colorId of the tasks without a project colour; empty for none. */
+    val colorId: String = "",
     /** The new calendar was refused, usually for a permission granted before it existed. */
     val failed: Boolean = false,
 )
@@ -37,9 +41,11 @@ internal class TaskEventsViewModel(
     val state: StateFlow<TaskEventsState> =
         combine(
             settings.observe(CopySettings.TASK_CALENDAR),
+            settings.observe(CopySettings.TASK_PREFIX),
+            settings.observe(CopySettings.TASK_COLOR),
             failed,
-        ) { calendar, refused ->
-            TaskEventsState(calendar.orEmpty(), failed = refused)
+        ) { calendar, prefix, color, refused ->
+            TaskEventsState(calendar.orEmpty(), prefix.orEmpty(), color.orEmpty(), failed = refused)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TaskEventsState())
 
     /** Empty [googleId] falls back to the general copy calendar. */
@@ -48,6 +54,12 @@ internal class TaskEventsViewModel(
             settings.put(CopySettings.TASK_CALENDAR, googleId)
             if (googleId.isNotBlank()) settings.put(CopySettings.CLEANUP, "")
         }
+
+    /** Empty [prefix] turns the text off. */
+    fun setPrefix(prefix: String) = change { settings.put(CopySettings.TASK_PREFIX, prefix) }
+
+    /** Empty [colorId]: the project's colour, or the category's, or the calendar's. */
+    fun setColor(colorId: String) = change { settings.put(CopySettings.TASK_COLOR, colorId) }
 
     fun createCalendar(title: String) {
         if (creating) return

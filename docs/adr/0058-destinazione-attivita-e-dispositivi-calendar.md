@@ -37,3 +37,7 @@ La copia su Google è eletta in base a un ordine manuale dei dispositivi. Ogni d
 - Destinazione non scrivibile, nessun dispositivo pronto, un dispositivo pronto, più dispositivi pronti e passaggio al successivo dopo il timeout.
 - Due dispositivi che calcolano l'elezione dallo stesso insieme di stati devono scegliere lo stesso dispositivo.
 - Prova manuale della selezione di un calendario diverso e dell'elezione con almeno due dispositivi.
+
+## Aggiornamento 2026-12-19: testo e colore delle attività
+
+Questa decisione aveva tolto il testo «Attività: » davanti al titolo e il colore delle attività (ADR 0048 e 0056). Il 2026-12-19 Matteo ha scelto di rimetterli come impostazione facoltativa, spenta di default (domanda 9 del rapporto errori). In «Calendario attività programmate» un interruttore aggiunge il testo davanti al titolo di ogni attività copiata, anche nelle serie; un colore di Google vale per le attività il cui progetto non ha un colore, prima di quello della categoria. Impostazioni condivise `google_calendar.task_prefix` e `google_calendar.task_color`, nessuna migrazione.

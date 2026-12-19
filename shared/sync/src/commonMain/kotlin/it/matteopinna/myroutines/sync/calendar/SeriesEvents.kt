@@ -103,11 +103,12 @@ internal class SeriesLooks(
         val minute = if (content.allDay) ALL_DAY_MINUTE else content.minute
         val length =
             content.durationMinutes?.takeIf { it > 0 } ?: if (content.quick) QUICK_MINUTES else SHORT_UP_TO_MINUTES
-        val source = source(taskId, content.markedIf(done))
+        val source = source(taskId, content.copy(title = choices.events.titleOf(content.title, done)))
         if (!choices.rules.shouldCopy(source)) return null
         val calendar = calendarOf(taskId, source.categoryIds)
         val color =
             choices.projects.copyColor(calendar, source.projectIds)
+                ?: choices.events.color
                 ?: colors.colorOf(source.categoryIds)
         val signature =
             listOf(calendar, source.title, source.notes, source.location, minute, length, color)
@@ -117,8 +118,6 @@ internal class SeriesLooks(
                 .toString(radix = 16)
         return SeriesLook(calendar, signature, minute, length, source, color)
     }
-
-    private fun SeriesContent.markedIf(done: Boolean) = if (done) copy(title = DONE_PREFIX + title) else this
 
     // All scheduled task series use the scheduled-activity destination, with item/category overrides.
     private fun calendarOf(taskId: String, categories: Set<String>): String =

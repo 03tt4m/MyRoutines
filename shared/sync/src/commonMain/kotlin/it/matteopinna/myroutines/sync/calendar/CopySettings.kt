@@ -39,6 +39,15 @@ object CopySettings {
     /** Default calendar for scheduled tasks and series; empty = use [CALENDAR]. */
     const val TASK_CALENDAR = "google_calendar.task_calendar"
 
+    /** Put before the title of every task copied to Calendar; empty = nothing (decision 9a, off by default). */
+    const val TASK_PREFIX = "google_calendar.task_prefix"
+
+    /** Google colorId of the task copies without a project colour; empty = their category's or the calendar's. */
+    const val TASK_COLOR = "google_calendar.task_color"
+
+    /** What the prefix becomes when the user turns it on. */
+    const val DEFAULT_TASK_PREFIX = "Attività: "
+
     /** See [CategoryCalendars]. */
     const val CATEGORY_CALENDARS = "google_calendar.category_map"
 
@@ -53,7 +62,7 @@ object CopySettings {
     const val DEFAULT_TIMEOUT_HOURS = 24
     val keys =
         setOf(CALENDAR, BLOCKS, ROUTINES, RULES, CATEGORY_CALENDARS, ITEM_CALENDARS, TIMEOUT_HOURS, CLEANUP) +
-            setOf(TRAVEL_CALENDAR, TRAVEL_COLOR, TASK_CALENDAR)
+            setOf(TRAVEL_CALENDAR, TRAVEL_COLOR, TASK_CALENDAR, TASK_PREFIX, TASK_COLOR)
 }
 
 /** What one copy pass did. */

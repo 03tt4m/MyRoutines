@@ -22,7 +22,11 @@ private val droppedStates = setOf("CANCELLED", "ARCHIVED")
  * open, whose deadline is that same day, is not kept as history: Google Tasks already shows the deadline, and
  * both on the same day would be one thing twice (ADR 0057). Copies with a time stay.
  */
-internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider, today: LocalDate): CopySource? {
+internal fun SelectTaskCopyCandidates.source(
+    zones: ZoneProvider,
+    today: LocalDate,
+    events: TaskEvents = TaskEvents(""),
+): CopySource? {
     val day = planned_date?.let(LocalDate::parse)
     val minute = planned_minute
     if (deleted_at != null || state in droppedStates) return null
@@ -32,7 +36,7 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider, today: LocalDa
     val end = minute?.plus(minutes)
     return CopySource(
         id = id,
-        title = if (state == "COMPLETED") DONE_PREFIX + title else title,
+        title = events.titleOf(title, done = state == "COMPLETED"),
         notes = notes,
         location = place_title.orEmpty(),
         kind = "EVENT",

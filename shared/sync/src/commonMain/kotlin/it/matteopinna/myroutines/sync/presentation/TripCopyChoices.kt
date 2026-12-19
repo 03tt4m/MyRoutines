@@ -37,20 +37,27 @@ internal fun TripCopyChoices(
     Hint(stringResource(Res.string.copy_travel_calendar))
     CopyDestinationChips(destinations, state.travelCalendarId, onCalendar, stringResource(Res.string.copy_travel_same))
     Hint(stringResource(Res.string.copy_travel_color))
+    GoogleColorChips(state.travelColorId, onColor, stringResource(Res.string.copy_travel_color_calendar))
+}
+
+/** One of Google's event colours, or none ([noneLabel]): [selected] is its colorId, empty for none. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun GoogleColorChips(selected: String, onColor: (String) -> Unit, noneLabel: String) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         FilterChip(
             shape = MaterialTheme.shapes.small,
-            selected = state.travelColorId.isBlank(),
+            selected = selected.isBlank(),
             onClick = { onColor("") },
-            label = { Text(stringResource(Res.string.copy_travel_color_calendar)) },
+            label = { Text(noneLabel) },
         )
         GoogleEventColors.all.forEach { color ->
             FilterChip(
                 shape = MaterialTheme.shapes.small,
-                selected = state.travelColorId == color.id,
+                selected = selected == color.id,
                 onClick = { onColor(color.id) },
                 label = { Text(color.name) },
                 leadingIcon = { Box(Modifier.size(12.dp).background(Color(color.argb), CircleShape)) },
