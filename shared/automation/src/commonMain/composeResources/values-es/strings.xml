@@ -5,6 +5,7 @@
     <string name="automation_keywords">automatizaciones reglas disparador acciones condiciones</string>
     <string name="automation_empty">No hay reglas. Una regla parte de un evento, comprueba las condiciones y luego hace las acciones que elijas.</string>
     <string name="automation_new">Nueva regla</string>
+    <string name="automation_rule_newer">Creada con una versión más nueva de la app: aquí no se activa. Actualiza la app para usarla.</string>
     <string name="automation_edit">Editar</string>
     <string name="automation_delete">Eliminar</string>
     <string name="automation_pending">Esperan tu visto bueno</string>

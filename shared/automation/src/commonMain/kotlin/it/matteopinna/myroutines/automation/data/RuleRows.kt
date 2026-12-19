@@ -39,6 +39,13 @@ internal fun decodeActions(raw: String): List<AutomationAction> =
                 )?.let { AutomationAction(it, dto.text, dto.targetId, dto.important) }
         }
 
+/** Actions this version reads whole: valid JSON and every type known (E-A7-1). */
+internal fun readsWhole(actions: String): Boolean =
+    actions.isBlank() ||
+        runCatching { json.decodeFromString<List<ActionDto>>(actions) }
+            .getOrNull()
+            ?.all { AutomationActionType.fromStorage(it.type) != null } == true
+
 internal fun Set<DayOfWeek>.toMask(): Long = fold(0L) { mask, day -> mask or (1L shl day.ordinal) }
 
 internal fun maskToDays(mask: Long): Set<DayOfWeek> =
@@ -65,6 +72,7 @@ internal fun Automation_rule.toDomain() =
         confirm = confirm != 0L,
         deviceId = device_id,
         updatedAt = Instant.fromEpochMilliseconds(updated_at),
+        unreadable = !RoutineTrigger.readsWhole(conditions) || !readsWhole(actions),
     )
 
 internal fun Automation_run.toDomain() =

@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.automation.resources.automation_ignore
 import it.matteopinna.myroutines.automation.resources.automation_new
 import it.matteopinna.myroutines.automation.resources.automation_pending
 import it.matteopinna.myroutines.automation.resources.automation_recent
+import it.matteopinna.myroutines.automation.resources.automation_rule_newer
 import it.matteopinna.myroutines.automation.resources.automation_run
 import it.matteopinna.myroutines.automation.resources.automation_title
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
@@ -93,12 +94,13 @@ private fun RuleRow(rule: AutomationRule, viewModel: AutomationViewModel, onEdit
         Column(Modifier.weight(1f)) {
             Text(rule.name, style = MaterialTheme.typography.bodyLarge)
             Text(
-                rule.summary(),
+                if (rule.unreadable) stringResource(Res.string.automation_rule_newer) else rule.summary(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(onClick = onEdit) { Text(stringResource(Res.string.automation_edit)) }
+        // Its editor would show only part of it (E-A7-1).
+        if (!rule.unreadable) TextButton(onClick = onEdit) { Text(stringResource(Res.string.automation_edit)) }
         TextButton(onClick = { viewModel.delete(rule) }) { Text(stringResource(Res.string.automation_delete)) }
         Switch(checked = rule.enabled, onCheckedChange = { viewModel.setEnabled(rule, it) })
     }

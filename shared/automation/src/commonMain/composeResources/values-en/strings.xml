@@ -5,6 +5,7 @@
     <string name="automation_keywords">automations rules triggers actions conditions</string>
     <string name="automation_empty">No rules. A rule starts from an event, checks the conditions and then runs the actions you choose.</string>
     <string name="automation_new">New rule</string>
+    <string name="automation_rule_newer">Made with a newer version of the app: it does not run here. Update the app to use it.</string>
     <string name="automation_edit">Edit</string>
     <string name="automation_delete">Delete</string>
     <string name="automation_pending">Waiting for your OK</string>

@@ -5,6 +5,7 @@
     <string name="automation_keywords">automazioni regole trigger azioni condizioni</string>
     <string name="automation_empty">Nessuna regola. Una regola parte da un evento, controlla le condizioni e poi fa le azioni che scegli.</string>
     <string name="automation_new">Nuova regola</string>
+    <string name="automation_rule_newer">Creata con una versione più nuova dell'app: qui non scatta. Aggiorna l'app per usarla.</string>
     <string name="automation_edit">Modifica</string>
     <string name="automation_delete">Elimina</string>
     <string name="automation_pending">Aspettano il tuo ok</string>

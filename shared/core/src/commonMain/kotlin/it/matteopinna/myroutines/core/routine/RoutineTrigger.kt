@@ -95,6 +95,19 @@ data class RoutineTrigger(
                 }
             }
 
+        /**
+         * Whether [conditions] read as a trigger without losing anything: no condition this version does not know,
+         * no negation, no nested group. A rule written by a newer app fails this (E-A7-1).
+         */
+        fun readsWhole(conditions: String?): Boolean {
+            if (conditions.isNullOrBlank()) return true
+            return when (val node = RuleNodeCodec.decode(conditions)) {
+                null, is RuleNode.Not -> false
+                is RuleNode.Leaf -> isSupported(node.condition)
+                is RuleNode.Group -> node.children.all { it is RuleNode.Leaf && isSupported(it.condition) }
+            }
+        }
+
         /** From the `routine` columns `trigger_mode` and `trigger_conditions` (a serialized [RuleNode]). */
         @Suppress("UNUSED_PARAMETER")
         fun fromStorage(mode: String?, conditions: String?): RoutineTrigger =
