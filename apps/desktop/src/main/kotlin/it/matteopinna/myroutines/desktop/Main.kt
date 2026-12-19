@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 import java.awt.Dimension
 
 fun main(args: Array<String>) {
-    // One instance only: a second start forwards its command line to the running window and exits. The window is
+    // One instance only: a second start asks the running window to come forward and exits. The window is
     // restored (also from the tray or from a minimised state) instead of opening a duplicate.
     if (!SingleInstance.acquire()) return
     val koin = startServices()
