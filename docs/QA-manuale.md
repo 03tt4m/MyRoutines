@@ -1396,3 +1396,25 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Google Calendar, «questa e le successive» su una serie senza rete, poi un'altra modifica alla stessa volta, poi la rete: su Google c'è una sola serie nuova, con l'ultimo titolo.
 - [ ] Due dispositivi con la copia su Google: cambiare una serie di attività su uno; sull'altro le volte future restano programmate.
 - [ ] Planner automatico su due dispositivi aperti quasi insieme, uno senza rete: dopo la sincronizzazione ogni blocco c'è una volta sola, nell'app e su Google.
+
+## 144. Correzioni S2 del rapporto errori (2026-12-19)
+
+Prima delle prove un backup. Servono due dispositivi aggiornati a database 66.
+
+- [ ] Due dispositivi: rinominare un'attività sul telefono senza rete, eliminarla sul PC, poi la rete al telefono: la versione del telefono compare tra le versioni messe da parte, non si perde.
+- [ ] Google Tasks: un'attività con scadenza passata tornata su Tasks, completata su Google: resta tra i completati di Tasks e non torna su Calendar.
+- [ ] Backup: scegliere come backup un file di testo salvato in UTF-16 o un'immagine: l'app dice che non è un backup e non si chiude.
+- [ ] Riepilogo delle attività in ritardo e «È ora di partire»: restano nel centro notifiche dopo il passaggio successivo dei promemoria.
+- [ ] Serie: spostare una volta «Si salta» a un giorno dopo: resta aperta fino a quel giorno e si chiude solo dopo.
+- [ ] Planner automatico su due dispositivi con due attività uguali per punteggio e titolo: stesso ordine su entrambi.
+- [ ] Sync completa con molti dati e la rete che cade a metà: alla ripresa continua da dove era arrivata (nel registro meno pagine scaricate) e alla fine i dati ci sono tutti.
+- [ ] Google Calendar: un'attività con un'etichetta non valida o un calendario diventato in sola lettura: la scheda di Google Calendar dice «Eventi non accettati da Google Calendar: N» e il motivo è nella Diagnostica.
+- [ ] Ripristinare un backup vecchio con Google Tasks collegato: completamenti fatti su Google dopo quel backup tornano nell'app al passaggio successivo.
+- [ ] Cancellare su Google Tasks la lista di un progetto con attività aperte: la lista viene ricreata e le attività tornano su Google.
+- [ ] Regole: una regola con una condizione nuova creata su una versione più recente, letta su una più vecchia: non scatta, dice «Creata con una versione più nuova dell'app» e disattivarla non la cambia sull'altro dispositivo.
+- [ ] Windows: timer di 1 minuto che finisce da solo, finestra nella tray: suono, toast e voce «Timer» nel centro.
+- [ ] Timer passato al PC («Passa a questo dispositivo»), PC chiuso prima della fine: il telefono suona con 30 secondi di ritardo. Con il PC acceso che suona: il telefono non suona.
+- [ ] Windows: avviare MyRoutines una seconda volta (doppio clic o avvio automatico più manuale): resta una sola icona nella tray e si apre la finestra già aperta.
+- [ ] Revocare un dispositivo da un altro: alla prima sync il dispositivo revocato esce e in Google Calendar, Tasks e Drive risulta scollegato.
+- [ ] Luoghi > Spostamenti, Promemoria > periodo di silenzio, Centro notifiche > «Elimina le lette»: ciascuno chiede conferma prima di eliminare.
+- [ ] Google Calendar > Calendario attività programmate: senza toccare nulla le attività non hanno testo davanti; accendendo «Scrivi «Attività: » prima del titolo» e scegliendo un colore, le copie cambiano al passaggio successivo; spegnendolo il testo sparisce.

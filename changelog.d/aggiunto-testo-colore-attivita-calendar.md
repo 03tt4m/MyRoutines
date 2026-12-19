@@ -1,0 +1,1 @@
+- In Google Calendar > Calendario attività programmate puoi far scrivere «Attività: » prima del titolo delle attività e dare loro un colore; tutti e due sono spenti finché non li scegli.

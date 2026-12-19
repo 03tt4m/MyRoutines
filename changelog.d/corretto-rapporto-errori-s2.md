@@ -1,0 +1,16 @@
+- Una modifica fatta su un dispositivo mentre un altro sincronizzava non si perde più: finisce tra le versioni messe da parte.
+- Un'attività con scadenza tornata su Google Tasks e completata lì resta tra i completati e non ricompare su Google Calendar.
+- Scegliere come backup un file che non lo è (per esempio un'immagine) dà un messaggio invece di chiudere l'app.
+- Il riepilogo delle attività in ritardo e «È ora di partire» non spariscono più dal centro notifiche.
+- Una volta di una serie spostata a un altro giorno con «Si salta» si chiude dopo quel giorno, non prima.
+- Il Planner automatico mette nello stesso ordine le attività alla pari su tutti i dispositivi.
+- Una sincronizzazione completa interrotta riprende da dove era arrivata invece di ricominciare.
+- Gli eventi che Google Calendar non accetta sono segnalati nella scheda di Google Calendar, con il motivo nella Diagnostica.
+- Dopo il ripristino di un backup Google Tasks viene riletto per intero, così le modifiche fatte su Google dopo il backup non si perdono.
+- Se cancelli su Google Tasks la lista di un progetto, l'app la ricrea e ci rimette le attività aperte.
+- Una regola creata con una versione più nuova dell'app non scatta e non si rovina su una versione più vecchia, e lo dice.
+- Su Windows la fine di un timer che si chiude da solo suona sempre, con l'avviso e la voce nel centro notifiche.
+- Il dispositivo di riserva del timer suona con 30 secondi di ritardo solo se l'altro non ha suonato.
+- Su Windows MyRoutines si apre una volta sola: un secondo avvio riporta in primo piano la finestra già aperta.
+- Un dispositivo a cui hai revocato l'accesso perde anche il collegamento a Google Calendar, Tasks e Drive.
+- Eliminare uno spostamento, un periodo di silenzio o le notifiche lette chiede prima conferma.
